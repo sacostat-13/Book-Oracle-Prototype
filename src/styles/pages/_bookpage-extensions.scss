@@ -109,6 +109,43 @@
   margin-top: var(--ro-space-2);
 }
 
+// v0.75 — position + previous/next volume.
+.bp-series__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ro-space-2) var(--ro-space-4);
+  margin-top: var(--ro-space-3);
+  font-family: var(--ro-font-body);
+  font-size: 14px;
+}
+
+.bp-series__position {
+  font-family: var(--ro-font-mono);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--ro-muted);
+}
+
+.bp-series__step {
+  color: var(--ro-text-2);
+  border-bottom: 1px solid var(--ro-border-strong);
+
+  &:hover { color: var(--ro-accent); border-bottom-color: var(--ro-accent); }
+}
+
+// v0.75 — the catalog's facts in a sentence (lib/book/bookFacts.js).
+.bp-facts {
+  font-family: var(--ro-font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ro-text-2);
+  max-width: 680px;
+  margin: var(--ro-space-3) 0 0;
+}
+
 .bp-series__desc {
   font-family: var(--ro-font-body);
   font-size: 15px;

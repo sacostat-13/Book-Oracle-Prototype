@@ -25,6 +25,7 @@ import BookMark from '../components/BookMark';
 import GuestShelfCta from '../components/GuestShelfCta';
 import ShareModal from '../components/ShareModal';
 import { seriesShareUrl } from '../lib/share/shareService';
+import { metaDescription } from '../lib/util/metaText';
 
 // isAuthed/authPending/dataReady mirror BookPage and ListView. This route is
 // in App.jsx's PUBLIC_ROUTES as of 2026-08-24 — before that every /series/ URL
@@ -78,7 +79,8 @@ export default function SeriesPage({ isAuthed = true, authPending = false, dataR
   const catalogSeriesName = fromCatalog ? seriesBooks[0]?.s?.name : null;
   useDocumentMeta({
     title: seriesName ? `${seriesName} series — The Books Oracle` : 'Series — The Books Oracle',
-    description: description ? description.slice(0, 200) : undefined,
+    // v0.75: same cut as the prerender (lib/util/metaText.js).
+    description: metaDescription(description),
     canonicalPath: catalogSeriesName
       ? `/series/${encodeURIComponent(catalogSeriesName)}`
       : (typeof window !== 'undefined' ? window.location.pathname : undefined),

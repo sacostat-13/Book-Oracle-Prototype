@@ -9,16 +9,19 @@ import { resolveGenres } from '../lib/genres/genreDisplay';
 import { supabase } from '../lib/api/supabase';
 import { lookUpByShareKey, lookUpByShareKeyResult, bookFromSeed } from '../lib/book/shareKey';
 import { readEntitySeed } from '../lib/book/entitySeed';
-import { useRouter, RouteLink } from '../contexts/RouterContext';
+import { useRouter, RouteLink, hrefFor } from '../contexts/RouterContext';
 import { useT, useI18n } from '../contexts/I18nContext';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import { bookKey, findBookByTitle, openBookTab, buildBookPageParams, displayAuthor, isPlaceholderBook } from '../lib/book/bookHelpers';
+import { bookKey, findBookByTitle, buildBookPageParams, displayAuthor, isPlaceholderBook, linkableInCatalog } from '../lib/book/bookHelpers';
 import { enrichBookFromOpenLibrary, fetchSeriesBooks } from '../lib/sources/enrichmentService';
 import { hardcoverGetBook } from '../lib/sources/hardcoverService';
 import { fetchCoverURL } from '../lib/sources/coverService';
 import { lookupByTitle } from '../lib/sources/bookLookup';
 import { purchaseLinks } from '../lib/book/purchaseLinks';
-import { fetchSeriesDescriptionFromWikipedia } from '../lib/api/seriesService';
+import { fetchSeriesDescriptionFromWikipedia, fetchBooksInSeriesByName } from '../lib/api/seriesService';
+import { seriesNeighbours } from '../lib/book/seriesNeighbours';
+import { bookFactSentences } from '../lib/book/bookFacts';
+import { metaDescription } from '../lib/util/metaText';
 import { fetchAuthorWorks, AUTHOR_WORKS_LIMIT } from '../lib/sources/authorWorks';
 import { collapseWorks } from '../lib/book/workGroups';
 import { effectivePages, editionTitle, editionIsNotable } from '../lib/book/editions';
@@ -64,13 +67,16 @@ import { compactKey } from '../lib/matching/titleMatch';
 // `showAuthor` is off in the author section, where repeating the same name
 // under all twelve covers is noise, and on everywhere else, where it is the
 // main thing distinguishing one suggestion from another.
-function BookStripItem({ book, showAuthor = true }) {
+// v0.75 — a catalog row is a real <a href="/book/:key">. Until now every
+// item was a <div onClick={openBookTab}>, so "More by" and "You might also
+// like" — up to 24 book-to-book links per page — were invisible to a crawler,
+// and the rendered HTML of /book/throneofjade%7Cnaominovik (GSC, 2026-11-30)
+// linked out to exactly three URLs. See claude/seo-book-pages-v0.75-spec.md.
+// Which rows get an href: linkableInCatalog() in bookHelpers.js.
+
+function BookStripInner({ book, showAuthor }) {
   return (
-    <div
-      className="bp-similar-item"
-      onClick={() => openBookTab(book, 'book-page')}
-      title={`${book.t}${book.a ? ' · ' + book.a : ''}`}
-    >
+    <>
       {book.coverUrl ? (
         <img
           src={book.coverUrl}
@@ -87,6 +93,40 @@ function BookStripItem({ book, showAuthor = true }) {
         <div className="bp-similar-title">{book.t?.length > 34 ? book.t.slice(0, 33) + '…' : book.t}</div>
         {showAuthor && <div className="bp-similar-author">{displayAuthor(book)}</div>}
       </div>
+    </>
+  );
+}
+
+function BookStripItem({ book, showAuthor = true, fromLabel = '' }) {
+  const { go } = useRouter();
+  const title = `${book.t}${book.a ? ' · ' + book.a : ''}`;
+
+  if (linkableInCatalog(book)) {
+    return (
+      <RouteLink
+        to="book-page"
+        // Key only, as BookShelfGrid does: the snapshot would land in the query
+        // string, and BookPage resolves a catalog row from its key on its own.
+        params={{ bookKey: bookKey(book) }}
+        className="bp-similar-item"
+        title={title}
+      >
+        <BookStripInner book={book} showAuthor={showAuthor} />
+      </RouteLink>
+    );
+  }
+
+  const open = () => go('book-page', buildBookPageParams(book, 'book-page', fromLabel));
+  return (
+    <div
+      className="bp-similar-item"
+      role="link"
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={(e) => { if (e.key === 'Enter') open(); }}
+      title={title}
+    >
+      <BookStripInner book={book} showAuthor={showAuthor} />
     </div>
   );
 }
@@ -213,7 +253,14 @@ export default function BookPage({ previewBookRef, isAuthed = true, authPending 
   const seed = useMemo(() => {
     const s = readEntitySeed('book', bookKey_);
     const seededBook = s ? bookFromSeed(s) : null;
-    return seededBook ? { book: seededBook, shareKey: s.shareKey || null } : null;
+    return seededBook ? {
+      book: seededBook,
+      shareKey: s.shareKey || null,
+      // v0.75: the catalog volumes og-prerender.js already read for its own
+      // series list, so prev/next render on the first pass for a crawler.
+      volumes: Array.isArray(s.volumes) ? s.volumes : null,
+      seriesTotal: s.series?.total_books ?? null,
+    } : null;
   }, [bookKey_]);
 
   const [book, setBook] = useState(() => seed?.book ?? null);
@@ -266,7 +313,8 @@ export default function BookPage({ previewBookRef, isAuthed = true, authPending 
     title: book
       ? `${book.t} by ${displayAuthor(book)} — The Books Oracle`
       : `${t('bookPage.notFound')} — The Books Oracle`,
-    description: book?.d ? book.d.slice(0, 200) : undefined,
+    // v0.75: word-boundary cut, whitespace collapsed (lib/util/metaText.js).
+    description: metaDescription(book?.d),
     image: book?.coverUrl || undefined,
     canonicalPath: canonicalKey ? `/book/${encodeURIComponent(canonicalKey)}` : undefined,
     noindex: notFound || isPlaceholderBook(book),
@@ -686,6 +734,25 @@ export default function BookPage({ previewBookRef, isAuthed = true, authPending 
     return () => { cancelled = true; };
   }, [seriesNameForEffect, authorForEffect]);
 
+  // v0.75 — catalog volumes of this book's series, for "Book N of M" and the
+  // previous / next links. From the seed when the prerender supplied it, else
+  // the same series_volumes query SeriesPage uses. Kept apart from the
+  // Hardcover list above on purpose: see lib/book/seriesNeighbours.js.
+  const [catalogSeries, setCatalogSeries] = useState({ volumes: [], total: null });
+  const seedVolumes = seed?.volumes || null;
+  const seedSeriesTotal = seed?.seriesTotal ?? null;
+  useEffect(() => {
+    if (!seriesNameForEffect) { setCatalogSeries({ volumes: [], total: null }); return undefined; }
+    if (seedVolumes) { setCatalogSeries({ volumes: seedVolumes, total: seedSeriesTotal }); return undefined; }
+    let cancelled = false;
+    fetchBooksInSeriesByName(seriesNameForEffect)
+      .then(({ series, books }) => {
+        if (!cancelled) setCatalogSeries({ volumes: books || [], total: series?.total_books ?? null });
+      })
+      .catch(() => { /* no prev/next is the right outcome for a failed read */ });
+    return () => { cancelled = true; };
+  }, [seriesNameForEffect, seedVolumes, seedSeriesTotal]);
+
   // "More by this author" — v0.64.
   //
   // Keyed on the two stable STRINGS, for the same reason the series effect
@@ -1055,8 +1122,23 @@ export default function BookPage({ previewBookRef, isAuthed = true, authPending 
     <div className="bp-page">
       {/* Breadcrumb */}
       <div className="breadcrumb">
-        {/* A visitor has no dashboard: 'dashboard' is the home page for them. */}
-        <a onClick={() => go(from)}>{!isAuthed && from === 'dashboard' ? t('growth.bar.home') : fromLabel}</a>
+        {/* A visitor has no dashboard: 'dashboard' is the home page for them.
+            v0.75: a real link when the origin route has a parameter-free URL
+            ('/' for a crawler, which always arrives with from=dashboard). It was
+            <a> with no href, so the first link on every book page went nowhere.
+            Dynamic origins (a series, a list) keep the click handler: their
+            params are not in `from`, and a half-built href would be worse. */}
+        {hrefFor(from) ? (
+          <RouteLink to={from}>{!isAuthed && from === 'dashboard' ? t('growth.bar.home') : fromLabel}</RouteLink>
+        ) : (
+          <a onClick={() => go(from)}>{fromLabel}</a>
+        )}
+        {display.s?.name && (
+          <>
+            {' · '}
+            <RouteLink to="series-page" params={{ seriesName: display.s.name }}>{display.s.name}</RouteLink>
+          </>
+        )}
         {' · '}
         <span className="lv-hl-muted">{display.t}</span>
       </div>
@@ -1148,8 +1230,22 @@ export default function BookPage({ previewBookRef, isAuthed = true, authPending 
               the bug silently dropping the verified-pill styling below). */}
           <div className="bp-meta">
             {display.pp && <span className="bp-pill">📄 {display.pp} {t('profile.statPages')}</span>}
-            {display.c && <span className="bp-pill">prose {'●'.repeat(display.c)}{'○'.repeat(5 - display.c)}</span>}
-            {display.p && <span className="bp-pill">depth {'●'.repeat(display.p)}{'○'.repeat(5 - display.p)}</span>}
+            {/* v0.75 — words, not just dots. "prose ●●○○○" told a reader (and a
+                crawler) nothing they could read; the label is now the content
+                and the dots are decoration. Same 1-5 scale as the shelf
+                filters, which is where "Prose" / "Depth" come from. */}
+            {display.c && (
+              <span className="bp-pill">
+                {t('shelfFilters.complexity')}: {t(`bookPage.proseLevels.${display.c}`)}{' '}
+                <span aria-hidden="true">{'●'.repeat(display.c)}{'○'.repeat(5 - display.c)}</span>
+              </span>
+            )}
+            {display.p && (
+              <span className="bp-pill">
+                {t('shelfFilters.depth')}: {t(`bookPage.depthLevels.${display.p}`)}{' '}
+                <span aria-hidden="true">{'●'.repeat(display.p)}{'○'.repeat(5 - display.p)}</span>
+              </span>
+            )}
             {(display.status === 'verified' || display.status === 'oracle_categorized') && (
               <span
                 className="bp-pill bp-pill--ro-gold"
@@ -1174,6 +1270,16 @@ export default function BookPage({ previewBookRef, isAuthed = true, authPending 
               </span>
             )}
           </div>
+
+          {/* v0.75 — what the catalog knows, in words. See lib/book/bookFacts.js. */}
+          {(() => {
+            const facts = bookFactSentences(display, {
+              t,
+              author: displayAuthor(display),
+              genre: genres[0]?.name,
+            });
+            return facts.length ? <p className="bp-facts">{facts.join(' ')}</p> : null;
+          })()}
 
           {/* Series */}
           {seriesLoading && display.s?.name && (
@@ -1227,6 +1333,38 @@ export default function BookPage({ previewBookRef, isAuthed = true, authPending 
                 <span className="bp-series__progress-text">
                   {t('bookPage.seriesRead', { read: readCount, total: totalBooks })}
                 </span>
+                {/* v0.75 — position and neighbours, from catalog volumes only.
+                    The dot strip above stops linking past six volumes; these
+                    two links exist at every series length. */}
+                {(() => {
+                  const nb = seriesNeighbours(
+                    catalogSeries.volumes,
+                    { keys: [canonicalKey, currentKey, bookKey(display)] },
+                    catalogSeries.total ?? display.s?.total ?? null,
+                  );
+                  if (!nb || (!nb.n && !nb.prev && !nb.next)) return null;
+                  return (
+                    <nav className="bp-series__nav" aria-label={name}>
+                      {nb.n != null && (
+                        <span className="bp-series__position">
+                          {nb.total
+                            ? t('bookPage.seriesPositionOf', { n: nb.n, total: nb.total })
+                            : t('bookPage.seriesPositionOnly', { n: nb.n })}
+                        </span>
+                      )}
+                      {nb.prev && (
+                        <RouteLink to="book-page" params={{ bookKey: nb.prev.key }} className="bp-series__step" rel="prev">
+                          ← {t('bookPage.seriesPrev')}: {nb.prev.t}
+                        </RouteLink>
+                      )}
+                      {nb.next && (
+                        <RouteLink to="book-page" params={{ bookKey: nb.next.key }} className="bp-series__step" rel="next">
+                          {t('bookPage.seriesNext')}: {nb.next.t} →
+                        </RouteLink>
+                      )}
+                    </nav>
+                  );
+                })()}
                 {seriesDescription && (
                   <p className="bp-series__desc">{seriesDescription.description}</p>
                 )}

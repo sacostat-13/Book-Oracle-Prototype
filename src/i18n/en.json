@@ -615,7 +615,34 @@
     "writeReview": "Write a review",
     "readAgain": "↻ Read again",
     "match": "match",
-    "translatedBy": "trans. {name}"
+    "translatedBy": "trans. {name}",
+    "proseLevels": {
+      "1": "very easy",
+      "2": "easy",
+      "3": "moderate",
+      "4": "dense",
+      "5": "demanding"
+    },
+    "depthLevels": {
+      "1": "light",
+      "2": "easygoing",
+      "3": "thoughtful",
+      "4": "deep",
+      "5": "very deep"
+    },
+    "facts": {
+      "seriesPosition": "{title} is book {n} of the {series} series by {author}.",
+      "series": "{title} is part of the {series} series by {author}.",
+      "genre": "{title} is a book by {author}, shelved under {genre}.",
+      "pages": "{pages} pages",
+      "prose": "prose: {level}",
+      "depth": "depth: {level}",
+      "glance": "At a glance: {list}."
+    },
+    "seriesPositionOf": "Book {n} of {total}",
+    "seriesPositionOnly": "Book {n}",
+    "seriesPrev": "Previous",
+    "seriesNext": "Next"
   },
   "seriesPage": {
     "breadcrumb": "Back",

@@ -107,6 +107,26 @@ function escapeHtml(s) {
 // server-side here (i18n-agnostic English, same convention as the rest of
 // this file); share-card just renders what it's given. `origin` comes from
 // the request so deploy previews render their own images.
+// v0.75 — MIRRORS metaDescription() / cleanText() in src/lib/util/metaText.js.
+// This file cannot import from src/, and the head served to a bot must match the
+// head the SPA writes once it renders. tests/meta-text.test.js checks both.
+// Was `.slice(0, 200)`: mid-word cuts ("…the British forc") and the catalog's
+// double spaces, straight into the snippet.
+const META_DESCRIPTION_MAX = 155;
+export function metaDescription(text, max = META_DESCRIPTION_MAX) {
+  const s = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (!s) return undefined;
+  if (s.length <= max) return s;
+  const room = s.slice(0, max - 1);
+  const cut = room.lastIndexOf(' ');
+  const head = (cut > max * 0.6 ? room.slice(0, cut) : room).replace(/[\s,;:.\-–—]+$/, '');
+  return head + '…';
+}
+function cleanText(text) {
+  const s = String(text ?? '').replace(/\s+/g, ' ').trim();
+  return s || undefined;
+}
+
 function ogCardImage(origin, { ornament, eyebrow, headline, sub, cover }) {
   const params = new URLSearchParams({ layout: 'og' });
   if (ornament) params.set('ornament', ornament);
@@ -125,6 +145,10 @@ function injectMeta(html, {
   imageHeight,
   url,
   jsonLd,
+  // v0.75 — `book` on book pages, with book:* properties (isbn, release date).
+  // Every page used to declare og:type website, a book included.
+  ogType = 'website',
+  ogExtra = [],
   // v0.67 — a genre page below the index floor is reachable and linked but not
   // advertised. index.html ships a static robots meta with
   // max-image-preview/max-snippet; that is stripped below along with everything
@@ -138,7 +162,10 @@ function injectMeta(html, {
     `<meta property="og:title" content="${escapeHtml(title)}">`,
     `<meta property="og:description" content="${escapeHtml(description || '')}">`,
     `<meta property="og:url" content="${escapeHtml(url)}">`,
-    `<meta property="og:type" content="website">`,
+    `<meta property="og:type" content="${escapeHtml(ogType)}">`,
+    ...ogExtra
+      .filter(([, v]) => v != null && v !== '')
+      .map(([k, v]) => `<meta property="${escapeHtml(k)}" content="${escapeHtml(v)}">`),
     image ? `<meta property="og:image" content="${escapeHtml(image)}">` : '',
     image && imageWidth ? `<meta property="og:image:width" content="${imageWidth}">` : '',
     image && imageHeight ? `<meta property="og:image:height" content="${imageHeight}">` : '',
@@ -172,6 +199,7 @@ function injectMeta(html, {
     .replace(/<title>.*?<\/title>/is, '')
     .replace(/<meta\s+name="description"[^>]*>/i, '')
     .replace(/<meta\s+property="og:(?:title|description|url|image|image:width|image:height|image:alt|type)"[^>]*>/gi, '')
+    .replace(/<meta\s+property="book:[^"]*"[^>]*>/gi, '')
     .replace(/<meta\s+name="twitter:(?:card|title|description|image)"[^>]*>/gi, '')
     .replace(/<link\s+rel="canonical"[^>]*>/gi, '')
     .replace(/<link\s+rel="alternate"\s+hreflang="[^"]*"[^>]*>/gi, '');
@@ -888,7 +916,12 @@ export default async (request, context) => {
       const injectedMeta = injectMeta(html, {
         noindex: placeholder,
         title: `${match.title} by ${authorDisplay} — The Books Oracle`,
-        description: match.description ? match.description.slice(0, 200) : undefined,
+        description: metaDescription(match.description),
+        ogType: 'book',
+        ogExtra: [
+          ['book:isbn', match.isbn || null],
+          ['book:release_date', pubYear(match) ? String(pubYear(match)) : null],
+        ],
         // v0.48: branded 1200×630 card (cover + title on the ink/gold frame)
         // instead of the raw cover — raw covers are portrait and crop badly
         // in landscape unfurls, and carried no branding.
@@ -901,18 +934,30 @@ export default async (request, context) => {
         imageWidth: 1200,
         imageHeight: 630,
         url: canonicalUrl,
+        // v0.75: a @graph — the Book plus its BreadcrumbList (Home › series ›
+        // book), the same trail the page's breadcrumb now links. The Book node
+        // also carries what the row already had and the head never said: url,
+        // isbn, page count, genre, language, first-publication year.
         jsonLd: {
           '@context': 'https://schema.org',
+          '@graph': [{
           '@type': 'Book',
+          '@id': `${canonicalUrl}#book`,
+          url: canonicalUrl,
           name: match.title,
+          ...(match.isbn ? { isbn: match.isbn } : {}),
+          ...(pageCount(match) ? { numberOfPages: pageCount(match) } : {}),
+          ...(match.genre ? { genre: match.genre } : {}),
+          ...(match.language ? { inLanguage: match.language } : {}),
+          ...(pubYear(match) ? { datePublished: String(pubYear(match)) } : {}),
           ...(match.author ? {
             author: {
               '@type': 'Person',
               name: match.author
             }
           } : {}),
-          ...(match.description ? {
-            description: match.description.slice(0, 300)
+          ...(cleanText(match.description) ? {
+            description: cleanText(match.description).slice(0, 500)
           } : {}),
           ...(match.cover_url ? {
             image: match.cover_url
@@ -932,6 +977,17 @@ export default async (request, context) => {
               position: Number(match.position_in_series)
             } : {}),
           } : {}),
+          }, {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'The Books Oracle', item: `${SITE}/` },
+              ...(seriesName ? [{
+                '@type': 'ListItem', position: 2, name: seriesName,
+                item: `${SITE}/series/${encodeURIComponent(seriesName)}`,
+              }] : []),
+              { '@type': 'ListItem', position: seriesName ? 3 : 2, name: match.title, item: canonicalUrl },
+            ],
+          }],
         },
       });
       const bookBody = [
@@ -971,6 +1027,17 @@ export default async (request, context) => {
           position_in_series: match.position_in_series,
         },
         series: seriesRow,
+        // v0.75: the catalog volumes read above, so BookPage can render
+        // "Book N of M" and previous / next on its first pass (see
+        // src/lib/book/seriesNeighbours.js). Only the columns it reads.
+        ...(siblings.length ? {
+          volumes: siblings.map((v) => ({
+            title: v.title,
+            author: v.author,
+            share_key: v.share_key,
+            position_in_series: v.position_in_series,
+          })),
+        } : {}),
       });
 
       return new Response(injectBody(injected, bookBody), response);
@@ -988,6 +1055,18 @@ export default async (request, context) => {
       const rows = await res.json();
       const match = rows[0];
       if (!match) return context.next();
+
+      // v0.75: a URL that spells the series with stray whitespace — Google holds
+      // "/series/…is \nUnbreakable" from before migration 20261130120000 cleaned
+      // series.name — is the same page under another address. 301 it to the
+      // clean one. Only whitespace differences: "the X" vs "X" is a canonical
+      // matter, left to the canonical tag as before.
+      if (seriesName !== match.name && seriesName.replace(/\s+/g, ' ').trim() === match.name) {
+        return new Response(null, {
+          status: 301,
+          headers: { Location: `${SITE}/series/${encodeURIComponent(match.name)}` },
+        });
+      }
 
       // v0.61.3: fetch the books, in order. "<series> reading order" is the
       // query these pages can realistically win — high intent, thin
@@ -1151,7 +1230,7 @@ export default async (request, context) => {
         // Front-load the words people actually type. "X series — The Books
         // Oracle" said nothing a searcher was looking for.
         title: `${match.name} series in order — every book | The Books Oracle`,
-        description: seriesDesc.slice(0, 200),
+        description: metaDescription(seriesDesc),
         // Branded 1200×630 card, same function as books/lists/plans (v0.48).
         // Series were the one public surface still unfurling as a bare link —
         // and they are the pages people actually arrive on from search.

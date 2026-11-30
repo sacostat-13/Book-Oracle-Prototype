@@ -71,8 +71,30 @@ function xmlEscape(s) {
     .replace(/'/g, '&apos;');
 }
 
-function urlEntry(path, { changefreq = 'weekly', priority = '0.5' } = {}) {
-  return `  <url>\n    <loc>${xmlEscape(SITE + path)}</loc>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+function urlEntry(path, { changefreq = 'weekly', priority = '0.5', lastmod = null } = {}) {
+  const lm = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : '';
+  return `  <url>\n    <loc>${xmlEscape(SITE + path)}</loc>${lm}\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+}
+
+// v0.75 — <lastmod> on book and series URLs.
+//
+// The sitemap never said when a page changed, and Search Console's 2026-11-30
+// export showed why that matters: of 1,000 "Crawled – currently not indexed"
+// book URLs, 995 were last crawled in Aug–Sep, before the render fix of
+// 2026-10-08 — Google is still judging the broken skeleton it saw then.
+// lastmod is the signal that a page is worth fetching again.
+//
+// A page changes when its row does OR when the page template does. The second
+// is invisible in updated_at, so it is a floor: the date of the last release
+// that changed what every book page renders. SET THIS TO THE DEPLOY DATE of any
+// release that changes book/series page content, and only then — a lastmod
+// that moves without the page moving teaches Google to ignore it.
+export const PAGE_TEMPLATE_DATE = '2026-11-30'; // v0.75: links, series nav, facts
+
+// YYYY-MM-DD of the later of a row timestamp and the template floor.
+export function lastmodFor(updatedAt, floor = PAGE_TEMPLATE_DATE) {
+  const d = typeof updatedAt === 'string' ? updatedAt.slice(0, 10) : null;
+  return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d > floor ? d : floor;
 }
 
 const STATIC_ENTRIES = [
@@ -138,7 +160,7 @@ export async function handler() {
     // floor below has to agree with what series_volumes renders. Safe to select:
     // the column reached this view in migration 20260824120000. `description`
     // still does not, per the note above.
-    const select = 'share_key,series_name,cover_url,position_in_series';
+    const select = 'share_key,series_name,cover_url,position_in_series,updated_at';
     const query = `${supabaseUrl}/rest/v1/books_share_key` +
       `?select=${encodeURIComponent(select)}` +
       `&status=in.(verified,oracle_categorized)`;
@@ -169,6 +191,7 @@ export async function handler() {
     // series_volumes view uses: the position when there is one, the book's own
     // key when there is not.
     const seriesVolumes = new Map();
+    const seriesLastmod = new Map(); // series name -> latest volume lastmod
 
     for (const b of books || []) {
       const key = b.share_key;
@@ -193,6 +216,11 @@ export async function handler() {
         let vols = seriesVolumes.get(b.series_name);
         if (!vols) { vols = new Set(); seriesVolumes.set(b.series_name, vols); }
         vols.add(b.position_in_series != null ? `p:${b.position_in_series}` : `k:${key}`);
+        // A series page lists its volumes, so it changed when any of them did.
+        const lm = lastmodFor(b.updated_at);
+        if (!seriesLastmod.has(b.series_name) || lm > seriesLastmod.get(b.series_name)) {
+          seriesLastmod.set(b.series_name, lm);
+        }
       }
 
       // ── Quality bar, 2026-08-24 ─────────────────────────────────────────
@@ -223,7 +251,10 @@ export async function handler() {
       if (titleHalf.length < 3) continue;         // too little to match anything
       if (!b.cover_url) continue;                 // nothing to show a reader
 
-      bookEntries.push(urlEntry(`/book/${encodeURIComponent(key)}`, { priority: '0.7' }));
+      bookEntries.push(urlEntry(`/book/${encodeURIComponent(key)}`, {
+        priority: '0.7',
+        lastmod: lastmodFor(b.updated_at),
+      }));
     }
 
     // ── The series index floor, 2026-09-08 ───────────────────────────────
@@ -240,7 +271,10 @@ export async function handler() {
     const SERIES_INDEX_FLOOR = 2;
     const seriesEntries = [...seriesVolumes.entries()]
       .filter(([, vols]) => vols.size >= SERIES_INDEX_FLOOR)
-      .map(([name]) => urlEntry(`/series/${encodeURIComponent(name)}`, { priority: '0.6' }));
+      .map(([name]) => urlEntry(`/series/${encodeURIComponent(name)}`, {
+        priority: '0.6',
+        lastmod: seriesLastmod.get(name) || PAGE_TEMPLATE_DATE,
+      }));
 
     console.log(
       `[sitemap] ${seriesEntries.length} series submitted, ` +

@@ -615,7 +615,34 @@
     "writeReview": "Escribí una reseña",
     "readAgain": "↻ Leer de nuevo",
     "match": "de afinidad",
-    "translatedBy": "trad. {name}"
+    "translatedBy": "trad. {name}",
+    "proseLevels": {
+      "1": "muy ágil",
+      "2": "ágil",
+      "3": "moderada",
+      "4": "densa",
+      "5": "exigente"
+    },
+    "depthLevels": {
+      "1": "liviana",
+      "2": "relajada",
+      "3": "reflexiva",
+      "4": "honda",
+      "5": "muy honda"
+    },
+    "facts": {
+      "seriesPosition": "{title} es el libro {n} de la serie {series}, de {author}.",
+      "series": "{title} forma parte de la serie {series}, de {author}.",
+      "genre": "{title} es un libro de {author}, en la estantería de {genre}.",
+      "pages": "{pages} páginas",
+      "prose": "prosa: {level}",
+      "depth": "profundidad: {level}",
+      "glance": "De un vistazo: {list}."
+    },
+    "seriesPositionOf": "Libro {n} de {total}",
+    "seriesPositionOnly": "Libro {n}",
+    "seriesPrev": "Anterior",
+    "seriesNext": "Siguiente"
   },
   "seriesPage": {
     "breadcrumb": "Volver",

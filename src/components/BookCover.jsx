@@ -50,7 +50,11 @@ export default function BookCover({ title, author, coverUrl, className = '', eag
         data-cover=""
         src={url}
         alt={`${title} cover`}
-        loading="lazy"
+        // v0.75: `eager` used to mean only "fetch the URL now"; the <img> was
+        // lazy regardless, so the book page's main image — its LCP element —
+        // waited for layout before loading.
+        loading={eager ? 'eager' : 'lazy'}
+        {...(eager ? { fetchpriority: 'high' } : {})}
         onLoad={() => setLoaded(true)}
         onError={() => {
           // Image failed (broken link, blocked, etc.) — drop back to placeholder

@@ -65,6 +65,17 @@ export function isPlaceholderBook(b) {
   return false;
 }
 
+// v0.75 — may this book be linked as /book/:key from another page?
+//
+// Only a row we hold. A Google Books / Hardcover top-up (fromLookup, or no
+// bookId) has no catalog row, so its URL resolves to the not-found view, and
+// a placeholder book is noindexed. Linking either to a crawler is the same
+// mistake as a sitemap URL that 404s. Such books still open for a reader, via
+// go() and a snapshot, just without an href.
+export function linkableInCatalog(b) {
+  return !!(b && b.bookId && !b.fromLookup && !isPlaceholderBook(b));
+}
+
 // The shareable address of a book: /book/<bookKey>.
 //
 // v0.63.3 — THIS IS NOW THE ONLY COPY. og-prerender.js and sitemap.js each

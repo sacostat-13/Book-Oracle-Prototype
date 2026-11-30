@@ -9,6 +9,64 @@ Moved here from README.md on 2026-10-12 (code-health spike, item O1). Entries ar
 
 ---
 
+# v0.75 — Book pages Google can walk and has a reason to keep (2026-11-30)
+
+Search Console, 2026-11-30: "Crawled – currently not indexed" 1,117 (validation failed). Of the
+1,000 exported URLs, 995 were last crawled before the 2026-10-08 render fix; one of the five
+crawled since, `/book/throneofjade%7Cnaominovik` (2026-11-28), was rejected on the fixed render.
+Its rendered HTML linked out to three URLs, had no text of ours beyond the publisher blurb, cut
+the meta description mid-word, declared `og:type website` and showed no series position.
+Spec: `claude/seo-book-pages-v0.75-spec.md`. **Reader-facing:** `releases.js` v0.75 (not `major`).
+
+### Links
+- **"More by" / "You might also like"** (`BookPage.jsx`, `BookStripItem`): catalog rows render as
+  `RouteLink` (`<a href="/book/:key">`, in-app navigation kept). Google Books top-ups and
+  placeholder books stay unlinked (`linkableInCatalog()`, `bookHelpers.js`) — their URLs are the
+  not-found view or noindexed. Those open in-app now instead of in a new tab.
+- **Breadcrumb**: `Home` has an href when the origin route has a parameter-free URL (always, for
+  a crawler); a series crumb links to `/series/:name`.
+- **Footer** (`LandingFooter.jsx`): Privacy … Browse by genre are `RouteLink`s, not buttons.
+- **Series previous / next** (`src/lib/book/seriesNeighbours.js`): "Book N of M" plus links to the
+  neighbouring volumes, from catalog `series_volumes` only. The dot strip stops linking past six
+  volumes; these exist at every length. "of M" only from `series.total_books`, never the held
+  count. The prerender seeds the volumes (`__ENTITY__.volumes`) so a crawler gets them on the
+  first render; otherwise `fetchBooksInSeriesByName`.
+
+### Text
+- Prose / depth pills say their level in words (`bookPage.proseLevels`, `bookPage.depthLevels`;
+  dots kept, `aria-hidden`).
+- One or two factual sentences under the pills (`src/lib/book/bookFacts.js`): series and
+  position, or author and first genre; pages, prose, depth. From columns only; missing fields
+  are left out.
+
+### Head
+- `metaDescription()` (`src/lib/util/metaText.js`, mirrored in `og-prerender.js`): whitespace
+  collapsed, cut at a word ≤155 chars with `…`. Book and series pages, SPA and prerender.
+- Book prerender: `og:type book`, `book:isbn`, `book:release_date`; JSON-LD is a `@graph` of the
+  Book (now with `url`, `isbn`, `numberOfPages`, `genre`, `inLanguage`, `datePublished`) and a
+  `BreadcrumbList`.
+- Hero cover: `BookCover eager` now renders `loading="eager"` + `fetchpriority="high"` (it was
+  always `lazy`, even on the page's LCP image).
+
+### Sitemap
+- `<lastmod>` on book URLs = later of `updated_at` and `PAGE_TEMPLATE_DATE` (2026-11-30); series
+  URLs = latest of their volumes. **Bump `PAGE_TEMPLATE_DATE` only for releases that change what
+  book/series pages render.** Resubmit the sitemap in Search Console after deploy.
+
+### Data
+- `public/app-version.json` → 0.75 (vite.config guard).
+- Migration `20261130120000_series_name_whitespace.sql`: collapses whitespace in `series.name`
+  (two names in the GSC export carried a newline) and adds a trigger so it cannot recur.
+  `og-prerender.js` 301s a series URL that differs from the row's name only by whitespace.
+
+### Verify
+- `npm run verify` — 687 tests, 23 new in `tests/book-page-seo.test.js`.
+- After deploy: `npx supabase db push`; `curl -A Googlebot …/book/throneofjade%7Cnaominovik` →
+  `og:type book`, JSON-LD Book + BreadcrumbList; URL Inspection live test shows `href` on the
+  "More by" covers, breadcrumb and footer; Rich Results Test parses Book and BreadcrumbList.
+
+---
+
 # v0.74 — Share tracking: what gets shared, and what comes back (2026-11-25)
 
 Share windows existed for every public page since v0.43/v0.48, but nothing recorded a share or

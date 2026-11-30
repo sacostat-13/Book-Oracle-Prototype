@@ -4,7 +4,7 @@
 // copy still lives in the same src/i18n/*.json catalogs as the rest of the
 // app, just under the `landing` key, so translators edit one place.
 import { useState, useRef } from 'react';
-import { useRouter } from '../contexts/RouterContext';
+import { RouteLink } from '../contexts/RouterContext';
 import { useI18n } from '../contexts/I18nContext';
 import { useClickOutside } from '../hooks/useClickOutside';
 
@@ -14,7 +14,6 @@ const LANGS = [
 ];
 
 export default function LandingFooter() {
-  const { go } = useRouter();
   const { lang, setLang, t } = useI18n();
   const year = new Date().getFullYear();
   const [open, setOpen] = useState(false);
@@ -43,8 +42,13 @@ export default function LandingFooter() {
         </div>
 
         <div className="lp-footer__links">
+          {/* v0.75 — real links. These were <button onClick={go}>, so the
+              footer a crawler sees on every signed-out page (7k book pages
+              included) linked to nothing: /sitemap and /genres were reachable
+              only from the sitemap file itself. RouteLink keeps in-app
+              navigation and lets cmd-click open a tab. */}
           {legalLinks.map(({ label, route }) => (
-            <button key={route} className="lp-footer__link" onClick={() => go(route)}>{label}</button>
+            <RouteLink key={route} to={route} className="lp-footer__link">{label}</RouteLink>
           ))}
         </div>
 

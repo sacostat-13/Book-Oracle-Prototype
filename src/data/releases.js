@@ -16,9 +16,27 @@
 
 // The version label shown as "current" — keep in sync with package.json and
 // the README version line.
-export const CURRENT_VERSION = 'v0.74';
+export const CURRENT_VERSION = 'v0.75';
 
 export const RELEASES = [{
+    version: 'v0.75',
+    date: '2026-11-30',
+    // Not announced on load: the pages read better and link onward, but there
+    // is nothing new to go and find. Mostly for search (see CHANGELOG.md).
+    titleEn: 'Book pages that lead somewhere',
+    titleEs: 'Páginas de libro que llevan a alguna parte',
+    bodyEn: [
+      'Every book in a series now says which number it is and links to the books before and after it, however long the series.',
+      'The covers under "More by" and "You might also like" are real links, so you can open one in a new tab or copy its address.',
+      'Prose and depth are now said in words, as well as dots, and each page opens with a short line on what the book is.',
+    ],
+    bodyEs: [
+      'Cada libro de una saga ahora dice qué número es y enlaza al anterior y al siguiente, sea cual sea el largo de la saga.',
+      'Las tapas de "Más de" y "También te puede gustar" son enlaces de verdad: podés abrirlas en otra pestaña o copiar su dirección.',
+      'La prosa y la profundidad ahora se dicen con palabras, además de los puntos, y cada página arranca con una línea corta sobre qué libro es.',
+    ],
+  },
+  {
     version: 'v0.74',
     date: '2026-11-25',
     // Not announced on load: nothing changes in what a reader can do. They
