@@ -78,6 +78,11 @@ export function loadPaddle() {
   return loading;
 }
 
+/** Closes the overlay if one is open. Safe to call when Paddle.js never loaded. */
+export function closePaddleCheckout() {
+  try { window.Paddle?.Checkout?.close(); } catch { /* nothing open */ }
+}
+
 /** Opens the overlay checkout for a transaction created by create-checkout-session. */
 export async function openPaddleCheckout(transactionId, { locale } = {}) {
   const Paddle = await loadPaddle();

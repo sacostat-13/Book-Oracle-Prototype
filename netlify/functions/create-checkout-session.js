@@ -17,8 +17,8 @@
 //      PADDLE_PRICE_ID_ANNUAL (optional), SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 
 import { corsHeaders, bearerToken, verifySupabaseJwt } from './_shared/auth.js';
-import { paddleFetch, priceIdFor } from './_shared/paddle.js';
-import { billingConfigured, getBillingBy, upsertBilling, getSubscriptionStatus } from './_shared/billing.js';
+import { paddleFetch, priceIdFor, paddleStatusToAppStatus } from './_shared/paddle.js';
+import { billingConfigured, getBillingBy, upsertBilling, getSubscriptionStatus, setSubscriptionStatus } from './_shared/billing.js';
 
 async function findOrCreateCustomer(email, userId) {
   const found = await paddleFetch(`/customers?email=${encodeURIComponent(email)}`);
@@ -81,6 +81,34 @@ export async function handler(event) {
 
   const customerId = await findOrCreateCustomer(email, userId);
   if (!customerId) return json(502, { error: 'Checkout is temporarily unavailable. Please try again later.' });
+
+  // Ask Paddle, not just our own row, whether this customer already pays.
+  // Found in the v0.76 live test: the webhook hadn't landed, the profile still
+  // said Free, and Upgrade offered a second subscription. If Paddle has a live
+  // one, record it, set the tier, and refuse the new checkout. This also heals
+  // the account when a webhook is lost.
+  const live = await paddleFetch(
+    `/subscriptions?customer_id=${encodeURIComponent(customerId)}&status=active,trialing,past_due,paused`,
+  );
+  if (live.ok && Array.isArray(live.data) && live.data.length) {
+    const sub = live.data[0];
+    const status = paddleStatusToAppStatus(sub.status) || 'active';
+    try {
+      await upsertBilling(userId, {
+        billing_provider: 'paddle',
+        billing_customer_id: customerId,
+        billing_subscription_id: sub.id,
+      });
+      await setSubscriptionStatus(userId, status);
+      console.warn(`create-checkout-session: user ${userId} already has ${sub.id} (${sub.status}) in Paddle; tier set to ${status} (webhook missed?)`);
+    } catch (e) {
+      console.error('create-checkout-session: could not record existing subscription', e?.message);
+    }
+    return json(409, { error: 'You already have an active subscription.', code: 'already_subscribed' });
+  }
+  if (!live.ok) {
+    console.warn(`create-checkout-session: existing-subscription check failed (HTTP ${live.status}), continuing`, JSON.stringify(live.error || {}).slice(0, 300));
+  }
 
   // Remember the customer now. A row left over from Lemon Squeezy loses its
   // LS subscription id: that id means nothing to Paddle.

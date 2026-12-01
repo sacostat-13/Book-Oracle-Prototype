@@ -27,7 +27,7 @@ import { useConfirm } from '../components/primitives/ConfirmDialog';
 import StarRating from '../components/primitives/StarRating';
 import ChipToggleGroup from '../components/primitives/ChipToggleGroup';
 import Tabs from '../components/primitives/Tabs';
-import { openPaddleCheckout, onPaddleEvent } from '../lib/billing/paddle';
+import { openPaddleCheckout, onPaddleEvent, closePaddleCheckout } from '../lib/billing/paddle';
 
 // v0.75: display price of the annual Pro variant, e.g. "$49.99". Unset = monthly only.
 // v0.76: set it together with PADDLE_PRICE_ID_ANNUAL on the function side.
@@ -1221,11 +1221,18 @@ export default function Profile() {
         break;
       case 'checkout.completed':
         checkoutFailureRef.current = null;
-        showToast(t('subscription.checkoutSuccess'));
+        // Paddle leaves its own success screen up until the reader closes it,
+        // which read as "nothing happened" and hid our toast. Give it a moment
+        // to be seen, then close it ourselves.
+        setTimeout(() => {
+          closePaddleCheckout();
+          showToast(t('subscription.checkoutSuccess'));
+        }, 2500);
         // The webhook may take a moment to flip the tier.
         refreshQuota();
-        setTimeout(() => refreshQuota(), 2000);
-        setTimeout(() => refreshQuota(), 5000);
+        setTimeout(() => refreshQuota(), 3000);
+        setTimeout(() => refreshQuota(), 6000);
+        setTimeout(() => refreshQuota(), 12000);
         break;
       case 'checkout.closed': {
         const failure = checkoutFailureRef.current;
