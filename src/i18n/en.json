@@ -1815,6 +1815,8 @@
     "redirecting": "Opening checkout…",
     "checkoutSuccess": "Payment successful! Activating your Pro plan…",
     "checkoutCancelled": "Checkout cancelled — no charge was made.",
+    "checkoutDeclined": "Your card was declined, so Pro wasn't activated and nothing was charged. Try another card, or ask your bank to allow international online payments.",
+    "checkoutFailed": "Checkout ran into a problem, so Pro wasn't activated and nothing was charged. Please try again.",
     "checkoutError": "Could not open checkout. Try again.",
     "portalError": "Could not open billing portal. Try again.",
     "noSubToast": "No active subscription on this account yet — upgrade to Pro to make the Oracle unlimited.",

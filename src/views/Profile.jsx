@@ -1200,13 +1200,42 @@ export default function Profile() {
   // through one callback; listen while the profile is mounted. This also
   // covers checkouts Paddle opens by itself from a ?_ptxn= link (payment
   // recovery emails land on /profile, the default payment link).
+  //
+  // A declined card is reported inside Paddle's overlay, but a reader who
+  // closes it right after (or misses the inline line) used to land back on a
+  // profile that still said Free with no explanation. Remember the last
+  // failure in this checkout and say it plainly when the overlay closes. The
+  // toast waits for the close because the overlay would cover it.
+  const checkoutFailureRef = useRef(null);
   useEffect(() => onPaddleEvent((ev) => {
-    if (ev?.name === 'checkout.completed') {
-      showToast(t('subscription.checkoutSuccess'));
-      // The webhook may take a moment to flip the tier.
-      refreshQuota();
-      setTimeout(() => refreshQuota(), 2000);
-      setTimeout(() => refreshQuota(), 5000);
+    switch (ev?.name) {
+      case 'checkout.loaded':
+        checkoutFailureRef.current = null;
+        break;
+      case 'checkout.payment.failed':
+      case 'checkout.payment.error':
+        checkoutFailureRef.current = 'declined';
+        break;
+      case 'checkout.error':
+        checkoutFailureRef.current = checkoutFailureRef.current || 'failed';
+        break;
+      case 'checkout.completed':
+        checkoutFailureRef.current = null;
+        showToast(t('subscription.checkoutSuccess'));
+        // The webhook may take a moment to flip the tier.
+        refreshQuota();
+        setTimeout(() => refreshQuota(), 2000);
+        setTimeout(() => refreshQuota(), 5000);
+        break;
+      case 'checkout.closed': {
+        const failure = checkoutFailureRef.current;
+        checkoutFailureRef.current = null;
+        if (failure === 'declined') showToast(t('subscription.checkoutDeclined'), true);
+        else if (failure === 'failed') showToast(t('subscription.checkoutFailed'), true);
+        break;
+      }
+      default:
+        break;
     }
   }), []); // eslint-disable-line react-hooks/exhaustive-deps
 

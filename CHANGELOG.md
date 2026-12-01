@@ -25,6 +25,10 @@ a straight switch with no data to migrate. **Reader-facing:** `releases.js` v0.7
 - The `already_subscribed` (409) and `annual_unavailable` (400) codes are unchanged.
 - All lemon.js loading, overlay probing and the redirect fallback are gone. If paddle.js can't
   load, the reader gets the existing `checkoutError` toast.
+- A failed payment is reported when the overlay closes: `checkout.payment.failed` → `subscription.checkoutDeclined`,
+  `checkout.error` → `subscription.checkoutFailed` (EN/ES). Found in the live test: a $0 discounted
+  checkout had its card verification declined, the overlay closed and the profile still said Free
+  with no explanation. `scripts/paddle-inspect.mjs <ctm_|email>` shows transactions and payment errors.
 - `?_ptxn=` links (Paddle payment-recovery and update-payment emails) load Paddle.js from
   `main.jsx`. Paddle.js opens that checkout itself. The default payment link must be `/profile`.
 

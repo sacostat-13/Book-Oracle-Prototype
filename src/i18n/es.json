@@ -1815,6 +1815,8 @@
     "redirecting": "Abriendo pago…",
     "checkoutSuccess": "¡Pago exitoso! Activando tu plan Pro…",
     "checkoutCancelled": "Pago cancelado — no se realizó ningún cobro.",
+    "checkoutDeclined": "Tu tarjeta fue rechazada, así que Pro no se activó y no se hizo ningún cobro. Probá con otra tarjeta o pedile a tu banco que habilite pagos internacionales en línea.",
+    "checkoutFailed": "El pago tuvo un problema, así que Pro no se activó y no se hizo ningún cobro. Probá de nuevo.",
     "checkoutError": "No se pudo abrir el pago. Intentá de nuevo.",
     "portalError": "No se pudo abrir el portal. Intentá de nuevo.",
     "noSubToast": "Esta cuenta aún no tiene una suscripción activa — mejorá a Pro para que el Oráculo sea ilimitado.",

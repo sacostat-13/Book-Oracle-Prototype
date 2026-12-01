@@ -56,6 +56,8 @@ export function loadPaddle() {
           token: CLIENT_TOKEN,
           checkout: { settings: { displayMode: 'overlay', theme: checkoutTheme(), allowLogout: false } },
           eventCallback: (ev) => {
+            // Breadcrumbs for support: event names only, no customer data.
+            if (ev?.name) console.log('[paddle]', ev.name, ev.error ? ev.error : '');
             listeners.forEach((fn) => { try { fn(ev); } catch (e) { console.error('[paddle] listener failed', e); } });
           },
         });
