@@ -27,8 +27,10 @@ import { useConfirm } from '../components/primitives/ConfirmDialog';
 import StarRating from '../components/primitives/StarRating';
 import ChipToggleGroup from '../components/primitives/ChipToggleGroup';
 import Tabs from '../components/primitives/Tabs';
+import { openPaddleCheckout, onPaddleEvent } from '../lib/billing/paddle';
 
 // v0.75: display price of the annual Pro variant, e.g. "$49.99". Unset = monthly only.
+// v0.76: set it together with PADDLE_PRICE_ID_ANNUAL on the function side.
 const ANNUAL_PRICE = import.meta.env.VITE_ANNUAL_PRICE || null;
 
 
@@ -1130,7 +1132,7 @@ export default function Profile() {
   // question is actually being asked.
   const [billingState, setBillingState] = useState(null);
 
-  // Refresh quota when returning from Stripe Checkout so the tier badge
+  // Refresh quota when returning from a hosted checkout so the tier badge
   // updates immediately. Must be in useEffect — never call setState during render.
   const checkoutResult = route.params?.checkout;
   useEffect(() => {
@@ -1194,9 +1196,24 @@ export default function Profile() {
     return () => clearTimeout(timer);
   }, [tabFromRoute, route.params?.anchor]);
 
-  // v0.75: `plan` is 'monthly' (default) or 'annual'. The annual option only
-  // renders when VITE_ANNUAL_PRICE is set, which should be set together with
-  // LEMON_SQUEEZY_REDIRECT_URL_ANNUAL on the function side.
+  // v0.76: billing moved to Paddle. Paddle.js reports checkout events
+  // through one callback; listen while the profile is mounted. This also
+  // covers checkouts Paddle opens by itself from a ?_ptxn= link (payment
+  // recovery emails land on /profile, the default payment link).
+  useEffect(() => onPaddleEvent((ev) => {
+    if (ev?.name === 'checkout.completed') {
+      showToast(t('subscription.checkoutSuccess'));
+      // The webhook may take a moment to flip the tier.
+      refreshQuota();
+      setTimeout(() => refreshQuota(), 2000);
+      setTimeout(() => refreshQuota(), 5000);
+    }
+  }), []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // `plan` is 'monthly' (default) or 'annual'. The annual option only renders
+  // when VITE_ANNUAL_PRICE is set. The server creates the Paddle transaction
+  // (price allowlisted, user_id from the verified session); the client only
+  // opens it.
   async function handleUpgrade(plan = 'monthly') {
     if (!user) return;
     setCheckoutLoading(true);
@@ -1212,7 +1229,7 @@ export default function Profile() {
         body: JSON.stringify({ plan: plan === 'annual' ? 'annual' : 'monthly' }),
       });
       const json = await res.json();
-      if (!json.url) {
+      if (!json.transactionId) {
         // v0.43.2: already subscribed — point at Manage instead of erroring,
         // and refresh the quota so a stale "Upgrade" CTA flips to Manage.
         if (json.code === 'already_subscribed') {
@@ -1220,86 +1237,15 @@ export default function Profile() {
           refreshQuota();
           return;
         }
-        console.error('[checkout] no URL from create-checkout-session:', res.status, json);
+        console.error('[checkout] no transaction from create-checkout-session:', res.status, json);
         showToast(t('subscription.checkoutError'), true);
         return;
       }
 
-      const checkoutUrl = json.url;
-
-      // Listen for successful payment — LS fires a postMessage on completion
-      function onLSMessage(e) {
-        if (!e.origin.includes('lemonsqueezy.com')) return;
-        if (e.data?.event === 'Checkout.Success') {
-          window.removeEventListener('message', onLSMessage);
-          showToast(t('subscription.checkoutSuccess'));
-          refreshQuota();
-          setTimeout(() => refreshQuota(), 2000);
-          setTimeout(() => refreshQuota(), 5000);
-        }
-      }
-      window.addEventListener('message', onLSMessage);
-
-      // Use LS overlay JS if available, otherwise fall back to full redirect.
-      //
-      // v0.43.1: the overlay path can no longer fail silently. Url.Open()
-      // doesn't throw when the embed can't render (blocked iframe, half-
-      // initialized lemon.js, etc.) — it just does nothing, which read as
-      // "the button is dead" in production. Now: log the path taken, wrap
-      // Url.Open in try/catch, and verify the overlay actually appeared
-      // ~1.5s later — if no LS iframe is in the DOM by then, hard-redirect
-      // to the checkout URL, which cannot fail silently.
-      const redirectFallback = () => { window.location.href = checkoutUrl; };
-      const verifyOverlayOpened = () => {
-        setTimeout(() => {
-          const overlayVisible = !!document.querySelector('iframe[src*="lemonsqueezy.com"], .lemonsqueezy-modal');
-          if (!overlayVisible) {
-            console.warn('[checkout] LS overlay did not appear — falling back to redirect');
-            redirectFallback();
-          }
-        }, 1500);
-      };
-
-      if (window.LemonSqueezy?.Url?.Open) {
-        console.log('[checkout] opening via LS overlay');
-        try {
-          window.LemonSqueezy.Url.Open(checkoutUrl);
-          verifyOverlayOpened();
-        } catch (e) {
-          console.error('[checkout] LS overlay threw — falling back to redirect', e);
-          redirectFallback();
-        }
-      } else {
-        // Load LS overlay JS then open
-        const existing = document.getElementById('lemon-squeezy-js');
-        if (!existing) {
-          console.log('[checkout] loading lemon.js, then opening');
-          const script = document.createElement('script');
-          script.id = 'lemon-squeezy-js';
-          script.src = 'https://assets.lemonsqueezy.com/lemon.js';
-          script.defer = true;
-          script.onload = () => {
-            window.createLemonSqueezy?.();
-            if (window.LemonSqueezy?.Url?.Open) {
-              try {
-                window.LemonSqueezy.Url.Open(checkoutUrl);
-                verifyOverlayOpened();
-              } catch (e) {
-                console.error('[checkout] LS overlay threw — falling back to redirect', e);
-                redirectFallback();
-              }
-            } else {
-              redirectFallback();
-            }
-          };
-          script.onerror = () => { console.warn('[checkout] lemon.js failed to load — redirecting'); redirectFallback(); };
-          document.head.appendChild(script);
-        } else {
-          // Script tag exists but Url.Open not ready yet — just redirect
-          console.log('[checkout] lemon.js present but not ready — redirecting');
-          redirectFallback();
-        }
-      }
+      // Paddle's overlay has no hosted-page fallback to redirect to: if
+      // paddle.js can't load (offline, a blocker), say so instead of leaving
+      // a button that does nothing.
+      await openPaddleCheckout(json.transactionId, { locale: lang === 'es' ? 'es' : 'en' });
     } catch (e) {
       console.error('[checkout] handleUpgrade failed', e);
       showToast(t('subscription.checkoutError'), true);
@@ -1329,8 +1275,9 @@ export default function Profile() {
       else if (json.code === 'no_subscription') showToast(t('subscription.noSubToast'), true);
       // v0.58: two new codes, both permanent rather than retryable.
       // `comped` = Pro granted directly, nothing to manage. `subscription_missing`
-      // = we hold an id Lemon Squeezy will not honour (test-mode leftover or a
-      // deleted subscription). Neither should say "try again shortly".
+      // = we hold an id the billing provider will not honour (test-mode leftover,
+      // a deleted subscription, or an id from the pre-v0.76 provider).
+      // Neither should say "try again shortly".
       else if (json.code === 'comped') {
         setBillingState('comped');
         showToast(t('subscription.compedToast'), false);

@@ -16,9 +16,27 @@
 
 // The version label shown as "current" — keep in sync with package.json and
 // the README version line.
-export const CURRENT_VERSION = 'v0.75';
+export const CURRENT_VERSION = 'v0.76';
 
 export const RELEASES = [{
+    version: 'v0.76',
+    date: '2026-12-01',
+    // Not announced on load: Pro costs and does the same. Readers meet it only
+    // at checkout and on their card statement. The version bump matters more
+    // than the note: installed apps must reload, because an old bundle can't
+    // open the new checkout.
+    titleEn: 'A new home for Pro payments',
+    titleEs: 'Un nuevo lugar para los pagos de Pro',
+    bodyEn: [
+      'Pro checkout and billing now run through Paddle. The price and what Pro includes stay the same.',
+      'Charges appear on your statement as PADDLE.NET. Manage subscription opens Paddle\'s billing page.',
+    ],
+    bodyEs: [
+      'El pago y la facturación de Pro ahora pasan por Paddle. El precio y lo que incluye Pro siguen iguales.',
+      'Los cargos aparecen en tu estado de cuenta como PADDLE.NET. Gestionar suscripción abre la página de facturación de Paddle.',
+    ],
+  },
+  {
     version: 'v0.75',
     date: '2026-11-30',
     // Not announced on load: the pages read better and link onward, but there

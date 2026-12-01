@@ -19,8 +19,8 @@ in [CHANGELOG.md](../../CHANGELOG.md).
 - **Backend** — Supabase (Postgres + auth + RLS). Writes to the shared catalog
   go through `SECURITY DEFINER` RPCs; per-user tables are protected by RLS.
 - **Server functions** — `netlify/functions/*` proxy every third-party API that
-  needs a secret (Anthropic, Hardcover, Google Books, PRH, Wikipedia, Lemon
-  Squeezy, Resend). `netlify/edge-functions/og-prerender.js` prerenders public
+  needs a secret (Anthropic, Hardcover, Google Books, PRH, Wikipedia, Paddle,
+  Resend). `netlify/edge-functions/og-prerender.js` prerenders public
   pages and Open Graph tags for crawlers and link previews.
 - **Catalog maintenance** — `batch-scripts/` (Node, service-role key) fill
   ISBNs, covers, genres, languages and series. Some run nightly or weekly from

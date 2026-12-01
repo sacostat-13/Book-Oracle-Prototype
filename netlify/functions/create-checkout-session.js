@@ -1,19 +1,38 @@
 // netlify/functions/create-checkout-session.js
-// Lemon Squeezy checkout — redirects to the hosted checkout URL.
+// Paddle checkout (v0.76, replaces Lemon Squeezy).
 //
-// v0.39 hardening: the JWT is verified against Supabase Auth (was: decoded
-// without verification). The email/user_id embedded in the checkout URL now
-// come from the VERIFIED session, so an attacker can't attach someone else's
-// user_id to their own subscription.
+// The server creates the Paddle transaction and the client only opens it
+// (Paddle.Checkout.open({ transactionId })). Keeping creation server-side
+// keeps the same guarantees the LS version had:
+//   - the price comes from an allowlist (monthly | annual), never the client;
+//   - user_id in custom_data comes from the VERIFIED Supabase session, so
+//     nobody can attach another reader's id to their own payment;
+//   - a reader who is already Pro can't start a second subscription.
 //
-// Required env vars:
-//   LEMON_SQUEEZY_REDIRECT_URL         — full checkout URL from LS dashboard (monthly)
-//   LEMON_SQUEEZY_REDIRECT_URL_ANNUAL  — v0.75, optional: the annual variant's
-//                                        checkout URL. Unset = no annual option.
-//   SUPABASE_URL
-//   SUPABASE_SERVICE_ROLE_KEY
+// The Paddle customer is found-or-created by the reader's email and its id is
+// stored in profile_billing up front, so the webhook can still match the
+// reader if an event ever arrives without custom_data.
+//
+// Env: PADDLE_API_KEY, PADDLE_PRICE_ID_MONTHLY (or PADDLE_PRICE_ID),
+//      PADDLE_PRICE_ID_ANNUAL (optional), SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 
 import { corsHeaders, bearerToken, verifySupabaseJwt } from './_shared/auth.js';
+import { paddleFetch, priceIdFor } from './_shared/paddle.js';
+import { billingConfigured, getBillingBy, upsertBilling, getSubscriptionStatus } from './_shared/billing.js';
+
+async function findOrCreateCustomer(email, userId) {
+  const found = await paddleFetch(`/customers?email=${encodeURIComponent(email)}`);
+  if (found.ok && Array.isArray(found.data) && found.data[0]?.id) return found.data[0].id;
+
+  const created = await paddleFetch('/customers', {
+    method: 'POST',
+    body: { email, custom_data: { user_id: userId } },
+  });
+  if (created.ok && created.data?.id) return created.data.id;
+
+  console.error('create-checkout-session: customer create failed', created.status, JSON.stringify(created.error || {}).slice(0, 500));
+  return null;
+}
 
 export async function handler(event) {
   const CORS = corsHeaders(event);
@@ -26,82 +45,73 @@ export async function handler(event) {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: CORS, body: '' };
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
 
-  // v0.75: monthly is the default and the headline; annual is opt-in and only
-  // exists once its checkout URL is configured. Allowlisted, never echoed.
+  // Monthly is the default and the headline; annual exists only once its
+  // price id is configured. Allowlisted, never echoed.
   let requested = {};
   try { requested = JSON.parse(event.body || '{}'); } catch { requested = {}; }
   const plan = requested?.plan === 'annual' ? 'annual' : 'monthly';
-  const checkoutBase = plan === 'annual'
-    ? process.env.LEMON_SQUEEZY_REDIRECT_URL_ANNUAL
-    : process.env.LEMON_SQUEEZY_REDIRECT_URL;
-  if (!checkoutBase) {
+  const priceId = priceIdFor(plan);
+
+  if (!process.env.PADDLE_API_KEY || !billingConfigured()) {
+    console.error('create-checkout-session: missing PADDLE_API_KEY or Supabase service env');
+    return json(500, { error: 'Server misconfigured' });
+  }
+  if (!priceId) {
     if (plan === 'annual') return json(400, { error: 'Annual billing is not available.', code: 'annual_unavailable' });
+    console.error('create-checkout-session: PADDLE_PRICE_ID_MONTHLY is not set');
     return json(500, { error: 'Server misconfigured' });
   }
 
   const jwt = bearerToken(event);
   if (!jwt) return json(401, { error: 'unauthenticated' });
-
   const user = await verifySupabaseJwt(jwt);
   if (!user) return json(401, { error: 'invalid_token' });
+  const { userId, email } = user;
+  if (!email) return json(400, { error: 'This account has no email address.', code: 'no_email' });
 
-  const userId    = user.userId;
-  const userEmail = user.email;
-
-  // v0.43.2: refuse to start a checkout for a user who already has an active
-  // subscription. The Profile UI hides the Upgrade button when active, but a
-  // stale tab, a second device, or a direct call could still reach here and
-  // double-subscribe the user (observed in test mode: one account, two live
-  // subscriptions). The client maps code 'already_subscribed' to an i18n
-  // toast pointing at Manage subscription instead.
-  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const serviceKey  = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (supabaseUrl && serviceKey) {
-    try {
-      const res = await fetch(
-        `${supabaseUrl}/rest/v1/profiles?id=eq.${userId}&select=subscription_status`,
-        { headers: { 'apikey': serviceKey, 'Authorization': `Bearer ${serviceKey}` } }
-      );
-      if (res.ok) {
-        const rows = await res.json();
-        if (rows[0]?.subscription_status === 'active') {
-          return json(409, { error: 'You already have an active subscription.', code: 'already_subscribed' });
-        }
-      }
-    } catch (e) {
-      // Status lookup hiccup — don't block a legitimate checkout on it.
-      console.warn('create-checkout-session: status check failed, continuing', e?.message);
-    }
-  }
-
-  // Build checkout URL with prefill params and user_id as custom data.
-  // We build the query string manually — bracket notation in URLSearchParams
-  // keys (checkout[email]) confuses older esbuild versions used by Netlify CLI.
-  const params = [];
-  if (userEmail) params.push('checkout%5Bemail%5D=' + encodeURIComponent(userEmail));
-  if (userId) params.push('checkout%5Bcustom%5D%5Buser_id%5D=' + encodeURIComponent(userId));
-  params.push('embed=1');
-
-  const separator = checkoutBase.includes('?') ? '&' : '?';
-  const finalUrl = checkoutBase + separator + params.join('&');
-
-  // v0.43.1: probe the checkout URL before handing it to the client. A stale
-  // LEMON_SQUEEZY_REDIRECT_URL (deleted/renamed product, wrong store) makes
-  // LS serve a 404 page — which the client would otherwise open full-screen
-  // in the overlay, stranding the user on an error page with broken back
-  // navigation. A dead link is a config problem, so surface it as a clean
-  // toastable error instead of letting the user hit it.
+  // v0.43.2 rule, kept: refuse a second subscription for a reader who is already Pro.
   try {
-    const probe = await fetch(finalUrl, { method: 'GET', redirect: 'follow' });
-    if (probe.status === 404 || probe.status === 410) {
-      console.error(`create-checkout-session: checkout URL returned ${probe.status} — LEMON_SQUEEZY_REDIRECT_URL is stale`, checkoutBase);
-      return json(502, { error: 'Checkout is temporarily unavailable. Please try again later.' });
+    if ((await getSubscriptionStatus(userId)) === 'active') {
+      return json(409, { error: 'You already have an active subscription.', code: 'already_subscribed' });
     }
   } catch (e) {
-    // Network hiccup probing LS — don't block checkout on it, just log.
-    console.warn('create-checkout-session: probe failed, continuing', e?.message);
+    // A status-lookup hiccup shouldn't block a legitimate checkout.
+    console.warn('create-checkout-session: status check failed, continuing', e?.message);
   }
 
-  return json(200, { url: finalUrl });
-}
+  const customerId = await findOrCreateCustomer(email, userId);
+  if (!customerId) return json(502, { error: 'Checkout is temporarily unavailable. Please try again later.' });
 
+  // Remember the customer now. A row left over from Lemon Squeezy loses its
+  // LS subscription id: that id means nothing to Paddle.
+  try {
+    const existing = await getBillingBy('user_id', userId);
+    await upsertBilling(userId, {
+      billing_provider: 'paddle',
+      billing_customer_id: customerId,
+      ...(existing && existing.billing_provider !== 'paddle' && { billing_subscription_id: null }),
+    });
+  } catch (e) {
+    console.warn('create-checkout-session: could not store customer id, continuing', e?.message);
+  }
+
+  const txn = await paddleFetch('/transactions', {
+    method: 'POST',
+    body: {
+      items: [{ price_id: priceId, quantity: 1 }],
+      customer_id: customerId,
+      custom_data: { user_id: userId },
+      collection_mode: 'automatic',
+    },
+  });
+
+  if (!txn.ok || !txn.data?.id) {
+    // Most likely a stale price id (archived/deleted, or from the other
+    // environment) or a missing default payment link in Paddle → Checkout
+    // settings. Both are config problems: log loudly, toast cleanly.
+    console.error(`create-checkout-session: transaction create failed (HTTP ${txn.status})`, JSON.stringify(txn.error || {}).slice(0, 800));
+    return json(502, { error: 'Checkout is temporarily unavailable. Please try again later.' });
+  }
+
+  return json(200, { transactionId: txn.data.id });
+}

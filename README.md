@@ -8,7 +8,7 @@ English / Spanish (rioplatense).
 React + Vite + Sass on the front, Supabase for auth and data, Netlify Functions as
 API proxies.
 
-> Current version: **v0.75** — release history in [CHANGELOG.md](CHANGELOG.md).
+> Current version: **v0.76** — release history in [CHANGELOG.md](CHANGELOG.md).
 
 ## Where to read next
 
@@ -73,7 +73,8 @@ Server-side (Netlify → Site → Environment variables; for local `netlify dev`
 | `GOOGLE_BOOKS_API_KEY` | `googlebooks.js` (keyless calls are rate-limited to zero) |
 | `PRH_API_KEY` | `prh.js` |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | webhooks, notifications, sitemap, share cards, batch scripts |
-| `LEMONSQUEEZY_API_KEY`, `LEMONSQUEEZY_SIGNING_SECRET`, `LEMON_SQUEEZY_REDIRECT_URL`, `LEMON_SQUEEZY_REDIRECT_URL_ANNUAL` | Pro checkout and subscription webhook |
+| `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_PRICE_ID_MONTHLY`, `PADDLE_PRICE_ID_ANNUAL` | Pro checkout, billing portal and subscription webhook (`scripts/paddle-setup.mjs` creates the product, prices and webhook) |
+| `VITE_PADDLE_CLIENT_TOKEN`, `VITE_ANNUAL_PRICE` | Build-time: Paddle.js client-side token (`test_…` = sandbox); annual display price, unset = monthly only |
 | `RESEND_API_KEY`, `WEBHOOK_SECRET` | notification emails |
 | `ALLOWED_ORIGINS` | CORS allow-list for the proxies |
 

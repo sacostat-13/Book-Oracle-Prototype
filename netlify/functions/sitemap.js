@@ -114,7 +114,7 @@ const STATIC_ENTRIES = [
 export async function handler() {
   // v0.61.2: added the VITE_ fallback. This function was the ONLY one reading
   // process.env.SUPABASE_URL without it — claude.js, create-checkout-session,
-  // lemon-squeezy-webhook, manage-subscription and _shared/auth.js all do
+  // paddle-webhook (was lemon-squeezy-webhook), manage-subscription and _shared/auth.js all do
   // `SUPABASE_URL || VITE_SUPABASE_URL`. With only VITE_SUPABASE_URL set in
   // Netlify, the guard below fired on every request and the sitemap served
   // exactly its 7 static entries — no books, no series — while still returning

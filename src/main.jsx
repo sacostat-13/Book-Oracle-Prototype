@@ -18,6 +18,15 @@ import { captureIncomingShare } from './lib/share/shareTracking';
 // before RouterProvider reads the URL. See src/lib/share/shareTracking.js.
 captureIncomingShare();
 
+// v0.76: Paddle sends readers to the default payment link (/profile) with
+// ?_ptxn=txn_… (payment recovery, update payment method). Paddle.js opens that
+// checkout by itself once initialised, so load it only when the link asks.
+if (new URLSearchParams(window.location.search).has('_ptxn')) {
+  import('./lib/billing/paddle')
+    .then((m) => m.loadPaddle())
+    .catch((e) => console.error('[paddle] could not open the linked checkout', e));
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ThemeProvider>

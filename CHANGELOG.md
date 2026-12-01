@@ -9,6 +9,68 @@ Moved here from README.md on 2026-10-12 (code-health spike, item O1). Entries ar
 
 ---
 
+# v0.76 — Lemon Squeezy → Paddle (2026-12-01)
+
+Lemon Squeezy is shutting down: sign-ups closed 2026-11-16 and payment processing ends
+2027-03-31. Its replacement, Stripe Managed Payments, doesn't accept businesses based in Costa
+Rica. Paddle does, and pays out to Payoneer in USD. There were no live subscriptions, so this is
+a straight switch with no data to migrate. **Reader-facing:** `releases.js` v0.76 (not `major`).
+`app-version.json` is bumped because an installed app on the old bundle can't open the new checkout.
+
+### Checkout (`create-checkout-session.js`, `Profile.jsx`, new `src/lib/billing/paddle.js`)
+- The server finds or creates the Paddle customer by the verified email, creates the transaction
+  (allowlisted price, `custom_data.user_id` from the verified JWT) and returns `transactionId`.
+  The client opens it with `Paddle.Checkout.open({ transactionId })`. The client can't choose
+  the price or the user, the same guarantees as the LS checkout.
+- The `already_subscribed` (409) and `annual_unavailable` (400) codes are unchanged.
+- All lemon.js loading, overlay probing and the redirect fallback are gone. If paddle.js can't
+  load, the reader gets the existing `checkoutError` toast.
+- `?_ptxn=` links (Paddle payment-recovery and update-payment emails) load Paddle.js from
+  `main.jsx`. Paddle.js opens that checkout itself. The default payment link must be `/profile`.
+
+### Webhook (`paddle-webhook.js`, replaces `lemon-squeezy-webhook.js`)
+- `Paddle-Signature` is checked as HMAC-SHA256 of `ts:rawBody`, compared in constant time,
+  with a 5-minute replay window and support for several `h1` values during secret rotation.
+- The reader is matched by `custom_data.user_id`, then the stored subscription id, then the
+  stored customer id.
+- Out-of-order guard: `billing_last_event_at`. Older events are skipped.
+- An unknown status leaves the tier alone (null), never `free` (the v0.43.1 class of bug).
+  `transaction.completed` on a subscription means `active`.
+- A failed DB write returns 500 so Paddle retries. An event that matches no reader returns 200
+  with a warning.
+
+### Portal (`manage-subscription.js`)
+- `POST /customers/{ctm}/portal-sessions` with the subscription id. Returns
+  `urls.general.overview`, created per click. The v0.58 codes (`comped`, `no_subscription`,
+  `subscription_missing`) are kept. A leftover LS id maps to `subscription_missing`.
+
+### Schema (`20261201120000_billing_provider_neutral.sql`)
+- `profile_billing`: `ls_customer_id`/`ls_subscription_id` become `billing_provider`,
+  `billing_customer_id`, `billing_subscription_id`, plus `billing_last_event_at`. Existing rows
+  are tagged `lemonsqueezy`. There are partial indexes on both ids. RLS is unchanged
+  (service role only).
+
+### Config
+- CSP (`netlify.toml`): LS hosts are replaced by `cdn.paddle.com`, `*.paddle.com` (connect),
+  `buy.paddle.com` / `sandbox-buy.paddle.com` (frames) and `public.profitwell.com` (Paddle.js).
+- Env: `PADDLE_API_KEY` (a `pdl_sdbx_` key automatically uses the sandbox API),
+  `PADDLE_WEBHOOK_SECRET`, `PADDLE_PRICE_ID_MONTHLY` (`PADDLE_PRICE_ID` accepted),
+  `PADDLE_PRICE_ID_ANNUAL`, and `VITE_PADDLE_CLIENT_TOKEN` at build time (`test_` = sandbox).
+  The `LEMONSQUEEZY_*` and `LEMON_SQUEEZY_*` variables can be deleted.
+- `scripts/paddle-setup.mjs`: an idempotent setup script that creates the product, the $5.99/month
+  price, an optional annual price (`--annual=49.99`) and the webhook destination. It does a dry
+  run unless given `--apply`.
+- Legal copy (privacy, terms, refund, pricing note), EN and ES, now names Paddle and the
+  PADDLE.NET statement descriptor.
+
+### Verify
+- `npm run verify`. `tests/paddle-billing.test.js` (21) covers signatures, status mapping, event
+  interpretation, leftover LS references, the CSP and legal copy.
+- Sandbox: subscribe with card 4242 4242 4242 4242 → the tier flips to Pro within seconds.
+  Manage subscription opens the Paddle portal. Cancel there → `cancelled` at period end.
+
+---
+
 # v0.75 — Book pages Google can walk and has a reason to keep (2026-11-30)
 
 Search Console, 2026-11-30: "Crawled – currently not indexed" 1,117 (validation failed). Of the

@@ -68,7 +68,7 @@ netlify/functions/sitemap.js
 netlify/functions/catalog-crawl.mjs
 netlify/functions/manage-subscription.js
 netlify/functions/create-checkout-session.js
-netlify/functions/lemon-squeezy-webhook.js
+netlify/functions/paddle-webhook.js
 netlify/functions/send-notification-email.js
 netlify/functions/_shared/auth.js
 netlify/edge-functions/og-prerender.js
