@@ -1,13 +1,14 @@
-// src/views/Dashboard.jsx — The Books Oracle R3
-// Zero inline styles. All widget patterns use classes from pages/_dashboard.scss.
-// DS spec: gradient surfaces, gold section eyebrows, consistent cover sizes.
+// src/views/Dashboard.jsx — The Books Oracle
+// The signed-in home. Layout: a greeting with the shelf ledger, then the reading
+// desk (the book in hand beside the Oracle's Spark), then the reader's widgets.
+// Styles live in pages/_dashboard.scss; the system is described in design.md.
 
 import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useData } from '../contexts/DataContext';
 import { effectivePages, effectiveMinutes, isAudioEdition, formatMinutes } from '../lib/book/editions';
 import { RowListSkeleton } from '../components/Skeleton';
 import { useRouter } from '../contexts/RouterContext';
-import { useT, useTNode } from '../contexts/I18nContext';
+import { useT, useI18n } from '../contexts/I18nContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useOracleQuota } from '../contexts/OracleQuotaContext';
 import { callClaude, QuotaExceededError } from '../lib/oracle/claudeApi';
@@ -45,6 +46,32 @@ export const DEFAULT_DASHBOARD_LAYOUT = [
   { id: 'friends-feed', visible: true },
   { id: 'feed', visible: true },
 ];
+
+// Widgets that read well side by side. Consecutive compact widgets share one
+// responsive row (.db-row); everything else takes the full width. A compact
+// widget that renders nothing simply leaves the row, and auto-fit closes the gap.
+// The two feeds are compact too, so they sit side by side instead of running
+// as one narrow column down a wide page.
+const COMPACT_WIDGETS = new Set([
+  'currently-reading', 'oracle-spark', 'reading-stats', 'reading-goal', 'series-progress', 'streak',
+  'friends-feed', 'feed',
+]);
+
+function groupLayout(visible) {
+  const groups = [];
+  for (const w of visible) {
+    const last = groups[groups.length - 1];
+    if (COMPACT_WIDGETS.has(w.id) && last?.row) last.ids.push(w.id);
+    else groups.push({ row: COMPACT_WIDGETS.has(w.id), ids: [w.id] });
+  }
+  return groups;
+}
+
+// i18n strings that carry inline markup (the page-title accent) read as plain
+// text where they are used as link labels.
+// "Started Today" → "Started today" (es: "Empezado hace 6 días").
+const lowerFirst = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+const plain = (s) => String(s || '').replace(/<[^>]*>/g, '');
 
 function resolveLayout(saved) {
   if (!saved || !Array.isArray(saved)) return DEFAULT_DASHBOARD_LAYOUT;
@@ -102,61 +129,73 @@ const IconSparkle = ({ size = 11 }) => (
     <path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5Z" />
   </svg>
 );
-const IconDiamond = ({ size = 11 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-    <path d="M12 2 L20 12 L12 22 L4 12Z" />
-  </svg>
-);
-const IconBook = ({ size = 12 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-  </svg>
-);
-
 
 // ─── Widget heading ──────────────────────────────────────────────
-// Real <h2> so the dashboard has a document outline; styled serif roman rather
-// than a mono overline. The small gold glyph is the one decorative carry-over.
-function WidgetTitle({ icon, label }) {
-  return (
-    <h2 className="db-widget-title">
-      {icon && <span className="db-widget-title__glyph">{icon}</span>}
-      {label}
-    </h2>
-  );
+// A real <h2> in Instrument Serif roman. No glyph and no overline: the heading
+// carries the section on its own.
+function WidgetTitle({ label }) {
+  return <h2 className="db-widget-title">{label}</h2>;
 }
 
 // ─── Widget shell ─────────────────────────────────────────────────────────────
-function WidgetShell({ icon, label, children }) {
+function WidgetShell({ label, className, children }) {
   return (
-    <section className="db-section">
-      {label && <WidgetTitle icon={icon} label={label} />}
+    <section className={`db-section${className ? ' ' + className : ''}`}>
+      {label && <WidgetTitle label={label} />}
       {children}
     </section>
   );
 }
 
 // ─── Currently Reading ────────────────────────────────────────────────────────
-function CurrentlyReadingWidget({ books, onOpenBook, t }) {
+// The book in hand leads the page. Progress is set as a folio, the page number a
+// printed book carries ("p. 112 of 288"), over a hairline rule that fills.
+function CurrentlyReadingWidget({ books, editions, onOpenBook, t }) {
   if (!books?.length) return null;
   return (
-    <WidgetShell icon={<IconBook />} label={t('dashboard.currentlyReading')}>
-      <div className="db-cr-grid">
-        {books.map((b, i) => (
-          <div key={b.bookId || i} className="db-cr-card" onClick={() => onOpenBook?.(b)}>
-            <CoverThumb book={b} width={60} />
-            <div className="db-cr-body">
-              <div className="db-cr-title">{b.t}</div>
-              <div className="db-cr-author">{b.a}</div>
-              {(b.startedAt || b.started_at) && (
-                <div className="db-cr-since">
-                  {t('dashboard.since')} {relativeDay(b.startedAt || b.started_at, t)}
-                </div>
-              )}
-              <button className="db-cr-open">{t('dashboard.open')} →</button>
-            </div>
-          </div>
-        ))}
+    <WidgetShell label={t('dashboard.currentlyReading')} className="db-section--desk">
+      <div className="db-book-list">
+        {books.map((b, i) => {
+          const ed = editions?.[b.bookId];
+          const audio = isAudioEdition(ed);
+          const total = audio ? effectiveMinutes(ed) : effectivePages(b, ed);
+          const done = audio ? Number(b.progressMinutes) || 0 : Number(b.pagesRead) || 0;
+          const pct = total ? Math.min(100, Math.round((done / total) * 100)) : null;
+          const started = b.startedAt || b.started_at;
+          const open = () => onOpenBook?.(b);
+          return (
+            <article key={b.bookId || i} className="db-book">
+              <CoverThumb book={b} width={84} onClick={open} />
+              <div className="db-book__body">
+                <h3 className="db-book__title">
+                  <button type="button" className="db-book__title-link" onClick={open}>{b.t}</button>
+                </h3>
+                {b.a && <p className="db-book__author">{b.a}</p>}
+                {pct !== null && (
+                  <div className="db-folio">
+                    <div className="db-folio__line">
+                      <span className="db-folio__text">
+                        {audio
+                          ? t('dashboard.crProgressAudio', { read: formatMinutes(done), total: formatMinutes(total) })
+                          : t('dashboard.crProgress', { read: done, total })}
+                      </span>
+                      <span className="db-folio__pct">{pct}%</span>
+                    </div>
+                    <div className="db-folio__rule" aria-hidden="true">
+                      <span className="db-folio__fill" style={{ '--folio': pct / 100 }} />
+                    </div>
+                  </div>
+                )}
+                {started && (
+                  <p className="db-book__since">{t('dashboard.crStarted', { when: lowerFirst(relativeDay(started, t)) })}</p>
+                )}
+                <button type="button" className="btn-tertiary btn--sm db-book__open" onClick={open}>
+                  {t('dashboard.crContinue')}
+                </button>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </WidgetShell>
   );
@@ -229,7 +268,7 @@ function OracleSparkWidget({ wishlist, go, t, profile, tasteProfile }) {
   }
 
   return (
-    <WidgetShell icon={<IconSparkle />} label={t('dashboard.widgetSpark')}>
+    <WidgetShell label={t('dashboard.widgetSpark')} className="db-section--desk">
       <div className="db-spark">
         {state === 'idle' && (
           <>
@@ -260,8 +299,8 @@ function OracleSparkWidget({ wishlist, go, t, profile, tasteProfile }) {
                   {t('dashboard.sparkNoWishlist')}
                 </button>
               ) : (
-                <button className="btn-accent" onClick={draw}>
-                  {t('dashboard.sparkButton')} ✦
+                <button className="btn-accent db-spark__draw" onClick={draw}>
+                  <IconSparkle size={12} /> {t('dashboard.sparkButton')}
                 </button>
               )}
             </div>
@@ -281,13 +320,14 @@ function OracleSparkWidget({ wishlist, go, t, profile, tasteProfile }) {
               <CoverThumb book={result.book} width={64} onClick={() => result.book && openBookTab(result.book, 'dashboard')} />
             )}
             <div className="db-spark__result-meta">
-              <div className="db-spark__result-eyebrow">
-                <IconSparkle /> {t('dashboard.sparkResult')}
-              </div>
-              <div className="db-spark__result-title"
-                onClick={() => result.book && openBookTab(result.book, 'dashboard')}>
-                {result.title}
-              </div>
+              <h3 className="db-spark__result-title">
+                {result.book ? (
+                  <button type="button" className="db-spark__result-link"
+                    onClick={() => openBookTab(result.book, 'dashboard')}>
+                    {result.title}
+                  </button>
+                ) : result.title}
+              </h3>
               <div className="db-spark__result-author">{result.author}</div>
               {result.reason && (
                 <p className="db-spark__result-reason">"{result.reason}"</p>
@@ -303,11 +343,11 @@ function OracleSparkWidget({ wishlist, go, t, profile, tasteProfile }) {
         {(state === 'error' || state === 'quota') && (
           <div className="db-spark__empty">
             <span className="db-spark__empty-text">
-              {state === 'quota' ? t('oracle.quotaWallTitle') : 'Something went wrong.'}
+              {state === 'quota' ? t('oracle.quotaWallTitle') : t('dashboard.sparkError')}
             </span>
             <button className="btn-tertiary btn--sm"
               onClick={() => state === 'quota' ? go('profile', { scrollTo: 'subscription' }) : setState('idle')}>
-              {state === 'quota' ? t('dashboard.aiQuotaUpgrade') : 'Try again'}
+              {state === 'quota' ? t('dashboard.aiQuotaUpgrade') : t('dashboard.sparkRetry')}
             </button>
           </div>
         )}
@@ -320,7 +360,7 @@ function OracleSparkWidget({ wishlist, go, t, profile, tasteProfile }) {
 // `editions` is the reader's reader_editions map, passed in rather than read
 // from context because this widget already takes its data as props and a second
 // source of truth inside it would be the thing that drifts.
-function ReadingStatsWidget({ library, editions, currentlyReading, go, t }) {
+function ReadingStatsWidget({ library, editions, currentlyReading, go, t, lang }) {
   const now = new Date();
   const year = now.getFullYear();
   const total = library.length;
@@ -365,29 +405,34 @@ function ReadingStatsWidget({ library, editions, currentlyReading, go, t }) {
   );
   const listened = finishedMinutes + inProgressMinutes;
 
-  const cards = [
-    { value: total, label: thisYearCount > 0 ? t('dashboard.statsWidgetThisYear', { count: thisYearCount }) : t('dashboard.statsWidgetBooks', { count: total }) },
-    { value: pace ?? '—', label: 'avg per month' },
-    { value: pages > 0 ? pages.toLocaleString() : '—', label: 'pages total' },
+  // One list, said once. "This year" only appears when it says something the
+  // total does not (it repeated the total for anyone whose reads all fall in
+  // the current year).
+  const rows = [
+    { label: t('dashboard.statsBooksRead'), value: total.toLocaleString(lang) },
+    thisYearCount > 0 && thisYearCount !== total && { label: t('dashboard.statsThisYear'), value: thisYearCount.toLocaleString(lang) },
+    { label: t('dashboard.statsPerMonth'), value: pace != null ? Number(pace).toLocaleString(lang, { maximumFractionDigits: 1 }) : '—' },
+    { label: t('dashboard.statsPages'), value: pages > 0 ? pages.toLocaleString(lang) : '—' },
     // Rendered only when there is something to show. A reader who listens to
-    // nothing should not be told they have listened to nothing — an empty tile
-    // is a worse answer than no tile.
-    ...(listened > 0 ? [{ value: formatMinutes(listened), label: 'listened' }] : []),
-  ];
+    // nothing should not be told they have listened to nothing.
+    listened > 0 && { label: t('dashboard.statsListened'), value: formatMinutes(listened) },
+  ].filter(Boolean);
 
   return (
-    <WidgetShell icon={<IconDiamond />} label={t('dashboard.statsWidgetTitle')}>
-      <div className="db-stats-grid">
-        {cards.map((c, i) => (
-          <div key={i} className="db-stat-card">
-            <div className="db-stat-value">{c.value}</div>
-            <div className="db-stat-label">{c.label}</div>
-          </div>
-        ))}
+    <WidgetShell label={t('dashboard.statsWidgetTitle')}>
+      <div className="db-panel">
+        <dl className="db-stats">
+          {rows.map((r) => (
+            <div key={r.label} className="db-stats__row">
+              <dt className="db-stats__label">{r.label}</dt>
+              <dd className="db-stats__value">{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <button className="db-link" onClick={() => go('profile')}>
+          {t('dashboard.statsWidgetSeeAll')}
+        </button>
       </div>
-      <button className="btn-text" onClick={() => go('profile')}>
-        {t('dashboard.statsWidgetSeeAll')}
-      </button>
     </WidgetShell>
   );
 }
@@ -441,7 +486,7 @@ function ReadingGoalWidget({ library, genresByBookId, readingGoalCount, setReadi
   }
 
   return (
-    <WidgetShell icon={<IconSparkle />} label={t('dashboard.goalWidgetTitle')}>
+    <WidgetShell label={t('dashboard.goalWidgetTitle')}>
       <div className="db-goal">
         {editing ? (
           <div className="db-goal__edit-form">
@@ -466,7 +511,7 @@ function ReadingGoalWidget({ library, genresByBookId, readingGoalCount, setReadi
           <>
             <div className="db-goal__head">
               <div className="db-goal__count">
-                <em>{done}</em> <span>/ {target}</span>
+                <span className="db-goal__done">{done}</span> <span className="db-goal__target">/ {target}</span>
               </div>
               <button className="db-goal__edit"
                 onClick={() => { setInput(String(target)); setEditing(true); }}>
@@ -476,7 +521,7 @@ function ReadingGoalWidget({ library, genresByBookId, readingGoalCount, setReadi
             <div className="db-goal__track">
               <div
                 className={`db-goal__fill${reached ? ' db-goal__fill--reached' : ''}`}
-                style={{ '--goal-pct': `${pct}%` }}
+                style={{ '--goal-pct': pct / 100 }}
               />
               {!reached && (
                 <div className="db-goal__tick"
@@ -488,9 +533,9 @@ function ReadingGoalWidget({ library, genresByBookId, readingGoalCount, setReadi
               {reached
                 ? t('dashboard.goalWidgetDone')
                 : delta > 0
-                  ? `${t('dashboard.goalWidgetAhead', { n: delta })} · ${year}`
+                  ? t('dashboard.goalWidgetAhead', { n: delta })
                   : delta < 0
-                    ? `${t('dashboard.goalWidgetBehind', { n: Math.abs(delta) })} · ${year}`
+                    ? t('dashboard.goalWidgetBehind', { n: Math.abs(delta) })
                     : t('dashboard.goalWidgetProgress', { done, target })}
             </div>
             {showUndatedNote && (
@@ -514,7 +559,7 @@ function ReadingGoalWidget({ library, genresByBookId, readingGoalCount, setReadi
                   <div
                     className="db-goal__genre-fill"
                     style={{
-                      '--genre-pct': `${Math.round((g.count / topGenres[0].count) * 100)}%`,
+                      '--genre-pct': g.count / topGenres[0].count,
                       '--genre-color': `var(${genreBarColors[i % genreBarColors.length]})`,
                     }}
                   />
@@ -548,7 +593,7 @@ function SeriesProgressWidget({ library, wishlist, readNext, go, t }) {
   if (!inProgress.length) return null;
 
   return (
-    <WidgetShell icon={<IconDiamond />} label={t('dashboard.seriesWidgetTitle')}>
+    <WidgetShell label={t('dashboard.seriesWidgetTitle')}>
       <div className="db-series-list">
         {inProgress.map((s) => {
           const pct = Math.round((s.read / s.total) * 100);
@@ -559,7 +604,7 @@ function SeriesProgressWidget({ library, wishlist, readNext, go, t }) {
               <div className="db-series-body">
                 <div className="db-series-title">{s.name}</div>
                 <div className="db-series-track">
-                  <div className="db-series-fill" style={{ '--series-pct': `${pct}%` }} />
+                  <div className="db-series-fill" style={{ '--series-pct': pct / 100 }} />
                 </div>
                 <div className="db-series-meta">
                   {t('dashboard.seriesWidgetRead', { read: s.read, total: s.total })}
@@ -576,7 +621,7 @@ function SeriesProgressWidget({ library, wishlist, readNext, go, t }) {
 // ─── Reading Streak ────────────────────────────────────────────────────────────
 // Consecutive months with a finished book. The counting rule (including the
 // current-month grace period) lives in lib/scoring/readingStreak.js — see docs/reference/MATH.md.
-function StreakWidget({ library, t }) {
+function StreakWidget({ library, t, lang }) {
   const { months, includesCurrentMonth, lastFinishedOn } = monthlyReadingStreak(library);
   if (!lastFinishedOn) return null;
 
@@ -586,7 +631,7 @@ function StreakWidget({ library, t }) {
     : includesCurrentMonth ? 'dashboard.streakWidgetActive' : 'dashboard.streakWidgetAtRisk';
 
   return (
-    <WidgetShell icon={<IconBook />} label={t('dashboard.streakWidgetTitle')}>
+    <WidgetShell label={t('dashboard.streakWidgetTitle')}>
       <div className="db-streak">
         <div className="db-streak__num-col">
           <div className={`db-streak__num db-streak__num--${streakTemperature(months)}`}>{months}</div>
@@ -599,7 +644,7 @@ function StreakWidget({ library, t }) {
           {lastDate && (
             <div className="db-streak__sub">
               {t('dashboard.streakWidgetLastRead', {
-                date: lastDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+                date: lastDate.toLocaleDateString(lang, { month: 'short', day: 'numeric' }),
               })}
             </div>
           )}
@@ -613,13 +658,12 @@ function StreakWidget({ library, t }) {
 function PlansWidget({ plans, go, t }) {
   if (!plans?.length) return null;
   return (
-    <WidgetShell icon={<IconSparkle />} label={t('dashboard.readingPlans')}>
+    <WidgetShell label={t('dashboard.readingPlans')}>
       <div className="db-plans-list">
         {plans.map((plan, i) => (
           <div key={plan._id || i}
             className={`db-plan-row${i === 0 ? ' db-plan-row--current' : ''}`}
             onClick={() => go('plan-view', { planId: plan._id })}>
-            <span className="db-plan-glyph"><IconSparkle /></span>
             <div className="db-plan-body">
               {i === 0 && <div className="db-plan-current-label">{t('dashboard.currentPlanLabel')}</div>}
               <div className="db-plan-title">{plan.title || t('dashboard.untitledPlan')}</div>
@@ -645,7 +689,7 @@ function ClubsWidget({ clubs, summary, go, t }) {
   const summaryById = new Map((summary || []).map((s) => [s.id, s]));
 
   return (
-    <WidgetShell icon={<IconDiamond />} label={t('dashboard.yourClubs')}>
+    <WidgetShell label={t('dashboard.yourClubs')}>
       <div className="db-clubs-list">
         {clubs.map((c) => {
           const s = summaryById.get(c.id);
@@ -699,69 +743,62 @@ function ClubsWidget({ clubs, summary, go, t }) {
   );
 }
 
-// ─── Quick Actions ─────────────────────────────────────────────────────────────
+// ─── More to explore ───────────────────────────────────────────────────────────
+// The places a reader goes less often. Library, Wishlist, Passages and Clubs are
+// already one tap away in the shelf ledger at the top, so they are not repeated
+// here. A plain list of links: each one names where it goes and why.
 function QuickActionsWidget({ go, t }) {
-  const tNode = useTNode();
   const actions = [
-    { richLabel: 'dashboard.ctaWishlist', sub: t('dashboard.ctaWishlistSub'), glyph: '↗', route: 'wishlist', isAccent: false },
-    { richLabel: 'dashboard.ctaLibrary', sub: t('dashboard.ctaLibrarySub'), glyph: '▤', route: 'library', isAccent: false },
-    { richLabel: 'dashboard.ctaOracle', sub: t('dashboard.ctaOracleSub'), glyph: '✧', route: 'oracle', isAccent: true },
-    { richLabel: 'dashboard.ctaPlan', sub: t('dashboard.ctaPlanSub'), glyph: '✦', route: 'plan-create', isAccent: false },
-    // v0.62.2: the Stacks, curated Lists and the club directory all existed and
-    // were only reachable from the nav. Ordered after the four originals
-    // deliberately — these are places to wander, not the things a reader most
-    // often arrives wanting to do.
-    { richLabel: 'dashboard.ctaStacks', sub: t('dashboard.ctaStacksSub'), glyph: '▦', route: 'stacks', isAccent: false },
-    { richLabel: 'dashboard.ctaList', sub: t('dashboard.ctaListSub'), glyph: '❧', route: 'lists', isAccent: false },
-    { richLabel: 'dashboard.ctaClubs', sub: t('dashboard.ctaClubsSub'), glyph: '◈', route: 'club-directory', isAccent: false },
+    { key: 'ctaOracle', route: 'oracle' },
+    { key: 'ctaPlan', route: 'plan-create' },
+    // v0.62.2: the Stacks, curated Lists and the club directory were only
+    // reachable from the nav before they were listed here.
+    { key: 'ctaStacks', route: 'stacks' },
+    { key: 'ctaList', route: 'lists' },
+    { key: 'ctaClubs', route: 'club-directory' },
   ];
   return (
-    <section className="db-ctas">
-      {actions.map(({ richLabel, sub, glyph, route, isAccent }) => (
-        <button key={route}
-          className={`db-cta-card${isAccent ? ' db-cta-card--ro-accent' : ''}`}
-          onClick={() => go(route)}>
-          <div className="db-cta-glyph">{glyph}</div>
-          <div className="db-cta-label">{tNode(richLabel)}</div>
-          <div className="db-cta-sub">{sub}</div>
-        </button>
-      ))}
-    </section>
+    <WidgetShell label={t('dashboard.widgetQuickActions')}>
+      <ul className="db-links">
+        {actions.map(({ key, route }) => (
+          <li key={route}>
+            <button type="button" className="db-links__item" onClick={() => go(route)}>
+              <span className="db-links__label">{plain(t(`dashboard.${key}`))}</span>
+              <span className="db-links__sub">{t(`dashboard.${key}Sub`)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </WidgetShell>
   );
 }
 
 // ─── Activity Feed ─────────────────────────────────────────────────────────────
-const FEED_CFG = {
-  finished: { char: '<svg data-dc-tpl="879" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ro-forest)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path data-dc-tpl="880" d="M20 6 9 17l-5-5"></path></svg>', label: 'finished' },
-  started: { char: '<svg data-dc-tpl="879" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ro-gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path data-dc-tpl="880" d="M12 7v14M3 18V5a2 2 0 0 1 2-2h6v15H5a2 2 0 0 0-2 2M21 18V5a2 2 0 0 0-2-2h-6v15h6a2 2 0 0 1 2 2"></path></svg>', label: 'started' },
-  wishlisted: { char: '<svg data-dc-tpl="879" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ro-burgundy)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path data-dc-tpl="880" d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7z"></path></svg>', label: 'wishlisted' },
-  plan: { char: '✦', label: 'plan' },
-};
-function FeedAccent({ type }) {
-  const mod = FEED_CFG[type]?.label || '';
-  return <div className={`feed-accent${mod ? ' feed-accent--' + mod : ''}`} />;
-}
-function FeedIcon({ type }) {
-  const cfg = FEED_CFG[type] || { char: '·', label: '' };
-  return <div className={`feed-icon${cfg.label ? ' feed-icon--' + cfg.label : ''}`} dangerouslySetInnerHTML={{ __html: cfg.char }}></div>;
-}
+// One line per event, the cover beside it. No coloured stripe and no icon coin:
+// the verb says what happened.
 function FeedDateLabel({ date, prev, t }) {
   if (dayKey(date) === (prev ? dayKey(prev) : null)) return null;
-  return <div className="feed-date-label">{relativeDay(date, t)}</div>;
+  return <h3 className="feed-date-label">{relativeDay(date, t)}</h3>;
+}
+function BookLine({ verb, b, t }) {
+  return (
+    <p className="feed-row__text">
+      <span className="feed-verb">{verb}</span>{' '}
+      <cite className="feed-title">{b.t}</cite>
+      {b.a && <span className="feed-author"> {t('dashboard.feedBy')} {b.a}</span>}
+    </p>
+  );
 }
 function FinishedEvent({ ev, onOpenBook, t }) {
   const b = ev.book;
   return (
     <div className="feed-row feed-row--clickable" onClick={() => onOpenBook?.(b)}>
-      <FeedAccent type="finished" /><FeedIcon type="finished" />
+      <CoverThumb book={b} width={36} height={54} />
       <div className="feed-row__body">
-        <span className="feed-verb">{t('dashboard.feedFinished')}</span>{' '}
-        <span className="feed-title">{b.t}</span>
-        {b.a && <span className="feed-author"> {t('dashboard.feedBy')} {b.a}</span>}
-        <StarRating className="feed-sub feed-stars" value={b.rating} showEmpty />
-        {b.g && !b.rating && <span className="feed-tag">{b.g}</span>}
+        <BookLine verb={t('dashboard.feedFinished')} b={b} t={t} />
+        {b.rating ? <StarRating className="feed-stars" value={b.rating} showEmpty />
+          : b.g ? <span className="feed-tag">{b.g}</span> : null}
       </div>
-      <CoverThumb book={b} width={40} height={60} onClick={() => onOpenBook?.(b)} />
     </div>
   );
 }
@@ -769,13 +806,10 @@ function StartedEvent({ ev, onOpenBook, t }) {
   const b = ev.book;
   return (
     <div className="feed-row feed-row--clickable" onClick={() => onOpenBook?.(b)}>
-      <FeedAccent type="started" /><FeedIcon type="started" />
+      <CoverThumb book={b} width={36} height={54} />
       <div className="feed-row__body">
-        <span className="feed-verb">{t('dashboard.feedStarted')}</span>{' '}
-        <span className="feed-title">{b.t}</span>
-        {b.a && <span className="feed-author"> {t('dashboard.feedBy')} {b.a}</span>}
+        <BookLine verb={t('dashboard.feedStarted')} b={b} t={t} />
       </div>
-      <CoverThumb book={b} width={40} height={60} onClick={() => onOpenBook?.(b)} />
     </div>
   );
 }
@@ -785,24 +819,22 @@ function WishlistEvent({ ev, onOpenBook, t }) {
     const b = books[0];
     return (
       <div className="feed-row feed-row--clickable" onClick={() => onOpenBook?.(b)}>
-        <FeedAccent type="wishlisted" /><FeedIcon type="wishlisted" />
+        <CoverThumb book={b} width={36} height={54} />
         <div className="feed-row__body">
-          <span className="feed-verb">{t('dashboard.feedAddedOne')}</span>{' '}
-          <span className="feed-title">{b.t}</span>
-          {b.a && <span className="feed-author"> {t('dashboard.feedBy')} {b.a}</span>}
+          <BookLine verb={t('dashboard.feedAddedOne')} b={b} t={t} />
         </div>
-        <CoverThumb book={b} width={40} height={60} onClick={() => onOpenBook?.(b)} />
       </div>
     );
   }
   return (
-    <div className="feed-row">
-      <FeedAccent type="wishlisted" /><FeedIcon type="wishlisted" />
+    <div className="feed-row feed-row--bulk">
       <div className="feed-row__body">
-        <span className="feed-verb">{t('dashboard.feedAddedMany', { count: books.length })}</span>
+        <p className="feed-row__text">
+          <span className="feed-verb">{t('dashboard.feedAddedMany', { count: books.length })}</span>
+        </p>
         <div className="feed-bulk">
           {books.slice(0, 8).map((b, i) => (
-            <CoverThumb key={i} book={b} width={40} height={60} onClick={(e) => { e.stopPropagation(); onOpenBook?.(b); }} />
+            <CoverThumb key={i} book={b} width={36} height={54} onClick={(e) => { e.stopPropagation(); onOpenBook?.(b); }} />
           ))}
           {books.length > 8 && <div className="feed-bulk__more">+{books.length - 8}</div>}
         </div>
@@ -813,31 +845,29 @@ function WishlistEvent({ ev, onOpenBook, t }) {
 function PlanEvent({ ev, go, t }) {
   const { plan } = ev;
   return (
-    // v0.62.2: was go('plan-view') with no planId. 'plan-view' is /plans/:planId,
-    // so buildPath() returned null and the URL never moved — same silent failure
-    // as the search bug. It also meant every plan row in the feed opened
-    // whichever plan happened to be current, not the one named on the row.
-    <div className="feed-row feed-row--clickable" onClick={() => go('plan-view', { planId: plan._id })}>
-      <FeedAccent type="plan" /><FeedIcon type="plan" />
+    // v0.62.2: go('plan-view') needs the planId, or the URL never moves.
+    <div className="feed-row feed-row--clickable feed-row--plan" onClick={() => go('plan-view', { planId: plan._id })}>
       <div className="feed-row__body">
-        <span className="feed-verb">{t('dashboard.feedPlanCreated')}</span>{' '}
-        <span className="feed-title">{plan.title || t('dashboard.untitledPlan')}</span>
-        <div className="feed-sub">
+        <p className="feed-row__text">
+          <span className="feed-verb">{t('dashboard.feedPlanCreated')}</span>{' '}
+          <span className="feed-plan">{plan.title || t('dashboard.untitledPlan')}</span>
+        </p>
+        <p className="feed-sub">
           {t('dashboard.planMeta', { count: (plan.books || []).length, months: plan.timeline })}
-        </div>
+        </p>
       </div>
     </div>
   );
 }
 
-function FeedWidget({ state, onOpenBook, go, t, eyebrow }) {
+function FeedWidget({ state, onOpenBook, go, t, title }) {
   const [visibleCount, setVisibleCount] = useState(FEED_PAGE_SIZE);
   const events = useMemo(() => buildFeed(state), [state]);
   const visible = events.slice(0, visibleCount);
   const hasMore = visibleCount < events.length;
 
   return (
-    <WidgetShell icon={<IconDiamond />} label={eyebrow || t('dashboard.recentActivity')}>
+    <WidgetShell label={title || t('dashboard.recentActivity')}>
       {events.length === 0 ? (
         <div className="feed-empty">
           <div className="feed-empty__ornament"><BookMark animate /></div>
@@ -848,7 +878,7 @@ function FeedWidget({ state, onOpenBook, go, t, eyebrow }) {
       ) : (
         <div className="feed">
           {visible.map((ev, i) => (
-            <div key={ev.key}>
+            <div key={ev.key} className="feed-item">
               <FeedDateLabel date={ev.date} prev={visible[i - 1]?.date} t={t} />
               {ev.type === 'finished' && <FinishedEvent ev={ev} onOpenBook={onOpenBook} t={t} />}
               {ev.type === 'started' && <StartedEvent ev={ev} onOpenBook={onOpenBook} t={t} />}
@@ -857,7 +887,7 @@ function FeedWidget({ state, onOpenBook, go, t, eyebrow }) {
             </div>
           ))}
           {hasMore && (
-            <button className="feed-load-more"
+            <button className="db-link feed-load-more"
               onClick={() => setVisibleCount((c) => c + FEED_PAGE_SIZE)}>
               {t('dashboard.showMore', { count: Math.min(FEED_PAGE_SIZE, events.length - visibleCount) })}
             </button>
@@ -869,7 +899,7 @@ function FeedWidget({ state, onOpenBook, go, t, eyebrow }) {
 }
 
 // ─── AI Quota Bar ─────────────────────────────────────────────────────────────
-function AIQuotaBar({ go, t }) {
+function AIQuotaBar({ go, t, lang }) {
   const { quota, loading } = useOracleQuota();
   if (loading || !quota) return null;
 
@@ -885,9 +915,7 @@ function AIQuotaBar({ go, t }) {
     return (
       <div className="db-ai">
         <div className="db-ai__head">
-          <div className="db-ai__label">
-            <IconSparkle /> {t('dashboard.aiQuotaTitle')}
-          </div>
+          <h2 className="db-ai__label">{t('dashboard.aiQuotaTitle')}</h2>
           <span className="db-ai__usage">{t('dashboard.aiQuotaUnlimited')}</span>
         </div>
       </div>
@@ -902,15 +930,13 @@ function AIQuotaBar({ go, t }) {
   const usedDisplay = Math.min(quota.calls_used ?? 0, limit);
   const pct = Math.min(100, Math.round(((quota.calls_used ?? 0) / limit) * 100));
   const resetDate = quota.reset_at
-    ? quota.reset_at.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
+    ? quota.reset_at.toLocaleDateString(lang, { month: 'long', day: 'numeric' })
     : null;
 
   return (
     <div className="db-ai">
       <div className="db-ai__head">
-        <div className="db-ai__label">
-          <IconSparkle /> {t('dashboard.aiQuotaTitle')}
-        </div>
+        <h2 className="db-ai__label">{t('dashboard.aiQuotaTitle')}</h2>
         <span className="db-ai__usage">
           {t(isDay ? 'dashboard.aiQuotaPro' : 'dashboard.aiQuotaFree', {
             used: usedDisplay,
@@ -922,19 +948,16 @@ function AIQuotaBar({ go, t }) {
       <div className="db-ai__track">
         <div
           className={`db-ai__fill${isEmpty ? ' db-ai__fill--empty' : ''}`}
-          style={{ '--ai-pct': `${pct}%` }}
+          style={{ '--ai-pct': Math.max(pct, 1) / 100 }}
         />
       </div>
       <div className="db-ai__note">
-        {quota.welcome ? t('dashboard.aiQuotaWelcome', { limit }) : t('dashboard.aiQuotaIncludes')}
-        {/* v0.61: the curator note is gone with the exemption it explained.
-            Catalog categorization is no longer a metered in-app action for
-            anyone — it runs nightly in CI — so there is no longer a class of
-            user for whom part of this bar behaves differently. */}
-        {resetDate && <> · {t('dashboard.aiQuotaResetsOn', { date: resetDate })}</>}
+        <span>{quota.welcome ? t('dashboard.aiQuotaWelcome', { limit }) : t('dashboard.aiQuotaIncludes')}</span>
+        {resetDate && <span>{t('dashboard.aiQuotaResetsOn', { date: resetDate })}</span>}
         {!isPro && (
-          <> · <button className="btn-text" style={{ padding: 0, fontSize: 'inherit' }}
-            onClick={() => go('profile', { scrollTo: 'subscription' })}>{t('dashboard.aiQuotaUpgrade')}</button></>
+          <button className="db-link" onClick={() => go('profile', { scrollTo: 'subscription' })}>
+            {t('dashboard.aiQuotaUpgrade')}
+          </button>
         )}
       </div>
     </div>
@@ -958,7 +981,7 @@ function FriendAvatar({ friend, size = 30 }) {
   );
 }
 
-function FriendsFeedWidget({ userId, hasFriends, go, t, scope = 'both' }) {
+function FriendsFeedWidget({ userId, hasFriends, go, t, lang, scope = 'both' }) {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [updatedAt, setUpdatedAt] = useState(null);
@@ -976,12 +999,12 @@ function FriendsFeedWidget({ userId, hasFriends, go, t, scope = 'both' }) {
   useEffect(() => { load(); }, [load]);
 
   const relTime = updatedAt
-    ? updatedAt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+    ? updatedAt.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' })
     : null;
 
   if (!hasFriends) {
     return (
-      <WidgetShell icon={<IconDiamond />} label={t('dashboard.widgetFriendsFeed')}>
+      <WidgetShell label={t('dashboard.widgetFriendsFeed')}>
         <div className="db-ff-empty">
           <p className="db-ff-empty-text">{t('dashboard.friendsFeedNoFriends')}</p>
           <button className="btn-tertiary btn--sm" onClick={() => go('kindred')}>
@@ -993,7 +1016,7 @@ function FriendsFeedWidget({ userId, hasFriends, go, t, scope = 'both' }) {
   }
 
   return (
-    <WidgetShell icon={<IconDiamond />} label={t('dashboard.widgetFriendsFeed')}>
+    <WidgetShell label={t('dashboard.widgetFriendsFeed')}>
       <div className="db-ff-toolbar">
         {relTime && !loading && (
           <span className="db-ff-time">
@@ -1001,7 +1024,7 @@ function FriendsFeedWidget({ userId, hasFriends, go, t, scope = 'both' }) {
           </span>
         )}
         <button className="db-ff-refresh" onClick={load} disabled={loading}>
-          {loading ? '···' : t('dashboard.friendsFeedRefresh')}
+          {loading ? t('common.loading') : t('dashboard.friendsFeedRefresh')}
         </button>
       </div>
 
@@ -1096,9 +1119,7 @@ function WidgetSettings({ layout, onClose, onChange, t }) {
       <div className="db-settings">
         <div className="db-settings__head">
           <div>
-            <div className="db-settings__eyebrow">
-              <IconSparkle /> {t('dashboard.widgetSettingsTitle')}
-            </div>
+            <h2 className="db-settings__title">{t('dashboard.widgetSettingsTitle')}</h2>
             <div className="db-settings__sub">{t('dashboard.widgetSettingsSub')}</div>
           </div>
           <button className="btn-icon" onClick={onClose} aria-label="Close">✕</button>
@@ -1110,9 +1131,12 @@ function WidgetSettings({ layout, onClose, onChange, t }) {
               <button
                 className={`db-settings__toggle${w.visible ? ' db-settings__toggle--on' : ''}`}
                 onClick={() => toggle(w.id)}
+                aria-pressed={w.visible}
                 title={w.visible ? t('dashboard.widgetHide') : t('dashboard.widgetShow')}
               >
-                {w.visible ? '✓' : '○'}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+                  {w.visible && <path d="M20 6 9 17l-5-5" />}
+                </svg>
               </button>
               <span className="db-settings__name">
                 {t(`dashboard.${WIDGET_LABELS[w.id] || w.id}`)}
@@ -1153,7 +1177,6 @@ function LevelNudge({ state, t }) {
 
   return (
     <div className="db-level-nudge">
-      <div className="db-level-nudge__glyph">☩</div>
       <div className="db-level-nudge__body">
         <div className="db-level-nudge__title">{t('dashboard.levelNudgeTitle')}</div>
         <p className="db-level-nudge__text">
@@ -1182,8 +1205,7 @@ export default function Dashboard({ onOpenBook }) {
   const { state, setDashboardLayout, setReadingGoalCount, dismissCoachmark } = useData();
   const { go } = useRouter();
   const { user } = useAuth();
-  const t = useT();
-  const tNode = useTNode();
+  const { t, lang } = useI18n();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [friendCount, setFriendCount] = useState(0);
   const [clubsSummary, setClubsSummary] = useState(null); // null = not loaded yet
@@ -1193,9 +1215,8 @@ export default function Dashboard({ onOpenBook }) {
   // (chunk/SW interop), silently breaking the friend count and clubs summary.
   useEffect(() => {
     if (!user) return;
-    // v0.66: friend_pairs is gone. "Do I follow anyone" is what decides
-    // whether the feed widget has anything to say, and that is one direction
-    // of user_follows.
+    // v0.66: "Do I follow anyone" decides whether the feed widget has anything
+    // to say, and that is one direction of user_follows.
     supabase.from('user_follows').select('followee_id', { count: 'exact', head: true })
       .eq('follower_id', user.id).then(({ count }) => setFriendCount(count || 0));
   }, [user]);
@@ -1216,110 +1237,101 @@ export default function Dashboard({ onOpenBook }) {
     [state.library, state.genresByBookId, state.profile]
   );
   const firstName = (state.profile?.displayName || state.profile?.display_name || '').split(' ')[0];
-  const levelName = state.profile?.readingLevel || null;
+  // The level's name, not its number: "4 reader" said nothing.
+  const level = state.profile?.readingLevel;
+  const levelTitle = level ? t(`onboarding.levels.${level}.title`) : null;
 
   function renderWidget(id) {
     switch (id) {
-      case 'currently-reading': return <CurrentlyReadingWidget key={id} books={state.currentlyReading || []} onOpenBook={onOpenBook} t={t} />;
+      case 'currently-reading': return <CurrentlyReadingWidget key={id} books={state.currentlyReading || []} editions={state.editionsByBookId} onOpenBook={onOpenBook} t={t} />;
       case 'oracle-spark': return <OracleSparkWidget key={id} wishlist={state.wishlist} go={go} t={t} profile={state.profile} tasteProfile={tasteProfile} />;
-      case 'reading-stats': return <ReadingStatsWidget key={id} library={state.library || []} editions={state.editionsByBookId} currentlyReading={state.currentlyReading || []} go={go} t={t} />;
+      case 'quick-actions': return <QuickActionsWidget key={id} go={go} t={t} />;
+      case 'reading-stats': return <ReadingStatsWidget key={id} library={state.library || []} editions={state.editionsByBookId} currentlyReading={state.currentlyReading || []} go={go} t={t} lang={lang} />;
       case 'reading-goal': return <ReadingGoalWidget key={id} library={state.library || []} genresByBookId={state.genresByBookId || {}} readingGoalCount={state.readingGoalCount} setReadingGoalCount={setReadingGoalCount} t={t} />;
       case 'series-progress': return <SeriesProgressWidget key={id} library={state.library || []} wishlist={state.wishlist} readNext={state.readNext} go={go} t={t} />;
-      case 'streak': return <StreakWidget key={id} library={state.library || []} t={t} />;
+      case 'streak': return <StreakWidget key={id} library={state.library || []} t={t} lang={lang} />;
       case 'plans': return <PlansWidget key={id} plans={state.plans || []} go={go} t={t} />;
       case 'clubs': return <ClubsWidget key={id} clubs={state.clubs || []} summary={clubsSummary} go={go} t={t} />;
-      case 'friends-feed': return <FriendsFeedWidget key={id} userId={user?.id} hasFriends={friendCount > 0} go={go} t={t} scope={state.profile?.feedScope || 'both'} />;
-      case 'feed': return <FeedWidget key={id} state={state} onOpenBook={onOpenBook} go={go} t={t} eyebrow={t('dashboard.widgetMyFeed')} />;
+      case 'friends-feed': return <FriendsFeedWidget key={id} userId={user?.id} hasFriends={friendCount > 0} go={go} t={t} lang={lang} scope={state.profile?.feedScope || 'both'} />;
+      case 'feed': return <FeedWidget key={id} state={state} onOpenBook={onOpenBook} go={go} t={t} title={t('dashboard.widgetMyFeed')} />;
       default: return null;
     }
   }
 
-  // ── Hero level chip (badge only — numeric counts moved to the glance grid) ──
-  const levelChip = levelName ? { glyph: '◆', label: t('dashboard.levelPill', { level: levelName }) } : null;
+  // ── The shelf ledger: the reader's four shelves as figures, each a door. ──
+  // Replaces the five stat tiles and the Wishlist / Library quick actions,
+  // which said the same thing twice.
+  const ledger = [
+    { value: state.library?.length || 0, label: t('dashboard.glanceRead'), route: 'library' },
+    { value: (state.wishlist || []).length, label: t('dashboard.glanceWishlist'), route: 'wishlist' },
+    { value: (state.plans || []).length, label: t('dashboard.readingPlans'), route: 'plan-list' },
+    { value: (state.clubs || []).length, label: t('dashboard.glanceClubs'), route: 'book-clubs' },
+  ];
 
-  // ── Hero "at a glance" stat cards ───────────────────────────────────────────
-  const glanceCards = [
-    { value: state.library?.length || 0, label: t('dashboard.glanceRead') },
-    { value: (state.wishlist || []).length, label: t('dashboard.glanceWishlist') },
-    (state.currentlyReading || []).length > 0 &&
-    { value: state.currentlyReading.length, label: t('dashboard.currentlyReading') },
-    { value: (state.plans || []).length, label: t('dashboard.readingPlans') },
-    { value: (state.clubs || []).length, label: t('dashboard.glanceClubs') },
-  ].filter(Boolean);
+  const groups = groupLayout(layout.filter((w) => w.visible));
 
   return (
     <div className="db-page">
-      {/* ── Hero ── */}
-      <div className="db-hero">
-        <div className="db-hero__eyebrow">
-          <IconDiamond /> {t('dashboard.eyebrow')}
+      {/* ── Greeting and shelf ledger ── */}
+      <header className="db-hero">
+        <div className="db-hero__text">
+          <h1 className="db-hero__title">
+            {firstName ? `${t('dashboard.greeting')}${firstName}` : t('dashboard.greetingBack')}
+          </h1>
+          {levelTitle && <p className="db-hero__level">{t('dashboard.levelLine', { level: levelTitle })}</p>}
         </div>
-        <h1 className="db-hero__title">
-          {firstName
-            ? <>{t('dashboard.greeting')} <span>{firstName}</span></>
-            : tNode('dashboard.greetingBack')}
-        </h1>
-        {levelChip && (
-          <div className="db-chips">
-            <div className="db-chip">
-              <span className="db-chip__glyph">{levelChip.glyph}</span>
-              {levelChip.label}
-            </div>
-          </div>
-        )}
 
-        <div className="db-glance-grid">
-          {glanceCards.map((c, i) => (
-            <div key={i} className="db-stat-card db-stat-card--glance">
-              <div className="db-stat-value">{c.value}</div>
-              <div className="db-stat-label">{c.label}</div>
-            </div>
+        <nav className="db-ledger" aria-label={t('dashboard.ledgerLabel')}>
+          {ledger.map((item) => (
+            <button key={item.route} type="button" className="db-ledger__item" onClick={() => go(item.route)}>
+              <span className="db-ledger__value">{item.value.toLocaleString(lang)}</span>
+              <span className="db-ledger__label">{item.label}</span>
+            </button>
           ))}
+        </nav>
+
+        <div className="db-hero__tools">
+          <button
+            className="db-hero__settings"
+            onClick={() => { dismissCoachmark('dashboard-customize'); setSettingsOpen(true); }}
+            title={t('dashboard.widgetSettingsTitle')}
+            aria-label={t('dashboard.widgetSettingsTitle')}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+          {/* v0.46: one-time hint — dashboard customization is easy to miss */}
+          <CoachMark
+            id="dashboard-customize"
+            placement="bottom"
+            className="coachmark--dash"
+            title={t('coachmark.dashboardTitle')}
+            body={t('coachmark.dashboardBody')}
+          />
         </div>
-      </div>
+      </header>
 
       {/* v0.71: one door to every way of adding books — open while the
           shelves are nearly empty, a single button after that. */}
       <AddBooksChooser />
 
-      {/* Quick Actions Permanent Widget   */}
-      <QuickActionsWidget go={go} t={t} />
-
-      {/* Sparkle divider */}
-      <div className="db-divider">
-        <div className="db-divider__mark"><IconSparkle size={13} /></div>
-      </div>
-
-      {/* AI quota bar */}
-      <AIQuotaBar go={go} t={t} />
-
       {/* v0.50: level growth nudge — the Oracle notices when your rated
           reading has outgrown your stated level, and asks before changing it. */}
       <LevelNudge state={state} t={t} />
 
-      {/* Widget grid */}
+      {/* Widgets, in the reader's order. Consecutive compact widgets share a row;
+          by default the first row is the reading desk: the book in hand beside
+          the Oracle's Spark. */}
       <div className="db-widgets">
-        <button
-          className="db-hero__settings"
-          onClick={() => { dismissCoachmark('dashboard-customize'); setSettingsOpen(true); }}
-          title={t('dashboard.widgetSettingsTitle')}
-          aria-label={t('dashboard.widgetSettingsTitle')}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-          </svg>
-        </button>
-        {/* v0.46: one-time hint — dashboard customization is easy to miss */}
-        <CoachMark
-          id="dashboard-customize"
-          placement="bottom"
-          className="coachmark--dash"
-          title={t('coachmark.dashboardTitle')}
-          body={t('coachmark.dashboardBody')}
-        />
-        {layout.filter((w) => w.visible).map((w) => renderWidget(w.id))}
+        {groups.map((g) => (g.row
+          ? <div key={g.ids.join('+')} className="db-row">{g.ids.map(renderWidget)}</div>
+          : renderWidget(g.ids[0])))}
       </div>
+
+      {/* Oracle allowance, last: account information, not reading. */}
+      <AIQuotaBar go={go} t={t} lang={lang} />
 
       {/* Widget settings */}
       {settingsOpen && (

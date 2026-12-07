@@ -1,83 +1,228 @@
 @use "../tokens";
 @use "../components/buttons"; // dependency for cross-file @extend
 
-// pages/_dashboard.scss — The Books Oracle R3
-// Dashboard hero + all widget patterns.
-// Widget cards are a flat surface with no stroke and a single radius from the ramp:
-//   background: var(--ro-surface)   border-radius: var(--ro-radius-lg)
-// Widget headings are real <h2>s in Instrument Serif roman, with a small gold glyph.
-// Italic is reserved for book titles, the Oracle's voice, and quiet asides — never
-// for numbers, author names, or button labels.
+// pages/_dashboard.scss — The Books Oracle
+//
+// The signed-in home, set as a reading desk rather than a control panel:
+//   1. A greeting and the shelf ledger (four figures, each a door).
+//   2. The desk: the book in hand, its progress set as a folio
+//      ("p. 112 of 288") over a hairline rule, beside the Oracle's Spark.
+//   3. The reader's widgets, in their chosen order. Consecutive compact
+//      widgets share a responsive row (.db-row); lists take the full width.
+//
+// House rules (design.md): flat surfaces, no stroke, one radius per level;
+// headings are Instrument Serif roman; labels are the body face, a step
+// smaller, sentence case and untracked (no mono overlines, no tracked caps);
+// italic marks book titles and the Oracle's voice only; motion animates
+// transform and opacity; every colour comes from a --ro-* token.
 
-// ── Shared surface mixin ──────────────────────────────────────────────────────
-// Applied to every widget card background.
+// ── Shared ────────────────────────────────────────────────────────────────────
 %widget-surface {
   background: var(--ro-surface);
   border-radius: var(--ro-radius-lg);
 }
 
-// ── Widget section wrapper ────────────────────────────────────────────────────
+// The quiet label: body face, a step smaller, muted, sentence case.
+%label {
+  font-family: var(--ro-font-body);
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ro-muted);
+}
+
+%focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--ro-gold);
+    outline-offset: 3px;
+  }
+}
+
+// A filled rule that grows with transform, never width.
+%rule-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: left center;
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// Text-styled action: names where it goes, no arrow.
+.db-link {
+  @extend %focus-ring;
+  align-self: flex-start;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--ro-font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ro-gold-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .25em;
+  text-decoration-color: color-mix(in srgb, var(--ro-gold-text) 40%, transparent);
+  transition: text-decoration-color .15s;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+// ── Page and widget grid ──────────────────────────────────────────────────────
+.db-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-8);
+}
+
+.db-widgets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-12);
+}
+
+.db-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--ro-space-12) var(--ro-space-6);
+  align-items: start;
+}
+
 .db-section {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--ro-space-4);
+  min-width: 0;
 }
 
-// ── Mono overline ─────────────────────────────────────────────────
-// Retained for genuine metadata labels only (hero kicker, AI label, the line
-// above an Oracle result, settings group labels) — no longer the device that
-// carries section hierarchy. Widget headings are .db-widget-title below.
-%eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--ro-font-mono);
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  color: var(--ro-gold);
-}
-
-// ── Widget heading (glyph + serif roman h2) ──────────────────────
 .db-widget-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   margin: 0;
   font-family: var(--ro-font-display);
   font-style: normal;
   font-weight: 400;
-  font-size: 20px;
+  font-size: 24px;
   line-height: 1.15;
   color: var(--ro-text);
 }
 
-.db-widget-title__glyph {
-  font-size: 11px;
-  line-height: 1;
-  color: var(--ro-gold);
-  flex-shrink: 0;
+.db-panel {
+  @extend %widget-surface;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: var(--ro-space-4);
+  padding: var(--ro-space-6);
 }
 
-// ── Book cover (dynamic size via CSS vars) ────────────────────────────────────
-// .db-cover moved to components/_cover-thumb.scss (<CoverThumb>).
-
-// ── Hero ──────────────────────────────────────────────────────────────────────
+// ── Greeting and shelf ledger ─────────────────────────────────────────────────
 .db-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "text tools"
+    "ledger ledger";
+  gap: var(--ro-space-6) var(--ro-space-4);
+  align-items: start;
+
+  @include tokens.ro-up(desktop) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "text ledger tools";
+    align-items: end;
+  }
+}
+
+.db-hero__text {
+  grid-area: text;
+  min-width: 0;
+}
+
+.db-hero__title {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-weight: 400;
+  font-size: 48px;
+  line-height: 1.05;
+  color: var(--ro-text);
+  overflow-wrap: break-word;
+
+  @include tokens.ro-down(mobile) {
+    font-size: 36px;
+  }
+}
+
+.db-hero__level {
+  @extend %label;
+  margin: var(--ro-space-2) 0 0;
+  font-size: 16px;
+}
+
+.db-ledger {
+  grid-area: ledger;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  @include tokens.ro-up(desktop) {
+    grid-template-columns: repeat(4, auto);
+  }
+}
+
+.db-ledger__item {
+  @extend %focus-ring;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--ro-space-1) var(--ro-space-5);
+  border: 0;
+  border-left: 1px solid var(--ro-border);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: color .15s;
+
+  &:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  @include tokens.ro-down(mobile) {
+    padding: var(--ro-space-1) var(--ro-space-3);
+  }
+
+  &:hover .db-ledger__label {
+    color: var(--ro-gold-text);
+  }
+}
+
+.db-ledger__value {
+  font-family: var(--ro-font-display);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--ro-text);
+}
+
+.db-ledger__label {
+  @extend %label;
+  transition: color .15s;
+}
+
+.db-hero__tools {
+  grid-area: tools;
   position: relative;
 }
 
 .db-hero__settings {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--ro-surface);
+  @extend %focus-ring;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ro-radius-md);
+  background: transparent;
   border: 1px solid var(--ro-border);
   display: flex;
   align-items: center;
@@ -92,301 +237,234 @@
   }
 }
 
-.db-hero__eyebrow {
-  @extend %eyebrow;
-  margin-bottom: 12px;
-}
+// v0.46: coach-mark anchored just below the settings gear. Higher specificity
+// than the base .coachmark--bottom so it overrides the centering.
+.coachmark.coachmark--dash {
+  top: 50px;
+  right: 0;
+  left: auto;
+  transform: none;
 
-.db-hero__title {
-  font-family: var(--ro-font-display);
-  font-weight: 400;
-  font-size: clamp(34px, 5vw, 48px);
-  line-height: 1.04;
-  color: var(--ro-text);
-
-  span {
-    color: var(--ro-burgundy);
+  &::after {
+    top: -6px;
+    right: 12px;
+    left: auto;
+    margin-left: 0;
+    border-right: 0;
+    border-bottom: 0;
   }
 }
 
-// ── Hero stat chips ───────────────────────────────────────────────────────────
-.db-chips {
+// ── The desk: currently reading ───────────────────────────────────────────────
+.db-book-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 20px;
+  flex-direction: column;
+  gap: var(--ro-space-4);
 }
 
-.db-chip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 15px;
-  border-radius: var(--ro-radius-pill);
-  border: 1px solid var(--ro-border-strong);
-  background: color-mix(in srgb, var(--ro-gold) 6%, transparent);
-  font-family: var(--ro-font-mono);
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--ro-text-2);
-  white-space: nowrap;
-}
-
-.db-chip__glyph {
-  color: var(--ro-gold);
-  font-size: 11px;
-  line-height: 1;
-}
-
-// ── Hero "at a glance" stat cards ─────────────────────────────────────────────
-.db-glance-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 12px;
-  margin-top: 20px;
-
-  @include tokens.ro-down(mobile) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.db-stat-card--glance {
-  padding: 18px 16px;
-  text-align: center;
-
-  .db-stat-value {
-    font-size: 30px;
-  }
-}
-
-// ── Divider ornament (sparkle between hero and AI bar) ────────────────────────
-.db-divider {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 26px 0 22px;
-  height: 1px;
-  background: var(--ro-border);
-}
-
-.db-divider__mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--ro-bg);
-  border: 1px solid var(--ro-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ro-gold);
-}
-
-// ── AI quota bar ──────────────────────────────────────────────────────────────
-.db-ai {
+.db-book {
   @extend %widget-surface;
-  border-radius: 16px;
-  padding: 20px 24px;
+  display: flex;
+  gap: var(--ro-space-6);
+  align-items: flex-start;
+  padding: var(--ro-space-6);
+
+  > .cover-thumb {
+    flex-shrink: 0;
+  }
 }
 
-.db-ai__head {
+.db-book__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.db-book__title {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-style: italic; // a book title
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.db-book__title-link {
+  @extend %focus-ring;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ro-text);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--ro-gold-text);
+  }
+}
+
+.db-book__author {
+  margin: var(--ro-space-1) 0 0;
+  font-family: var(--ro-font-body);
+  font-size: 16px;
+  color: var(--ro-text-2);
+}
+
+// The folio: progress as a page number.
+.db-folio {
+  width: 100%;
+  margin-top: var(--ro-space-5);
+}
+
+.db-folio__line {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--ro-space-3);
 }
 
-.db-ai__label {
-  @extend %eyebrow;
-  font-size: 11px;
-}
-
-.db-ai__usage {
-  font-family: var(--ro-font-mono);
-  font-weight: 500;
-  font-size: 12px;
-  letter-spacing: .04em;
-  color: var(--ro-text-2);
-  white-space: nowrap;
-}
-
-.db-ai__track {
-  position: relative;
-  height: 3px;
-  border-radius: var(--ro-radius-pill);
-  background: var(--ro-ring-track);
-  margin: 13px 0;
-  overflow: hidden;
-}
-
-.db-ai__fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  min-width: 2px;
-  width: var(--ai-pct, 0%);
-  border-radius: var(--ro-radius-pill);
-  background: linear-gradient(90deg, var(--ro-gold), var(--ro-gold-text));
-  transition: width .4s ease;
-
-  &--empty {
-    background: var(--ro-error);
-  }
-}
-
-.db-ai__note {
+.db-folio__text {
   font-family: var(--ro-font-body);
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--ro-muted);
-}
-
-// ── Currently reading ─────────────────────────────────────────────────────────
-.db-cr-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-
-  @include tokens.ro-down(mobile) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.db-cr-card {
-  @extend %widget-surface;
-  padding: 16px;
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  cursor: pointer;
-  transition: border-color .15s;
-
-  &:hover {
-    border-color: var(--ro-gold);
-  }
-}
-
-.db-cr-body {
-  min-width: 0;
-}
-
-.db-cr-title {
-  font-family: var(--ro-font-display);
-  font-style: italic;
-  font-size: 21px;
-  line-height: 1.1;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-size: 18px;
   color: var(--ro-text);
 }
 
-.db-cr-author {
-  font-family: var(--ro-font-body);
-  font-size: 14px;
-  line-height: 1.2;
-  color: var(--ro-text-2);
-  margin-top: 4px;
+.db-folio__pct {
+  @extend %label;
+  font-variant-numeric: tabular-nums;
 }
 
-.db-cr-since {
-  font-family: var(--ro-font-mono);
-  font-weight: 500;
-  font-size: 11px;
-  letter-spacing: .04em;
-  color: var(--ro-dim);
-  margin-top: 8px;
+.db-folio__rule {
+  position: relative;
+  height: 2px;
+  margin-top: var(--ro-space-2);
+  border-radius: var(--ro-radius-pill);
+  background: var(--ro-ring-track);
+  overflow: hidden;
 }
 
-.db-cr-open {
-  // Extends btn-tertiary sizing/feel but smaller
-  @extend .btn-tertiary;
-  @extend .btn--sm;
-  margin-top: 12px;
+.db-folio__fill {
+  @extend %rule-fill;
+  background: var(--ro-gold);
+  transform: scaleX(var(--folio, 0));
 }
 
-// ── Oracle Spark ──────────────────────────────────────────────────────────────
+.db-book__since {
+  @extend %label;
+  margin: var(--ro-space-2) 0 0;
+}
+
+.db-book__open {
+  @extend %focus-ring;
+  margin-top: var(--ro-space-4);
+}
+
+// ── The desk: Oracle Spark ────────────────────────────────────────────────────
 .db-spark {
   @extend %widget-surface;
-  border-radius: 16px;
-  padding: 24px;
+  padding: var(--ro-space-6);
 }
 
+// The Oracle's voice: italic is earned here.
 .db-spark__prompt {
+  margin: 0;
   font-family: var(--ro-font-display);
   font-style: italic;
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1.3;
   color: var(--ro-text-2);
+  max-width: 34ch;
+}
+
+.db-spark__cost {
+  margin-top: var(--ro-space-3);
 }
 
 .db-spark__actions {
-  margin-top: 18px;
+  margin-top: var(--ro-space-5);
   display: flex;
-  gap: 12px;
+  gap: var(--ro-space-3);
   align-items: center;
   flex-wrap: wrap;
+}
+
+.db-spark__draw {
+  @extend %focus-ring;
 }
 
 .db-spark__result {
   display: flex;
-  gap: 20px;
+  gap: var(--ro-space-5);
   align-items: flex-start;
 }
 
 .db-spark__result-meta {
   flex: 1;
   min-width: 0;
-}
-
-.db-spark__result-eyebrow {
-  @extend %eyebrow;
-  margin-bottom: 6px;
-  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ro-space-1);
 }
 
 .db-spark__result-title {
+  margin: 0;
   font-family: var(--ro-font-display);
-  font-style: italic;
-  font-size: 22px;
+  font-style: italic; // a book title
+  font-weight: 400;
+  font-size: 24px;
   line-height: 1.1;
   color: var(--ro-text);
+}
+
+.db-spark__result-link {
+  @extend %focus-ring;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
   cursor: pointer;
+
+  &:hover {
+    color: var(--ro-gold-text);
+  }
 }
 
 .db-spark__result-author {
   font-family: var(--ro-font-body);
-  font-size: 14px;
-  color: var(--ro-muted);
-  margin-top: 4px;
+  font-size: 16px;
+  color: var(--ro-text-2);
 }
 
 .db-spark__result-reason {
+  margin: var(--ro-space-2) 0 var(--ro-space-3);
   font-family: var(--ro-font-body);
-  font-style: italic;
-  font-size: 14px;
+  font-style: italic; // the Oracle's voice
+  font-size: 16px;
   line-height: 1.5;
-  color: var(--ro-muted);
-  margin-top: 10px;
+  color: var(--ro-text-2);
 }
 
 .db-spark__loading {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 0;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-2) 0;
 }
 
 .db-spark__loading-label {
-  font-family: var(--ro-font-mono);
-  font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .15em;
-  text-transform: uppercase;
-  color: var(--ro-muted);
+  @extend %label;
 }
 
 .db-spark__empty {
   display: flex;
-  gap: 10px;
+  gap: var(--ro-space-3);
   align-items: center;
   flex-wrap: wrap;
 }
@@ -394,88 +472,52 @@
 .db-spark__empty-text {
   font-family: var(--ro-font-body);
   font-style: italic;
-  font-size: 14px;
-  color: var(--ro-dim);
-}
-
-// ── Quick Actions (2×2 CTA grid) ──────────────────────────────────────────────
-.db-ctas {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-
-  @include tokens.ro-down(mobile) {
-    grid-template-columns: 1fr;
-  }
-
-  // v0.62.2: the count went from 4 to 7 when Stacks, Lists and the club
-  // directory were added. Four filled a 2x2 exactly; seven leaves a lone
-  // half-width card on the last row, which reads as a rendering fault rather
-  // than a layout. An odd last child spans the full width instead.
-  //
-  // Written as a rule rather than a one-off so it self-corrects at 8, 9, 10 —
-  // the next person to add a quick action should not have to know this.
-  > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
-  @include tokens.ro-down(mobile) {
-    > :last-child:nth-child(odd) {
-      grid-column: auto;
-    }
-  }
-}
-
-.db-cta-card {
-  @extend %widget-surface;
-  padding: 24px;
-  cursor: pointer;
-  text-align: left;
-  transition: border-color .15s, transform .1s;
-
-  &:hover {
-    border-color: var(--ro-gold);
-    transform: translateY(-1px);
-  }
-}
-
-.db-cta-card--ro-accent {
-  background: linear-gradient(150deg,
-      color-mix(in srgb, var(--ro-accent) 22%, var(--ro-surface)),
-      var(--ro-surface-3));
-  border-color: color-mix(in srgb, var(--ro-accent) 40%, var(--ro-border));
-
-  &:hover {
-    border-color: var(--ro-accent);
-  }
-}
-
-.db-cta-glyph {
-  font-size: 18px;
-  line-height: 1;
-  color: var(--ro-gold);
-}
-
-.db-cta-label {
-  font-family: var(--ro-font-body);
-  font-weight: 700;
-  font-size: 23px;
-  line-height: 1.1;
-  color: var(--ro-text);
-  margin-top: 18px;
-
-  em {
-    font-style: italic;
-    color: var(--ro-burgundy);
-  }
-}
-
-.db-cta-sub {
-  font-family: var(--ro-font-body);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: 15px;
   color: var(--ro-muted);
-  margin-top: 8px;
+}
+
+// ── More to explore (plain link list) ─────────────────────────────────────────
+.db-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  border-top: 1px solid var(--ro-border);
+}
+
+.db-links li {
+  border-bottom: 1px solid var(--ro-border);
+}
+
+.db-links__item {
+  @extend %focus-ring;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--ro-space-4) var(--ro-space-4) var(--ro-space-4) 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover .db-links__label {
+    color: var(--ro-gold-text);
+  }
+}
+
+.db-links__label {
+  font-family: var(--ro-font-body);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--ro-text);
+  transition: color .15s;
+}
+
+.db-links__sub {
+  @extend %label;
 }
 
 // ── Add books chooser — v0.71 ─────────────────────────────────────────────────
@@ -483,8 +525,7 @@
 // reader has in hand. Open while shelves are sparse, folded to a button after.
 .db-add {
   @extend %widget-surface;
-  padding: 24px;
-  margin-bottom: 16px;
+  padding: var(--ro-space-6);
 }
 
 .db-add--folded {
@@ -493,60 +534,53 @@
   box-shadow: none;
   padding: 0;
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
 }
 
 .db-add__head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--ro-space-4);
 }
 
 .db-add__title {
-  font-family: var(--ro-font-body);
-  font-weight: 700;
-  font-size: 23px;
-  line-height: 1.1;
+  font-family: var(--ro-font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.15;
   color: var(--ro-text);
 }
 
 .db-add__intro {
-  font-family: var(--ro-font-body);
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--ro-muted);
-  margin-top: 8px;
+  @extend %label;
+  margin-top: var(--ro-space-2);
 }
 
 .db-add__options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-  margin-top: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: var(--ro-space-3);
+  margin-top: var(--ro-space-5);
 }
 
 .db-add__option {
+  @extend %focus-ring;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 16px;
+  padding: var(--ro-space-4);
   text-align: left;
   cursor: pointer;
   background: var(--ro-surface-2);
   border: 1px solid var(--ro-border);
   border-radius: var(--ro-radius-md);
   color: var(--ro-text);
-  transition: border-color .15s, transform .1s;
+  transition: border-color .15s;
 
   &:hover,
-  &:focus-visible,
   &.is-active {
     border-color: var(--ro-gold);
-  }
-
-  &:hover {
-    transform: translateY(-1px);
   }
 }
 
@@ -558,103 +592,94 @@
 
 .db-add__label {
   font-family: var(--ro-font-body);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 16px;
   line-height: 1.2;
 }
 
 .db-add__sub {
-  font-family: var(--ro-font-body);
+  @extend %label;
   font-size: 13px;
-  line-height: 1.4;
-  color: var(--ro-muted);
 }
 
 .db-add__bulk {
-  margin-top: 20px;
+  margin-top: var(--ro-space-5);
 }
 
-// ── Reading Stats (3-up) ──────────────────────────────────────────────────────
-.db-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+// ── Reading stats (a short ledger) ────────────────────────────────────────────
+.db-stats {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
 
-  @include tokens.ro-down(mobile) {
-    grid-template-columns: 1fr;
+.db-stats__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ro-space-4);
+  padding: var(--ro-space-3) 0;
+  border-bottom: 1px solid var(--ro-border);
+
+  &:first-child {
+    padding-top: 0;
   }
 }
 
-.db-stat-card {
-  @extend %widget-surface;
-  border-radius: 14px;
-  padding: 20px 22px;
+.db-stats__label {
+  @extend %label;
+  font-size: 15px;
 }
 
-.db-stat-value {
+.db-stats__value {
+  margin: 0;
   font-family: var(--ro-font-display);
-  font-variant-numeric: tabular-nums;
-  font-size: 34px;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 26px;
   line-height: 1;
   color: var(--ro-text);
 }
 
-.db-stat-label {
-  font-family: var(--ro-font-mono);
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--ro-muted);
-  margin-top: 10px;
-}
-
-// ── Reading Goal ──────────────────────────────────────────────────────────────
+// ── Reading goal ──────────────────────────────────────────────────────────────
 .db-goal {
   @extend %widget-surface;
-  border-radius: 16px;
-  padding: 24px;
+  padding: var(--ro-space-6);
 }
 
 .db-goal__head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--ro-space-4);
 }
 
 .db-goal__count {
   font-family: var(--ro-font-display);
-  font-size: 34px;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 40px;
   line-height: 1;
   color: var(--ro-text);
+}
 
-  em {
-    font-style: italic;
-  }
-
-  span {
-    color: var(--ro-muted);
-    font-size: 23px;
-  }
+.db-goal__target {
+  color: var(--ro-muted);
+  font-size: 26px;
 }
 
 .db-goal__edit {
+  @extend %focus-ring;
   background: transparent;
   border: 0;
   cursor: pointer;
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .18em;
-  text-transform: uppercase;
+  font-size: 15px;
   color: var(--ro-gold-text);
-  padding: 0;
+  padding: 4px 0;
   white-space: nowrap;
-
-  &:hover {
-    opacity: .8;
-  }
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  text-decoration-color: color-mix(in srgb, var(--ro-gold-text) 40%, transparent);
 }
 
 .db-goal__track {
@@ -662,19 +687,16 @@
   height: 6px;
   border-radius: var(--ro-radius-pill);
   background: var(--ro-ring-track);
-  margin: 16px 0 12px;
+  margin: var(--ro-space-4) 0 var(--ro-space-3);
 }
 
 .db-goal__fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--goal-pct, 0%);
-  border-radius: var(--ro-radius-pill);
-  background: linear-gradient(90deg, var(--ro-gold), var(--ro-gold-text));
-  transition: width .4s ease;
+  @extend %rule-fill;
+  background: var(--ro-gold);
+  transform: scaleX(var(--goal-pct, 0));
 
   &--reached {
-    background: linear-gradient(90deg, var(--ro-forest), color-mix(in srgb, var(--ro-forest) 70%, var(--ro-gold)));
+    background: var(--ro-forest);
   }
 }
 
@@ -690,9 +712,8 @@
 
 .db-goal__status {
   font-family: var(--ro-font-body);
-  font-style: italic;
-  font-size: 13px;
-  line-height: 1;
+  font-size: 15px;
+  line-height: 1.3;
   color: var(--ro-burgundy);
 
   &--ahead {
@@ -706,50 +727,44 @@
 
 .db-goal__edit-form {
   display: flex;
-  gap: 10px;
+  gap: var(--ro-space-3);
   align-items: center;
   flex-wrap: wrap;
 }
 
-// ── Yearly genre breakdown (within Reading Goal widget) ───────────────────────
+// Yearly genre breakdown (within Reading Goal)
 .db-goal__genres {
-  margin-top: 20px;
-  padding-top: 18px;
+  margin-top: var(--ro-space-5);
+  padding-top: var(--ro-space-4);
   border-top: 1px solid var(--ro-border);
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: var(--ro-space-2);
 }
 
 .db-goal__genres-label {
-  font-family: var(--ro-font-mono);
-  font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--ro-gold-text);
-  margin-bottom: 4px;
+  @extend %label;
+  margin-bottom: var(--ro-space-1);
 }
 
 .db-goal__genre-row {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .db-goal__genre-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--ro-space-3);
 }
 
 .db-goal__genre-name {
   flex: 1;
   min-width: 0;
   font-family: var(--ro-font-body);
-  font-weight: 500;
-  font-size: 12px;
+  font-size: 15px;
   color: var(--ro-text-2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -758,56 +773,67 @@
 
 .db-goal__genre-count {
   flex-shrink: 0;
-  font-family: var(--ro-font-mono);
-  font-weight: 600;
-  font-size: 11px;
+  font-family: var(--ro-font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
   color: var(--ro-muted);
 }
 
 .db-goal__genre-track {
+  position: relative;
   width: 100%;
-  height: 9px;
+  height: 6px;
   border-radius: var(--ro-radius-pill);
   background: var(--ro-ring-track);
   overflow: hidden;
 }
 
 .db-goal__genre-fill {
-  height: 100%;
-  width: var(--genre-pct, 0%);
+  @extend %rule-fill;
   background: var(--genre-color, var(--ro-gold));
-  border-radius: var(--ro-radius-pill);
+  transform: scaleX(var(--genre-pct, 0));
 }
 
-// ── Series in Progress ────────────────────────────────────────────────────────
+// v0.59: explains a low year-count when the library is full of undated
+// imports. Without it, "0 of 30" after a 500-book import reads as a bug.
+.db-goal__undated {
+  @extend %label;
+  font-size: 13px;
+  margin-top: var(--ro-space-2);
+}
+
+// ── Series in progress ────────────────────────────────────────────────────────
 .db-series-list {
+  @extend %widget-surface;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  padding: var(--ro-space-2) var(--ro-space-6);
 }
 
 .db-series-row {
-  @extend %widget-surface;
-  border-radius: 13px;
-  padding: 14px 18px;
+  @extend %focus-ring;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--ro-space-4);
+  padding: var(--ro-space-4) 0;
+  border-bottom: 1px solid var(--ro-border);
   cursor: pointer;
-  transition: border-color .15s;
 
-  &:hover {
-    border-color: var(--ro-gold);
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:hover .db-series-title {
+    color: var(--ro-gold-text);
   }
 }
 
 .db-series-cover {
   width: 30px;
   height: 44px;
-  border-radius: 4px;
+  border-radius: 3px;
   object-fit: cover;
   flex-shrink: 0;
-  border: 1px solid var(--ro-border-strong);
 }
 
 .db-series-body {
@@ -817,74 +843,56 @@
 
 .db-series-title {
   font-family: var(--ro-font-display);
-  font-style: italic;
-  font-size: 19px;
-  line-height: 1.1;
+  font-style: italic; // a series is a work
+  font-size: 20px;
+  line-height: 1.15;
   color: var(--ro-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color .15s;
 }
 
 .db-series-track {
   position: relative;
-  height: 3px;
+  height: 2px;
   border-radius: var(--ro-radius-pill);
   background: var(--ro-ring-track);
-  margin: 9px 0;
+  margin: var(--ro-space-2) 0;
+  overflow: hidden;
 }
 
 .db-series-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  min-width: 2px;
-  width: var(--series-pct, 0%);
-  border-radius: var(--ro-radius-pill);
-  background: linear-gradient(90deg, var(--ro-gold), var(--ro-gold-text));
-  transition: width 0.4s ease;
+  @extend %rule-fill;
+  background: var(--ro-gold);
+  transform: scaleX(var(--series-pct, 0));
 }
 
 .db-series-meta {
-  font-family: var(--ro-font-mono);
-  font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--ro-muted);
+  @extend %label;
 }
 
-// ── Reading Streak ────────────────────────────────────────────────────────────
+// ── Reading streak ────────────────────────────────────────────────────────────
 .db-streak {
   @extend %widget-surface;
-  border-radius: 16px;
-  padding: 22px 24px;
+  padding: var(--ro-space-6);
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: var(--ro-space-6);
 }
 
 .db-streak__num-col {
-  text-align: center;
   flex-shrink: 0;
-  padding-right: 24px;
+  padding-right: var(--ro-space-6);
   border-right: 1px solid var(--ro-border);
 }
 
 .db-streak__num {
   font-family: var(--ro-font-display);
-  font-variant-numeric: tabular-nums;
-  font-size: 40px;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 48px;
   line-height: 1;
   color: var(--ro-gold-text);
-
-  &--hot {
-    color: var(--ro-gold-text);
-    filter: brightness(1.2);
-  }
-
-  &--warm {
-    color: var(--ro-gold-text);
-  }
 
   &--cold {
     color: var(--ro-muted);
@@ -892,195 +900,137 @@
 }
 
 .db-streak__unit {
-  font-family: var(--ro-font-mono);
-  font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  color: var(--ro-muted);
-  margin-top: 6px;
+  @extend %label;
+  margin-top: var(--ro-space-1);
 }
 
 .db-streak__label {
   font-family: var(--ro-font-display);
-  font-size: 21px;
-  line-height: 1.1;
+  font-size: 22px;
+  line-height: 1.15;
   color: var(--ro-text);
 }
 
 .db-streak__sub {
-  font-family: var(--ro-font-mono);
-  font-weight: 500;
-  font-size: 12px;
-  letter-spacing: .04em;
-  color: var(--ro-dim);
-  margin-top: 8px;
+  @extend %label;
+  margin-top: var(--ro-space-2);
 }
 
-// ── Reading Plans ─────────────────────────────────────────────────────────────
-.db-plans-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.db-plan-row {
-  @extend %widget-surface;
-  border-radius: 14px;
-  padding: 18px 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  cursor: pointer;
-  transition: border-color .15s;
-
-  &:hover {
-    border-color: var(--ro-gold);
-  }
-}
-
-.db-plan-row--current {
-  background: linear-gradient(150deg,
-      color-mix(in srgb, var(--ro-gold) 9%, var(--ro-surface)),
-      var(--ro-surface-3));
-  border-color: var(--ro-border-strong);
-}
-
-.db-plan-glyph {
-  color: var(--ro-gold);
-  flex-shrink: 0;
-  font-size: 14px;
-}
-
-.db-plan-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.db-plan-current-label {
-  font-family: var(--ro-font-mono);
-  font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  color: var(--ro-gold-text);
-  margin-bottom: 4px;
-}
-
-.db-plan-title {
-  font-family: var(--ro-font-display);
-  font-size: 19px;
-  line-height: 1.1;
-  color: var(--ro-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.db-plan-meta {
-  font-family: var(--ro-font-body);
-  font-size: 13px;
-  color: var(--ro-muted);
-  margin-top: 4px;
-}
-
-.db-plan-cta {
-  font-family: var(--ro-font-body);
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--ro-gold-text);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-// ── Book Clubs ────────────────────────────────────────────────────────────────
+// ── Reading plans (Passages) ──────────────────────────────────────────────────
+.db-plans-list,
 .db-clubs-list {
+  @extend %widget-surface;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  padding: var(--ro-space-2) var(--ro-space-6);
 }
 
+.db-plan-row,
 .db-club-row {
-  @extend %widget-surface;
-  border-radius: 13px;
-  padding: 14px 18px;
+  @extend %focus-ring;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--ro-space-4);
+  padding: var(--ro-space-4) 0;
+  border-bottom: 1px solid var(--ro-border);
   cursor: pointer;
-  transition: border-color .15s;
 
-  &:hover {
-    border-color: var(--ro-gold);
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:hover .db-plan-title,
+  &:hover .db-club-title {
+    color: var(--ro-gold-text);
   }
 }
 
+.db-plan-body,
 .db-club-body {
   flex: 1;
   min-width: 0;
 }
 
+.db-plan-current-label {
+  @extend %label;
+  color: var(--ro-gold-text);
+  margin-bottom: 2px;
+}
+
+.db-plan-title,
+.db-club-title {
+  font-family: var(--ro-font-display);
+  font-size: 20px;
+  line-height: 1.15;
+  color: var(--ro-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color .15s;
+}
+
+.db-plan-meta,
+.db-club-meta {
+  @extend %label;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-plan-cta,
+.db-club-cta {
+  font-family: var(--ro-font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ro-gold-text);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+// ── Book clubs ────────────────────────────────────────────────────────────────
 .db-club-row__head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--ro-space-3);
 }
 
 .db-club-title {
   flex: 1;
   min-width: 0;
-  font-family: var(--ro-font-display);
-  font-size: 19px;
-  color: var(--ro-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
+// A live state tag, in words.
 .db-club-session-badge {
   flex-shrink: 0;
-  font-family: var(--ro-font-mono);
-  font-weight: 600;
-  font-size: 9px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  padding: 4px 9px;
-  border-radius: 99px;
+  font-family: var(--ro-font-body);
+  font-size: 13px;
+  line-height: 1;
+  padding: 4px 10px;
+  border-radius: var(--ro-radius-pill);
   white-space: nowrap;
 
   &--active {
-    background: var(--ro-forest);
-    color: var(--ro-accent-on);
+    background: color-mix(in srgb, var(--ro-forest) 20%, transparent);
+    color: var(--ro-text);
   }
 
   &--past {
-    background: transparent;
     border: 1px solid var(--ro-border-strong);
     color: var(--ro-muted);
   }
 
   &--upcoming {
-    background: transparent;
     border: 1px solid var(--ro-border-strong);
     color: var(--ro-gold-text);
   }
 }
 
-.db-club-meta {
-  font-family: var(--ro-font-body);
-  font-size: 13px;
-  color: var(--ro-muted);
-  margin-top: 3px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .db-club-avatars {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 9px;
+  gap: var(--ro-space-2);
+  margin-top: var(--ro-space-2);
 }
 
 .db-club-avatars__stack {
@@ -1098,50 +1048,35 @@
 }
 
 .db-club-avatars__more {
-  font-family: var(--ro-font-body);
-  font-size: 12px;
-  color: var(--ro-muted);
+  @extend %label;
+  font-size: 13px;
   white-space: nowrap;
 }
 
-.db-club-cta {
-  font-family: var(--ro-font-body);
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--ro-gold-text);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-// ── Friends Feed ──────────────────────────────────────────────────────────────
+// ── Kindred reading (friends feed) ────────────────────────────────────────────
 .db-ff-toolbar {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: var(--ro-space-3);
 }
 
 .db-ff-time {
-  font-family: var(--ro-font-mono);
-  font-size: 10px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--ro-dim);
+  @extend %label;
+  font-size: 13px;
 }
 
 .db-ff-refresh {
+  @extend %focus-ring;
   background: none;
   border: 1px solid var(--ro-border-strong);
   border-radius: var(--ro-radius-sm);
   cursor: pointer;
-  font-family: var(--ro-font-mono);
-  font-size: 10px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--ro-dim);
-  padding: 3px 8px;
-  transition: all .15s;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
+  color: var(--ro-text-2);
+  padding: 4px 12px;
+  transition: border-color .15s, color .15s;
 
   &:hover:not(:disabled) {
     border-color: var(--ro-gold);
@@ -1149,31 +1084,27 @@
   }
 
   &:disabled {
-    opacity: .4;
-    cursor: default;
+    opacity: .5;
+    cursor: not-allowed;
+    color: var(--ro-dim);
+    border-color: var(--ro-border);
   }
-}
-
-.db-ff-loading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
 }
 
 .db-ff-empty {
   @extend %widget-surface;
-  border-radius: 14px;
-  padding: 24px;
-  text-align: center;
+  padding: var(--ro-space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ro-space-3);
 }
 
 .db-ff-empty-text {
+  margin: 0;
   font-family: var(--ro-font-body);
-  font-style: italic;
-  font-size: 14px;
-  color: var(--ro-muted);
-  margin-bottom: 14px;
+  font-size: 16px;
+  color: var(--ro-text-2);
 }
 
 .db-ff-list {
@@ -1184,8 +1115,8 @@
 .db-ff-row {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 12px 0;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-3) 0;
   border-bottom: 1px solid var(--ro-border);
 
   &:last-child {
@@ -1215,17 +1146,16 @@
   align-items: center;
   justify-content: center;
   font-family: var(--ro-font-display);
-  font-style: italic;
   color: var(--ro-muted);
 }
 
 .db-ff-book-cover {
-  width: 64px;
-  height: 96px;
+  width: 36px;
+  height: 54px;
   object-fit: cover;
   border-radius: 3px;
   flex-shrink: 0;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--ro-bg-deep) 60%, transparent);
 }
 
 .db-ff-body {
@@ -1234,33 +1164,31 @@
 }
 
 .db-ff-text {
-  font: 400 16px / 1.4 var(--ro-font-body);
+  font-family: var(--ro-font-body);
+  font-size: 16px;
   line-height: 1.4;
 }
 
 .db-ff-name {
-  font-family: var(--ro-font-display);
   font-weight: 600;
   color: var(--ro-text);
   cursor: pointer;
 }
 
 .db-ff-verb {
-  font-family: var(--ro-font-body);
   color: var(--ro-muted);
 }
 
 .db-ff-title {
-  font-family: var(--ro-font-display);
-  font-weight: 600;
+  font-style: italic; // a book title
   color: var(--ro-text);
 }
 
 .db-ff-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 3px;
+  gap: var(--ro-space-2);
+  margin-top: 2px;
 }
 
 .db-ff-stars {
@@ -1273,10 +1201,207 @@
 }
 
 .db-ff-time-label {
+  @extend %label;
+  font-size: 13px;
+}
+
+// ── My activity ───────────────────────────────────────────────────────────────
+.feed-empty {
+  padding: var(--ro-space-6) 0;
+}
+
+.feed-empty__ornament {
+  font-size: 2rem;
+  opacity: .25;
+  margin-bottom: var(--ro-space-3);
+}
+
+.feed-empty__text {
+  font-family: var(--ro-font-body);
+  font-style: italic;
+  color: var(--ro-muted);
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+}
+
+.feed-date-label {
+  margin: var(--ro-space-5) 0 var(--ro-space-1);
+  font-family: var(--ro-font-body);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ro-muted);
+}
+
+.feed-item:first-child .feed-date-label {
+  margin-top: 0;
+}
+
+.feed-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ro-space-4);
+  padding: var(--ro-space-2) 0;
+  min-width: 0;
+
+  > .cover-thumb {
+    flex-shrink: 0;
+  }
+
+  &--clickable {
+    cursor: pointer;
+
+    &:hover .feed-title,
+    &:hover .feed-plan {
+      color: var(--ro-gold-text);
+    }
+  }
+}
+
+.feed-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.feed-row__text {
+  margin: 0;
+  font-family: var(--ro-font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ro-text-2);
+}
+
+.feed-verb {
+  color: var(--ro-muted);
+}
+
+.feed-title {
+  font-style: italic; // a book title
+  color: var(--ro-text);
+  transition: color .15s;
+}
+
+.feed-plan {
+  color: var(--ro-text);
+  transition: color .15s;
+}
+
+.feed-author {
+  color: var(--ro-muted);
+}
+
+.feed-sub {
+  @extend %label;
+  margin: 2px 0 0;
+}
+
+.feed-tag {
+  @extend %label;
+  font-size: 13px;
+}
+
+.feed-stars {
+  display: inline-flex;
+  gap: 1px;
+  margin-top: 2px;
+  color: var(--ro-gold-text);
   font-size: 11px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--ro-dim);
+
+  span {
+    opacity: .2;
+  }
+}
+
+.feed-bulk {
+  display: flex;
+  gap: var(--ro-space-2);
+  margin-top: var(--ro-space-2);
+  flex-wrap: wrap;
+}
+
+.feed-bulk__more {
+  width: 36px;
+  height: 54px;
+  border-radius: 3px;
+  background: var(--ro-surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ro-font-body);
+  font-size: 13px;
+  color: var(--ro-muted);
+  flex-shrink: 0;
+}
+
+.feed-load-more {
+  margin-top: var(--ro-space-3);
+}
+
+// ── Oracle allowance ──────────────────────────────────────────────────────────
+.db-ai {
+  padding-top: var(--ro-space-6);
+  border-top: 1px solid var(--ro-border);
+}
+
+.db-ai__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ro-space-4);
+  flex-wrap: wrap;
+}
+
+.db-ai__label {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-weight: 400;
+  font-size: 20px;
+  color: var(--ro-text);
+}
+
+.db-ai__usage {
+  font-family: var(--ro-font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  color: var(--ro-text-2);
+}
+
+.db-ai__track {
+  position: relative;
+  height: 2px;
+  border-radius: var(--ro-radius-pill);
+  background: var(--ro-ring-track);
+  margin: var(--ro-space-3) 0;
+  overflow: hidden;
+  max-width: 480px;
+}
+
+.db-ai__fill {
+  @extend %rule-fill;
+  background: var(--ro-gold);
+  transform: scaleX(var(--ai-pct, .01));
+
+  &--empty {
+    background: var(--ro-error);
+  }
+}
+
+.db-ai__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ro-space-1) var(--ro-space-4);
+  font-family: var(--ro-font-body);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ro-muted);
+
+  .db-link {
+    padding: 0;
+    font-size: 14px;
+  }
 }
 
 // ── Widget settings modal ─────────────────────────────────────────────────────
@@ -1284,67 +1409,66 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(5, 8, 18, .7);
-  backdrop-filter: blur(4px);
+  background: color-mix(in srgb, var(--ro-bg-deep) 75%, transparent);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
+  padding: var(--ro-space-4);
 }
 
 .db-settings {
   background: var(--ro-surface);
   border: 1px solid var(--ro-border-strong);
-  border-radius: var(--ro-radius-xl) var(--ro-radius-xl) 0 0;
+  border-radius: var(--ro-radius-xl);
   width: 100%;
   max-width: 520px;
-  max-height: 80vh;
+  max-height: 85vh;
   overflow-y: auto;
-  padding: 24px;
-  box-shadow: var(--ro-shadow);
+  padding: var(--ro-space-6);
 }
 
 .db-settings__head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 20px;
+  gap: var(--ro-space-4);
+  margin-bottom: var(--ro-space-5);
 }
 
-.db-settings__eyebrow {
-  @extend %eyebrow;
-  margin-bottom: 4px;
+.db-settings__title {
+  margin: 0 0 var(--ro-space-1);
+  font-family: var(--ro-font-display);
+  font-weight: 400;
+  font-size: 24px;
+  color: var(--ro-text);
 }
 
 .db-settings__sub {
-  font-family: var(--ro-font-body);
-  font-size: 13px;
-  color: var(--ro-muted);
+  @extend %label;
 }
 
 .db-settings__list {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-bottom: 20px;
+  margin-bottom: var(--ro-space-5);
 }
 
 .db-settings__row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-3) var(--ro-space-4);
   background: var(--ro-surface-2);
-  border: 1px solid var(--ro-border);
   border-radius: var(--ro-radius-md);
-  opacity: 1;
-  transition: opacity .15s;
 
-  &--hidden {
-    opacity: .5;
+  &--hidden .db-settings__name {
+    color: var(--ro-dim);
   }
 }
 
 .db-settings__toggle {
+  @extend %focus-ring;
   width: 28px;
   height: 28px;
   border-radius: var(--ro-radius-sm);
@@ -1354,10 +1478,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
   color: var(--ro-dim);
   flex-shrink: 0;
-  transition: all .15s;
+  transition: background-color .15s, border-color .15s, color .15s;
 
   &--on {
     background: color-mix(in srgb, var(--ro-forest) 18%, transparent);
@@ -1368,29 +1491,30 @@
 
 .db-settings__name {
   flex: 1;
-  font-family: var(--ro-font-display);
+  font-family: var(--ro-font-body);
   font-size: 16px;
   color: var(--ro-text);
 }
 
 .db-settings__moves {
   display: flex;
-  gap: 4px;
+  gap: var(--ro-space-1);
 }
 
 .db-settings__move {
-  width: 26px;
-  height: 26px;
+  @extend %focus-ring;
+  width: 28px;
+  height: 28px;
   border-radius: var(--ro-radius-sm);
   border: 1px solid var(--ro-border-strong);
   background: transparent;
   cursor: pointer;
-  color: var(--ro-muted);
-  font-size: 12px;
+  color: var(--ro-text-2);
+  font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all .15s;
+  transition: border-color .15s, color .15s;
 
   &:hover:not(:disabled) {
     border-color: var(--ro-gold);
@@ -1398,240 +1522,23 @@
   }
 
   &:disabled {
-    opacity: .25;
-    cursor: default;
+    opacity: .4;
+    cursor: not-allowed;
+    color: var(--ro-dim);
+    border-color: var(--ro-border);
   }
 }
 
-// ── Activity feed ─────────────────────────────────────────────────────────────
-// (Existing feed-* classes are preserved — the feed widget
-//  carries its own partial CSS pattern from the original codebase.
-//  Only inline-style overrides need to come out.)
-.feed-empty {
-  text-align: center;
-  padding: 24px 16px;
-}
-
-.feed-empty__ornament {
-  font-size: 2rem;
-  opacity: .25;
-  margin-bottom: 12px;
-}
-
-.feed-empty__text {
-  font-family: var(--ro-font-body);
-  font-style: italic;
-  color: var(--ro-dim);
-}
-
-.feed {
-  .feed-date-label {
-    font: 600 10px / 1 "IBM Plex Mono";
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ro-muted);
-    margin: 14px 0px 12px;
-  }
-
-  .feed-row {
-    display: flex;
-    gap: 16px;
-    flex: 1 1 0%;
-    min-width: 0px;
-    padding: 2px 0px 22px 0px;
-    align-items: flex-start;
-
-    .feed-accent {
-      width: 3px;
-      border-radius: 3px;
-      align-self: stretch;
-      flex-shrink: 0;
-
-      &.feed-accent--wishlisted {
-        background: var(--ro-burgundy);
-      }
-
-      &.feed-accent--finished {
-        background: var(--ro-forest);
-      }
-
-      &.feed-accent--started {
-        background: var(--ro-gold);
-      }
-
-      &.feed-accent--plan {
-        background: var(--ro-accent);
-      }
-    }
-
-    .feed-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-
-      &.feed-icon--wishlisted {
-        background: color-mix(in srgb, var(--ro-burgundy) 16%, transparent);
-        border: 1px solid color-mix(in srgb, var(--ro-burgundy) 40%, transparent);
-      }
-
-      &.feed-icon--finished {
-        background: color-mix(in srgb, var(--ro-forest) 16%, transparent);
-        border: 1px solid color-mix(in srgb, var(--ro-forest) 40%, transparent);
-      }
-
-      &.feed-icon--started {
-        background: color-mix(in srgb, var(--ro-gold) 16%, transparent);
-        border: 1px solid color-mix(in srgb, var(--ro-gold) 40%, transparent);
-      }
-
-      &.feed-icon--plan {
-        background: color-mix(in srgb, var(--ro-accent) 16%, transparent);
-        border: 1px solid color-mix(in srgb, var(--ro-accent) 40%, transparent);
-      }
-    }
-
-    .feed-row__body {
-      flex: 1 1 0%;
-      min-width: 0px;
-      padding-top: 8px;
-
-      .feed-verb {
-        font: 400 16px / 1.4 var(--ro-font-body);
-        color: var(--ro-text);
-      }
-
-      .feed-title {
-        font-weight: 700;
-      }
-
-      .feed-author {
-        color: var(--ro-muted);
-      }
-
-      .feed-stars {
-        display: inline-flex;
-        gap: 1px;
-        margin-left: 6px;
-        vertical-align: middle;
-      }
-
-
-
-      .feed-bulk {
-        display: flex;
-        gap: 8px;
-        margin-top: 14px;
-        flex-wrap: wrap;
-
-        img,
-        div.cover-thumb--placeholder {
-          cursor: pointer;
-          width: 60px;
-          height: 90px;
-          border-radius: 5px;
-          background: linear-gradient(155deg, rgb(58, 90, 58), rgb(22, 36, 26));
-          border: 1px solid var(--ro-border);
-          flex-shrink: 0;
-          box-shadow: rgba(0, 0, 0, 0.35) 0px 6px 14px;
-        }
-
-        .feed-bulk__more {
-          width: 60px;
-          height: 90px;
-          border-radius: 5px;
-          background: var(--ro-surface-2);
-          border: 1px solid var(--ro-border-strong);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font: 600 13px / 1 "IBM Plex Mono";
-          color: var(--ro-muted);
-          flex-shrink: 0;
-        }
-      }
-    }
-
-    >.cover-thumb {
-      cursor: pointer;
-      width: 64px;
-      height: 96px;
-      border-radius: 6px;
-      background: linear-gradient(155deg, rgb(189, 182, 164), rgb(74, 70, 54));
-      border: 1px solid var(--ro-border-strong);
-      box-shadow: rgba(0, 0, 0, 0.42) 0px 8px 18px;
-      flex-shrink: 0;
-    }
-
-  }
-}
-
-// ── Top-level page wrapper ────────────────────────────────────────────────────
-.db-page {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
-
-.db-widgets {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  padding-top: var(--ro-space-6);
-  position: relative;
-}
-
-// v0.46: coach-mark anchored just below the top-right settings gear. Higher
-// specificity than the base .coachmark--bottom so it overrides the centering.
-.coachmark.coachmark--dash {
-  top: 46px;
-  right: 0;
-  left: auto;
-  transform: none;
-
-  &::after {
-    top: -6px;
-    right: 12px;
-    left: auto;
-    margin-left: 0;
-    border-right: 0;
-    border-bottom: 0;
-  }
-}
-
-// ── Feed stars (inline rating) ────────────────────────────────────────────────
-.feed-stars {
-  color: var(--ro-gold-text);
-  font-size: 11px;
-
-  span {
-    opacity: .2;
-  }
-}
-// ══════════════════════════════════════════════════════════════════════════════
-// Level growth nudge (v0.50) — the Oracle suggests a level-up when earned
-// complexity outgrows the stated level. Dismissible, never nags.
-// ══════════════════════════════════════════════════════════════════════════════
+// ── Level growth nudge (v0.50) ────────────────────────────────────────────────
+// The Oracle suggests a level-up when earned complexity outgrows the stated
+// level. Dismissible, never nags.
 .db-level-nudge {
+  @extend %widget-surface;
   display: flex;
   align-items: center;
   gap: var(--ro-space-4);
   flex-wrap: wrap;
-  padding: var(--ro-space-4) var(--ro-space-5);
-  margin-bottom: var(--ro-space-5);
-  border: 1px solid var(--ro-border);
-  border-radius: var(--ro-radius-md);
-  background: var(--ro-surface);
-}
-
-.db-level-nudge__glyph {
-  font-size: 22px;
-  color: var(--ro-gold);
-  line-height: 1;
+  padding: var(--ro-space-5) var(--ro-space-6);
 }
 
 .db-level-nudge__body {
@@ -1641,14 +1548,14 @@
 
 .db-level-nudge__title {
   font-family: var(--ro-font-display);
-  font-size: 16px;
+  font-size: 20px;
   color: var(--ro-text);
   margin-bottom: var(--ro-space-1);
 }
 
 .db-level-nudge__text {
   font-family: var(--ro-font-body);
-  font-size: 13px;
+  font-size: 15px;
   color: var(--ro-text-2);
   margin: 0;
 }
@@ -1659,12 +1566,55 @@
   flex-wrap: wrap;
 }
 
-// v0.59: explains a low year-count when the library is full of undated
-// imports. Without it, "0 of 30" after a 500-book import reads as a bug.
-.db-goal__undated {
+// ── Shared with other pages ───────────────────────────────────────────────────
+// ReaderProfile (db-cr-*) and the club session forms (db-stats-grid) borrowed
+// these Dashboard classes. Kept as they were until those pages get their own
+// pass; the Dashboard itself no longer uses them.
+.db-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+
+  @include tokens.ro-down(mobile) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.db-cr-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @include tokens.ro-down(mobile) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.db-cr-card {
+  @extend %widget-surface;
+  padding: 16px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.db-cr-body {
+  min-width: 0;
+}
+
+.db-cr-title {
+  font-family: var(--ro-font-display);
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.1;
+  color: var(--ro-text);
+}
+
+.db-cr-author {
   font-family: var(--ro-font-body);
-  font-size: 11px;
-  line-height: 1.45;
-  color: var(--ro-dim);
-  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--ro-text-2);
+  margin-top: 4px;
 }
