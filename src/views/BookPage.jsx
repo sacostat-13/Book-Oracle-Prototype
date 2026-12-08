@@ -227,7 +227,7 @@ export default function BookPage({ previewBookRef, isAuthed = true, authPending 
   // from wishlist + library + readNext. This avoids encoding large objects in URLs.
   const bookKey_ = route.params?.bookKey;
   const from = route.params?.from || 'dashboard';
-  const fromLabel = route.params?.fromLabel || 'Dashboard';
+  const fromLabel = route.params?.fromLabel || t('nav.dashboard');
   // v0.74: a book reached from a shared Anthology and then shelved counts
   // toward that Anthology's insights. noteAnthologyAdd checks the book matches
   // the one opened from it, so browsing onward does not inherit the credit.

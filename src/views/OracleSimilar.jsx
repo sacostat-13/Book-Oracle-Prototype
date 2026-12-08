@@ -312,7 +312,7 @@ Return ONLY valid JSON in this exact format:
         ) : null}
       </div>
 
-      <h2 className="legal-section__title">
+      <h2 className="oracle-results-title">
         {state.library.length > 0 ? t('oracle.seedsFromLibrary') : t('oracle.seedsFromWishlist')}
       </h2>
       <div className="book-tile-grid">

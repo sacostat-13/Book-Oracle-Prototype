@@ -9,6 +9,28 @@ Moved here from README.md on 2026-10-12 (code-health spike, item O1). Entries ar
 
 ---
 
+# v0.78 — Redesign phases 2–4: book pages, Profile, the Oracle (2026-12-08)
+
+Branch `design/phases-2-4`. Plan: `docs/redesign/PLAN.md`; system: `design.md`. **Reader-facing:** `releases.js` v0.78.
+
+**Phase 2, book family.** BookPage leads with the book and the reader's state (folio while reading, rating once read, Start reading otherwise); facts in one `<dl>`; description in read mode (19px, ~68ch); series as a numbered volume list with per-volume state; covers with captions. SeriesPage on the shared shelf rows. Genre and family pages: shared `<Breadcrumb>`, section headings, book-title captions. New `pages/_book.scss`, `pages/_series.scss`; `_bookpage-extensions.scss` deleted; last Special Elite use gone. `BookCover`'s no-image placeholder is now the typeset cover (no ornament glyphs).
+
+**Phase 3, Profile and social.** Profile is a flat page (no framed card or corner brackets); sentence-case tabs; the year as a folio with a pace tick; stats as a `<dl>`; series rows keyboard-reachable; Ledger plaques without glyph ornaments. `_profile-extensions` and `_social`: mono, tracked caps and 9–11px labels removed. Kindred: one visible action per row (Mute; Unfollow in the menu). The `reader`/`friend` mismatch had no other readers.
+
+**Phase 4, the Oracle.** Results are a `<ul>` of result rows (`BookCard`): the reason in the Oracle's voice under the title, one action, the rest in `RowMenu`. New `pages/_oracle.scss` split from `_book-pages.scss` (3,144 → 1,670 lines; `_book` 685, `_oracle` 617, `_series` 107). The quota badge is the one quota pattern (now on Ask and Similar). Modals: corner brackets opt-in.
+
+**Bugs fixed along the way.**
+- OracleSimilar, OracleCategories, GenrePage, FamilyPage and BookShelfGrid hard-coded English; translated (existing `oracle.*` keys wired up, new `genrePages` namespace).
+- 21 Spanish strings in tú form (seguís, buscá, elegí, podés…) now voseo.
+- Avatar initials were `#F4EBD8` on parchment's light surface: invisible. Now a token.
+- An unknown reading-goal value printed a raw i18n key on Profile.
+- Profile's yearly count used UTC (`new Date(read_at)`); now the local calendar day.
+- Glyph icons stripped from 186 UI strings (en/es) per design.md.
+
+**Verify.** `eslint src` clean, `vitest` 708 passed, `vite build` clean. Hallmark sloplint (editorial, app): FAIL 369 → 303, tracked caps (gate 67) 106 → 67, mono flags 42 → 25. Captures: book page (reading/read/wishlist), series, genre, family, Profile (overview/account), Kindred, reader profile, Oracle fork/ask (with results)/categories, dark and parchment, EN and ES, 1440 and 390.
+
+---
+
 # v0.77.1 — Hotfix: retired Sonnet 4.5 (2026-12-08)
 
 `claude-sonnet-4-5` was retired on 2026-11-30; every request for it returns 404 `not_found_error`. It was the default model of `netlify/functions/claude.js` (Ask, Spark, Similar, Categories and the other Oracle surfaces), of `book-teaser.js`, and of the nightly `oracleBatch`/`genreDescriptions` steps, so all of them have failed since then. Now `claude-sonnet-4-6`, which the cover and curation scripts already use. Haiku 4.5 (search fallback) is still active. Planned: move to `claude-sonnet-5-5` once output and cost are checked.

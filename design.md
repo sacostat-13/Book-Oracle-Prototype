@@ -109,6 +109,11 @@ The app is an *Operate* surface: the reader came to do something. The world lend
 | A shelf page | `ShelfHeader`, `ShelfToolbar`, `ShelfSection`, `ShelfList` + `ShelfRow` | `components/shelf/Shelf.jsx` |
 | Secondary row actions | `<RowMenu label items />` (keyboard: arrows, Escape) | `components/shelf/RowMenu.jsx` |
 | Adding books | `<AddBooksChooser target open onClose />` from a page's own button | `components/AddBooksChooser.jsx` |
+| A breadcrumb | `<Breadcrumb items label />` (ordered list; separators drawn by CSS) | `components/Breadcrumb.jsx` |
+| A book with no cover, large | `<BookCover>`: the same typeset cloth as CoverThumb, scaled by container units | `components/BookCover.jsx`, `_global.scss` (.placeholder) |
+| A row that navigates | `{...rowLinkProps(onOpen)}` on the row (focusable, Enter/Space) | `lib/util/a11y.js` |
+| An Oracle result | `<BookCard book reason />` inside `<ul className="oracle-results">`: the reason in the Oracle's voice, one action | `components/BookCard.jsx`, `pages/_oracle.scss` |
+| Facts about a thing | a `<dl>` of rows (label left, value right), not tiles or pills | `pages/_book.scss` (.bp-details), `pages/_profile.scss` (.pf-stats) |
 
 The type ramp's `label` and `overline` roles are the same quiet body-face label, and the `button` role is roman.
 
@@ -172,3 +177,7 @@ No generated token exports. **Don't emit `tokens.css`, Tailwind `@theme`, DTCG `
 ## Provenance
 
 Written by hand by the project owner from the project's own brand kit (Oct 2026) and the originality audit v2 (Sep 2026). Updated Dec 2026 after the Hallmark audit and the Impeccable-led Dashboard redesign (labels, app-screen rules, the folio). Not extracted from any third-party site.
+
+## Changelog of the system
+
+- v0.78 (Phases 2–4): modals have no corner brackets unless a caller opts in; glyph icons removed from every UI string (en/es); series titles are roman, book titles italic; one quota pattern on Oracle pages (the badge).

@@ -16,9 +16,28 @@
 
 // The version label shown as "current" — keep in sync with package.json and
 // the README version line.
-export const CURRENT_VERSION = 'v0.77';
+export const CURRENT_VERSION = 'v0.78';
 
 export const RELEASES = [{
+    version: 'v0.78',
+    date: '2026-12-08',
+    // Phases 2-4 of the redesign (design.md): book pages, Profile, the Oracle.
+    titleEn: 'Book pages, your profile and the Oracle, redrawn',
+    titleEs: 'Páginas de libros, tu perfil y el Oráculo, redibujados',
+    bodyEn: [
+      'Each book page leads with the book and where you are with it: your page while reading, your rating once read. A series is a numbered list with your progress on each volume.',
+      'Your profile opens on your year, with your goal as a single line, and its settings are easier to scan.',
+      'The Oracle answers with a list, each book with the reason it was chosen right under the title.',
+      'The genre and Oracle pages that were still in English now speak Spanish too.',
+    ],
+    bodyEs: [
+      'Cada página de libro arranca con el libro y en qué punto estás: tu página mientras lo leés, tu calificación cuando lo terminás. Una saga es una lista numerada con tu progreso en cada tomo.',
+      'Tu perfil abre con tu año, con tu meta en una sola línea, y su configuración es más fácil de recorrer.',
+      'El Oráculo responde con una lista, y cada libro trae el motivo de su elección justo debajo del título.',
+      'Las páginas de géneros y del Oráculo que seguían en inglés ahora también están en español.',
+    ],
+  },
+  {
     version: 'v0.77',
     date: '2026-12-08',
     // The first visible step of the site redesign (design.md): the Dashboard
