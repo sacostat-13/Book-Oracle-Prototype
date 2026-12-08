@@ -65,7 +65,7 @@ import { fileURLToPath } from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CSV_PATH = join(__dirname, '..', 'output', 'author-gender.csv');
 
-const MODEL = 'claude-sonnet-4-5';
+const MODEL = 'claude-sonnet-4-6';
 
 // Authors per Anthropic call. The output is one short enum per author — a few
 // tokens each — so this is bounded by input length and clerical accuracy, not

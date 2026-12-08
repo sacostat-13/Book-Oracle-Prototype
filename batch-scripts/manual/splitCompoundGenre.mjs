@@ -40,7 +40,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const MODEL = 'claude-sonnet-4-5';
+const MODEL = 'claude-sonnet-4-6';
 const BATCH_SIZE = 20;
 const INPUT_COST_PER_M = 3.00;
 const OUTPUT_COST_PER_M = 15.00;

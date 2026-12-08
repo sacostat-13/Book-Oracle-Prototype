@@ -37,7 +37,7 @@ jobs:
         with:
           # Matches netlify.toml's NODE_VERSION. If they drift, CI is testing a
           # runtime the site does not deploy on.
-          node-version: '20'
+          node-version: '22'
           cache: npm
 
       - run: npm ci
