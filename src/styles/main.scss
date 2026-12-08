@@ -53,6 +53,7 @@
 @use 'pages/landing';
 @use 'pages/landing-story';
 @use 'pages/stacks';
+@use 'pages/profile'; // v0.78, after social and profile-extensions
 
 
 // ── Cover-to-page morph (three.js-motion experiment; lib/device/coverMorph.js) ─────

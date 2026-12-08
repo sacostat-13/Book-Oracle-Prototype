@@ -35,6 +35,7 @@ import Avatar from '../components/Avatar';
 import { RowListSkeleton, CoverGridSkeleton } from '../components/Skeleton';
 import StarRating from '../components/primitives/StarRating';
 import CoverThumb from '../components/CoverThumb';
+import Breadcrumb from '../components/Breadcrumb';
 
 const PAGE_SIZE = 48;
 
@@ -179,7 +180,7 @@ function FriendLibrary({ library, go, t }) {
               <select className="select" value={genreFilter} onChange={(e) => setGenreFilter(e.target.value)}>
                 <option value="all">{t('kindred.libraryAllGenres')}</option>
                 {genreOptions.map((o) => (
-                  <option key={o.normalized_name} value={o.normalized_name}>☩ {o.name}</option>
+                  <option key={o.normalized_name} value={o.normalized_name}>{o.name}</option>
                 ))}
               </select>
             )}
@@ -389,10 +390,13 @@ export default function FriendProfile() {
 
   return (
     <div className="fp-page">
-      <div className="breadcrumb">
-        <a onClick={() => go('dashboard')}>{t('nav.dashboard')}</a>
-        {' '}·{' '}{displayName}
-      </div>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'home', node: <button type="button" onClick={() => go('dashboard')}>{t('nav.dashboard')}</button> },
+          { key: 'reader', node: displayName },
+        ]}
+      />
 
       {/* Header */}
       <div className="fp-hero">
@@ -423,7 +427,7 @@ export default function FriendProfile() {
                 server. */}
             {!shelvesLoading && (
               <span className="bp-pill">
-                ✦ {counts.followers === 1
+                {counts.followers === 1
                   ? t('kindred.followerCount_one')
                   : t('kindred.followerCount', { count: counts.followers })}
               </span>
@@ -435,17 +439,17 @@ export default function FriendProfile() {
             )}
             {profile.pro_mark && !profile.is_curator && (
               <span className="bp-pill bp-pill--gold" title={t('kindred.adeptHint')}>
-                ✦ {t('kindred.adept')}
+                {t('kindred.adept')}
               </span>
             )}
             {followsMe && amFollowing && (
               <span className="bp-pill" title={t('kindred.mutualHint')}>{t('kindred.mutual')}</span>
             )}
-            {booksThisYear > 0 && <span className="bp-pill">▤ {t('kindred.booksThisYear', { count: booksThisYear, year: thisYear })}</span>}
-            {library.length > 0 && <span className="bp-pill">◈ {t('kindred.totalBooks', { count: library.length })}</span>}
+            {booksThisYear > 0 && <span className="bp-pill">{t('kindred.booksThisYear', { count: booksThisYear, year: thisYear })}</span>}
+            {library.length > 0 && <span className="bp-pill">{t('kindred.totalBooks', { count: library.length })}</span>}
             {reading.length > 0 && (
               <span className="bp-pill">
-                ❧ {t('kindred.currentlyReading', { count: reading.length })}
+                {t('kindred.currentlyReading', { count: reading.length })}
               </span>
             )}
           </div>

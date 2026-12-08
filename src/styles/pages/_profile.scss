@@ -1,0 +1,171 @@
+@use "../tokens";
+
+// pages/_profile.scss — Profile (Profile.jsx), v0.78, Phase 3 of the redesign.
+//
+// Scoped to .pf-page and loaded after _social / _profile-extensions, so it
+// restyles the Profile without disturbing the reader profile and lists pages
+// that share their pf-* classes (those move in a later phase). design.md:
+// a flat page rather than a framed card, headings instead of overlines, the
+// year as a folio, numbers in a definition list.
+
+// The account card was a framed, shadowed panel with corner brackets around
+// the whole page. Now the page itself: no frame.
+.pf-account-card.pf-page {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  margin-top: var(--ro-space-8);
+}
+
+.pf-page {
+  .pf-tabs {
+    margin-bottom: var(--ro-space-8);
+  }
+
+  .pf-tab--active {
+    color: var(--ro-text);
+  }
+
+  .pf-section-title {
+    margin: 0 0 var(--ro-space-4);
+    font-family: var(--ro-font-display);
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 1.2;
+    color: var(--ro-text);
+  }
+
+  // Panels inside the page were surfaces on a surface; flat now.
+  .pf-pace-panel {
+    background: none;
+    border-radius: 0;
+    padding: 0;
+  }
+
+  .profile-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    margin-top: 40px;
+  }
+
+  .pf-prompt {
+    font-size: 16px;
+    color: var(--ro-text-2);
+  }
+}
+
+// ── The year ──────────────────────────────────────────────────────────────────
+.pf-year {
+  border-top: 0;
+  padding-top: 0;
+  max-width: 34rem;
+}
+
+.pf-year__count {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-size: 30px;
+  line-height: 1.2;
+  color: var(--ro-text);
+  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+
+.pf-year__rule {
+  position: relative;
+  margin: var(--ro-space-3) 0;
+}
+
+// Where today falls in the year: the pace the count is read against.
+.pf-year__tick {
+  position: absolute;
+  top: -4px;
+  left: calc(var(--tick, 0) * 100%);
+  width: 1px;
+  height: 10px;
+  background: var(--ro-text-2);
+}
+
+.pf-year__status {
+  margin: 0 0 var(--ro-space-4);
+  font-size: 15px;
+  color: var(--ro-muted);
+}
+
+// ── Stats: one definition list ────────────────────────────────────────────────
+.pf-stats {
+  margin: 0;
+  max-width: 34rem;
+}
+
+.pf-stats__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ro-space-4);
+  padding: var(--ro-space-3) 0;
+  border-bottom: 1px solid var(--ro-border);
+
+  dt {
+    font-size: 16px;
+    color: var(--ro-text-2);
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--ro-font-display);
+    font-size: 26px;
+    line-height: 1;
+    color: var(--ro-text);
+    font-variant-numeric: oldstyle-nums proportional-nums;
+  }
+}
+
+.pf-stats__sub {
+  display: block;
+  font-size: 14px;
+  color: var(--ro-muted);
+}
+
+// ── Series in progress: rows with a folio rule ───────────────────────────────
+.pf-page .pf-series-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 30%);
+  align-items: center;
+  gap: var(--ro-space-5);
+  padding: var(--ro-space-3) 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--ro-border);
+  border-radius: 0;
+  cursor: pointer;
+
+  @include tokens.ro-focus-ring(2px);
+
+  &:hover .pf-series-bar__name {
+    color: var(--ro-gold-text);
+  }
+}
+
+.pf-page .pf-series-bar__name {
+  font-family: var(--ro-font-display);
+  font-size: 19px;
+  color: var(--ro-text);
+}
+
+.pf-page .pf-series-bar__meta {
+  font-size: 14px;
+  color: var(--ro-muted);
+}
+
+// Pace chart: months with books in gold, empty months a hairline.
+.pf-page .pf-pace-bar {
+  background: color-mix(in srgb, var(--ro-gold) 45%, transparent);
+  border-radius: 2px 2px 0 0;
+  min-height: 2px;
+
+  &--active {
+    background: var(--ro-gold);
+  }
+}

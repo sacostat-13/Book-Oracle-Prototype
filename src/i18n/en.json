@@ -800,7 +800,7 @@
     "createOwnPlan": "Create my own passage",
     "fromProfile": "Profile",
     "subtitleStats": "{books} books read{pages}",
-    "subtitlePages": " · {pages} pages",
+    "subtitlePages": ", {pages} pages",
     "paceNudge": "Open any book in your library, tap \"Edit rating\" and add the date you finished it to see your reading pace.",
     "labelReadingChallenge": "Reading challenge",
     "challengeSubtitle": "How many books do you want to read this year?",
@@ -915,7 +915,10 @@
     "constellationReset": "Back to the whole sky",
     "constellationZoomHint": "Click the sky first, then scroll to move closer — or pinch",
     "constellationFamilyPage": "Family page",
-    "constellationShowAll": "Show the whole sky ✕"
+    "constellationShowAll": "Show the whole sky ✕",
+    "yearSoFar": "{count} read in {year} so far",
+    "yearOfGoal": "{done} of {target} books in {year}",
+    "avgRatingValue": "{value} of 5"
   },
   "onboarding": {
     "step1Eyebrow": "Step 2 of 6 · Reader profile",
