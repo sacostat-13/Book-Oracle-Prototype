@@ -8,16 +8,16 @@ import { logRecommendations, attachRecommendationIds } from '../lib/oracle/oracl
 import OracleMissButton from '../components/OracleMissButton';
 import { fetchMissHint } from '../lib/oracle/oracleReadings'; // v0.72.2
 import { useOracleQuota } from '../contexts/OracleQuotaContext';
-import { OracleQuotaWall } from '../components/OracleQuotaBadge';
-import { useT, useI18n, langDirective } from '../contexts/I18nContext';
+import { OracleQuotaBadge, OracleQuotaWall } from '../components/OracleQuotaBadge';
+import { useT, useTNode, useI18n, langDirective } from '../contexts/I18nContext';
 import BookCard from '../components/BookCard';
 import BookCover from '../components/BookCover';
 import { buildTasteProfile } from '../lib/scoring/tasteProfile';
 import { describeTasteProfile, MATCH_SCORING_INSTRUCTIONS } from '../lib/oracle/tastePrompt';
 import { buildExcludeHint, buildShelfSignature, filterAlreadyKnown, REASON_INSTRUCTIONS, REPRESENTATION_INSTRUCTIONS } from '../lib/oracle/oraclePrompt';
 import { saveDraw, loadDraw } from '../lib/oracle/oracleDrawCache';
-import BookMark from '../components/BookMark';
 import { rankBySeeds } from '../lib/scoring/similarity';
+import Breadcrumb from '../components/Breadcrumb';
 
 // Ask for more than we show — the real dedupe against the whole shelf runs
 // client-side after the response and needs something to cut into.
@@ -49,6 +49,7 @@ export default function OracleSimilar({ onOpenBook }) {
   const { state, setOracleMode, showToast } = useData();
   const { go } = useRouter();
   const t = useT();
+  const tNode = useTNode();
   const { lang } = useI18n();
   const { quota, handleQuotaError, onCallSucceeded, confirmOracleCall } = useOracleQuota();
   // v0.63.3: seed selection and results from the session cache. The seed books
@@ -210,7 +211,7 @@ Return ONLY valid JSON in this exact format:
     if (aiResults) {
       showResults(aiResults);
     } else {
-      showToast("Couldn't reach the AI. Showing wishlist matches instead.", true);
+      showToast(t('oracle.aiFallbackWishlist'), true);
       showResults(fallbackSimilar(selection, wishlistPool));
     }
     setLoading(false);
@@ -218,40 +219,43 @@ Return ONLY valid JSON in this exact format:
 
   return (
     <>
-      <div className="breadcrumb">
-        <a onClick={() => go('dashboard')}>Dashboard</a> · <a onClick={() => go('oracle')}>Oracle</a> · Similar Books
-      </div>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'home', node: <button type="button" onClick={() => go('dashboard')}>{t('nav.dashboard')}</button> },
+          { key: 'oracle', node: <button type="button" onClick={() => go('oracle')}>{t('oracle.forkEyebrow')}</button> },
+          { key: 'here', node: t('oracle.similarEyebrow') },
+        ]}
+      />
       <div className="page-head">
-        <div className="page-head__eyebrow">Based on other books</div>
-        <h1 className="page-head__title">Pick <span className="accent">1–3 books</span> you've loved</h1>
+        <h1 className="page-head__title">{tNode('oracle.similarPageTitle')}</h1>
         <p className="page-head__lead">
           {mode === 'wishlist'
-            ? "We'll find kindred books from your wishlist."
-            : "We'll ask the AI to suggest kindred books (may go beyond your wishlist)."}
+            ? t('oracle.similarLeadWishlist')
+            : t('oracle.similarLeadAI')}
+          {mode === 'ai' && <>{' '}<OracleQuotaBadge /></>}
         </p>
       </div>
 
       <div className="source-tabs">
-        <span className="source-tabs__label">Source:</span>
+        <span className="source-tabs__label">{t('oracle.sourceLabel')}</span>
         <button className={`source-tab${mode === 'wishlist' ? ' active' : ''}`} onClick={() => setMode('wishlist')}>
           <div className="source-tab__head">
-            <span className="source-tab__glyph"><BookMark /></span>
-            <span className="source-tab__title">My wishlist</span>
+            <span className="source-tab__title">{t('oracle.sourceMyWishlist')}</span>
           </div>
-          <div className="source-tab__sub">tag-matched, instant</div>
+          <div className="source-tab__sub">{t('oracle.sourceSimilarWishlistSub')}</div>
         </button>
         <button className={`source-tab${mode === 'ai' ? ' active' : ''}`} onClick={() => setMode('ai')}>
           <div className="source-tab__head">
-            <span className="source-tab__glyph">✦</span>
-            <span className="source-tab__title">AI recommends</span>
+            <span className="source-tab__title">{t('oracle.sourceAITitle')}</span>
           </div>
-          <div className="source-tab__sub">may go beyond wishlist</div>
+          <div className="source-tab__sub">{t('oracle.sourceAISubWishlist')}</div>
         </button>
       </div>
 
       <div className="selection-tray">
         {selection.length === 0 ? (
-          <div className="tray-empty">Select up to 3 books below…</div>
+          <div className="tray-empty">{t('oracle.trayEmpty')}</div>
         ) : (
           selection.map((b, i) => (
             <div className="tray-chip" key={`${bookKey(b)}-${i}`}>
@@ -267,7 +271,7 @@ Return ONLY valid JSON in this exact format:
         <input
           type="text"
           className="search__input"
-          placeholder="Search books to add…"
+          placeholder={t('oracle.similarSearch')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -284,16 +288,16 @@ Return ONLY valid JSON in this exact format:
 
       <div>
         {loading ? (
-          <BookLoader text="Consulting the oracle…" spread />
+          <BookLoader text={t('oracle.similarDivining')} spread />
         ) : results ? (
           <>
             <h2 className="oracle-results-title">
-              Found <em>{results.books.length}</em> kindred books
+              {t('oracle.similarResults', { count: results.books.length })}
               <span className="oracle-results-sub">
-                {results.source === 'ai' ? '· AI-divined' : '· tag-matched from wishlist'}
+                {results.source === 'ai' ? t('oracle.resultsByAI') : t('oracle.resultsFromWishlist')}
               </span>
             </h2>
-            <div className="oracle-results-grid">
+            <ul className="oracle-results">
               {results.books.map((b, i) => (
                 <BookCard
                   key={`${bookKey(b)}-${i}`}
@@ -302,14 +306,14 @@ Return ONLY valid JSON in this exact format:
                   onClick={() => onOpenBook?.(b)}
                 />
               ))}
-            </div>
+            </ul>
             <OracleMissButton surface="similar" books={results.books} />
           </>
         ) : null}
       </div>
 
-      <h2 className="legal-section__title">
-        {state.library.length > 0 ? 'From your library and wishlist' : 'From your wishlist'}
+      <h2 className="oracle-results-title">
+        {state.library.length > 0 ? t('oracle.seedsFromLibrary') : t('oracle.seedsFromWishlist')}
       </h2>
       <div className="book-tile-grid">
         {filteredPicker.map((b, i) => (

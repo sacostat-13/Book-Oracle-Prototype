@@ -16,9 +16,36 @@
 
 // The version label shown as "current" — keep in sync with package.json and
 // the README version line.
-export const CURRENT_VERSION = 'v0.77';
+export const CURRENT_VERSION = 'v0.78';
 
 export const RELEASES = [{
+    version: 'v0.78',
+    date: '2026-12-08',
+    // Phases 2-8 of the redesign (design.md): the rest of the site.
+    titleEn: 'The whole site, redrawn',
+    titleEs: 'Todo el sitio, redibujado',
+    bodyEn: [
+      'Each book page leads with the book and where you are with it: your page while reading, your rating once read. A series is a numbered list with your progress on each volume.',
+      'Your profile opens on your year, with your goal as a single line, and its settings are easier to scan.',
+      'The Oracle answers with a list, each book with the reason it was chosen right under the title.',
+      'A passage reads as a sequence, month by month, with your progress on the book you are in. Creating one is a short, single-column form.',
+      'Anthologies show each book with its title, author and the curator\'s note under the cover.',
+      'Book clubs open on the current session, and session dates follow your own calendar: a session no longer starts the evening before or ends a day early.',
+      'A book you mark finished tonight is dated today, not tomorrow.',
+      'The genre, passage and Oracle pages that were still in English now speak Spanish too, and the changelog is now a short log.',
+    ],
+    bodyEs: [
+      'Cada página de libro arranca con el libro y en qué punto estás: tu página mientras lo leés, tu calificación cuando lo terminás. Una saga es una lista numerada con tu progreso en cada tomo.',
+      'Tu perfil abre con tu año, con tu meta en una sola línea, y su configuración es más fácil de recorrer.',
+      'El Oráculo responde con una lista, y cada libro trae el motivo de su elección justo debajo del título.',
+      'Un pasaje se lee como una secuencia, mes a mes, con tu progreso en el libro que estás leyendo. Crear uno es un formulario corto, en una sola columna.',
+      'Las antologías muestran cada libro con su título, autor y la nota de quien la armó debajo de la portada.',
+      'Los clubes de lectura abren con la sesión actual, y las fechas de las sesiones siguen tu calendario: una sesión ya no empieza la noche anterior ni termina un día antes.',
+      'Un libro que marcás como terminado esta noche queda con la fecha de hoy, no la de mañana.',
+      'Las páginas de géneros, pasajes y del Oráculo que seguían en inglés ahora también están en español, y el registro de cambios es ahora un registro corto.',
+    ],
+  },
+  {
     version: 'v0.77',
     date: '2026-12-08',
     // The first visible step of the site redesign (design.md): the Dashboard

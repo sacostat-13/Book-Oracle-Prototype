@@ -14,14 +14,15 @@ import { supabase } from '../lib/api/supabase';
 import { TITLE_TIERS, isTierEarned, sanitizeTitleKey, titleLabel } from '../lib/achievements/readerRanks';
 import { STANDARD_AVATARS, GENRE_AVATARS } from '../data/avatars';
 import Avatar from '../components/Avatar';
-import CornerBrackets from '../components/CornerBrackets';
+import Breadcrumb from '../components/Breadcrumb';
+import { parseIsoDate } from '../lib/util/dates';
+import { rowLinkProps } from '../lib/util/a11y';
 import ShareModal from '../components/ShareModal';
 import OracleCallHistory from '../components/OracleCallHistory';
 import TasteChart from '../components/TasteChart';
 import ReaderConstellation from '../components/ReaderConstellation';
 import { groupFamilyAccomplishments, nextRung } from '../lib/achievements/ledger';
 import { FamilyRowsSkeleton } from '../components/Skeleton';
-import BookMark from '../components/BookMark';
 import InstallAppSection from '../components/InstallAppSection';
 import { useConfirm } from '../components/primitives/ConfirmDialog';
 import StarRating from '../components/primitives/StarRating';
@@ -35,15 +36,6 @@ const ANNUAL_PRICE = import.meta.env.VITE_ANNUAL_PRICE || null;
 
 
 // ── Small stat card ──────────────────────────────────────────────────────────
-function StatCard({ value, label, sub }) {
-  return (
-    <div className="pf-stat-card">
-      <div className="pf-stat-value">{value}</div>
-      <div className="pf-stat-label">{label}</div>
-      {sub && <div className="pf-stat-sub">{sub}</div>}
-    </div>
-  );
-}
 
 // ── v0.45: The Ledger — retroactive trophy shelf ─────────────────────────────
 // A record of what the reader's library has already earned, grouped and dated.
@@ -52,20 +44,8 @@ function StatCard({ value, label, sub }) {
 // its branded share card. The forward-looking "next rung" line is deliberately
 // omitted in v1 — it could not be made to read as a ledger line rather than a
 // nudge, so per the spec it was cut.
-const LEDGER_ORNAMENT = {
-  goal_completed: '✦',
-  series_completed: '☩',
-  plan_completed: <BookMark />,
-  nth_book: '✺',
-  family_count: '⚜',
-  family_breadth: '✦',
-  new_family: '✧',
-  // Retired in v0.67 but never deleted — "earned once, kept forever" (spec
-  // rule 3). These render in their own collapsed group below.
-  genre_count: '⚜',
-  new_genre: '✧',
-  female_authors_count: '⚘',
-};
+// v0.78: the plaques no longer carry glyph ornaments (design.md); the
+// kind is in the plaque's words and its date.
 // Group order = significance order, matching the share-moment PRIORITY ladder.
 const LEDGER_GROUPS = [
   { id: 'goals', kinds: ['goal_completed'] },
@@ -157,9 +137,6 @@ function FamilyLedgerRow({ family, counts, others, onShare, t, fmtDate }) {
               onClick={() => onShare(e)}
               title={t('ledger.shareHint')}
             >
-              <span className="pf-family-mark__ornament" aria-hidden="true">
-                {LEDGER_ORNAMENT[e.kind] || '❧'}
-              </span>
               <span className="pf-family-mark__label">{ledgerPlaqueLabel(e, t)}</span>
               <span className="pf-family-mark__date">{fmtDate(e.earnedAt)}</span>
             </button>
@@ -248,9 +225,6 @@ function Ledger({ accomplishments, onShare, t, locale, backfilling = false }) {
                   onClick={() => onShare(entry)}
                   title={t('ledger.shareHint')}
                 >
-                  <span className="pf-ledger-plaque__ornament" aria-hidden="true">
-                    {LEDGER_ORNAMENT[entry.kind] || '❧'}
-                  </span>
                   <span className="pf-ledger-plaque__body">
                     <span className="pf-ledger-plaque__label">{ledgerPlaqueLabel(entry, t)}</span>
                     <span className="pf-ledger-plaque__date">{fmtDate(entry.earnedAt)}</span>
@@ -315,7 +289,8 @@ function PaceChart({ books, onOpenBook }) {
   }
   for (const b of books) {
     if (!b.dateRead) continue;
-    const d = new Date(b.dateRead);
+    const d = parseIsoDate(b.dateRead);
+    if (!d) continue;
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     const m = months.find((m) => m.key === key);
     if (m) { m.count++; m.booksInMonth.push(b); }
@@ -481,7 +456,7 @@ function UsernameSection({ profile, user, updateUsername, t }) {
           </button>
           {profileUrl && (
             <button className="btn-tertiary btn--sm" onClick={() => setShareOpen(true)}>
-              ↗ {t('share.shareProfile')}
+              {t('share.shareProfile')}
             </button>
           )}
         </div>
@@ -617,8 +592,7 @@ function TitlesSection({ state, setProfile, t }) {
               onClick={() => wear(active ? null : tier.key)}
               title={earned ? (active ? t('profile.titleRemove') : t('profile.titleWear')) : undefined}
             >
-              <span className="pf-title-row__glyph">{earned ? (active ? '\u2726' : '\u2727') : '\u25C7'}</span>
-              <span className="pf-title-row__name">{t(`titles.${tier.key}`)}</span>
+                            <span className="pf-title-row__name">{t(`titles.${tier.key}`)}</span>
               <span className="pf-title-row__meta">
                 {earned
                   ? (active ? t('profile.titleWearing') : t('profile.titleEarned'))
@@ -914,7 +888,7 @@ function ReaderPrefsSection({ state, setProfile, t }) {
         {!editingGoal ? (
             <>
               <p className="pf-pref__value">
-              {goal ? t(`onboarding.goals.${goal}.title`) : t('profile.notSet')}
+              {goal && GOALS.includes(goal) ? t(`onboarding.goals.${goal}.title`) : t('profile.notSet')}
               </p>
               <button className="btn-secondary" onClick={() => setEditingGoal(true)}>{t('common.edit')}</button>
             </>
@@ -979,10 +953,8 @@ function ReadingChallenge({ library, readingGoalCount, setReadingGoalCount, t })
   const target = readingGoalCount;
 
   // Books finished this calendar year
-  const done = library.filter((b) => {
-    if (!b.dateRead) return false;
-    return new Date(b.dateRead).getFullYear() === year;
-  }).length;
+  // read_at is a date column: parse it as the reader's calendar day.
+  const done = library.filter((b) => parseIsoDate(b.dateRead)?.getFullYear() === year).length;
 
   // Pace calculation: days elapsed / days in year × target = expected by now
   const dayOfYear = Math.floor((now - new Date(year, 0, 1)) / 86400000) + 1;
@@ -1038,7 +1010,8 @@ function ReadingChallenge({ library, readingGoalCount, setReadingGoalCount, t })
 
   if (!target) {
     return (
-      <div className="pf-section">
+      <div className="pf-section pf-year">
+        <p className="pf-year__count">{t('profile.yearSoFar', { count: done, year })}</p>
         <p className="pf-prompt">
           {t('profile.challengeSubtitle')}
         </p>
@@ -1050,57 +1023,22 @@ function ReadingChallenge({ library, readingGoalCount, setReadingGoalCount, t })
   }
 
   return (
-    <div className="pf-section">
-      {/* Year label */}
-      <div className="pf-challenge__year">
-        {t('profile.challengeYear', { year })}
+    <div className="pf-section pf-year">
+      {/* v0.78: the folio, at the scale of a year: the count in old-style
+          numerals over a thin gold rule, with a tick for where today falls. */}
+      <p className="pf-year__count">{t('profile.yearOfGoal', { done, target, year })}</p>
+      <div className="folio__rule pf-year__rule" aria-hidden="true">
+        <span className="folio__fill" style={{ '--folio': pct / 100 }} />
+        {!reached && <span className="pf-year__tick" style={{ '--tick': Math.min(1, yearFraction) }} />}
       </div>
-
-      {/* Progress bar */}
-      <div className="pf-challenge__bar">
-        <div
-          className={`pf-challenge__bar-fill${reached ? ' pf-challenge__bar-fill--reached' : ''}`}
-          style={{ '--pf-challenge-w': `${pct}%` }}
-        />
-        {/* Pace marker — where you should be */}
-        {!reached && (
-          <div
-            className="pf-challenge__marker"
-            style={{ '--pf-marker-x': `${Math.min(100, Math.round(yearFraction * 100))}%` }}
-          />
-        )}
-      </div>
-
-      {/* Counts row */}
-      <div className="pf-challenge__counts">
-        <span className={`pf-challenge__done${reached ? ' pf-challenge__done--reached' : ''}`}>
-          {done} <span className="pf-challenge__target">/ {target}</span>
-        </span>
-        <span className="pf-challenge__pct">
-          {pct}%
-        </span>
-      </div>
-
-      {/* Status line */}
-      <div className="pf-challenge__status">
-        {reached ? (
-          <span className="pf-hl-success">
-            {t('profile.challengeComplete', { done })}
-          </span>
-        ) : delta === 0 ? (
-          <span className="lv-hl-muted">
-            {t('profile.challengePace', { projected })}
-          </span>
-        ) : delta > 0 ? (
-          <span className="pf-hl-success">
-            {t('profile.challengeAhead', { ahead: delta })} · {t('profile.challengePace', { projected })}
-          </span>
-        ) : (
-          <span className="pf-hl-warn">
-            {t('profile.challengeBehind', { behind: Math.abs(delta) })} · {t('profile.challengePace', { projected })}
-          </span>
-        )}
-      </div>
+      <p className="pf-year__status">
+        {reached
+          ? t('profile.challengeComplete', { done })
+          : [
+            delta > 0 ? t('profile.challengeAhead', { ahead: delta }) : delta < 0 ? t('profile.challengeBehind', { behind: Math.abs(delta) }) : null,
+            t('profile.challengePace', { projected }),
+          ].filter(Boolean).join('. ')}
+      </p>
 
       <button
         className="btn-tertiary btn--sm"
@@ -1157,7 +1095,7 @@ export default function Profile() {
   // below the stats and the charts — a record of everything the reader's whole
   // library has earned, buried under a summary of the current year. It is not
   // an appendix to the overview; it is the other half of the page.
-  const VALID_TABS = ['overview', 'ledger', 'account', 'privacy', 'subscription', 'notifications'];
+  const VALID_TABS = ['overview', 'ledger', 'account', 'preferences', 'privacy', 'subscription', 'notifications'];
   const tabFromRoute = VALID_TABS.includes(route.params?.tab)
     ? route.params.tab
     : route.params?.scrollTo === 'subscription' ? 'subscription' : null;
@@ -1344,7 +1282,7 @@ export default function Profile() {
     // This year
     const booksThisYear = lib.filter((b) => {
       if (!b.dateRead) return false;
-      return new Date(b.dateRead).getFullYear() === thisYear;
+      return parseIsoDate(b.dateRead)?.getFullYear() === thisYear;
     });
     const pagesThisYear = booksThisYear.reduce((s, b) => s + (b.pp || 0), 0);
 
@@ -1353,7 +1291,7 @@ export default function Profile() {
 
     // Reading pace — books per month over last 12 months
     const twelveMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1);
-    const recentDated = datedBooks.filter((b) => new Date(b.dateRead) >= twelveMonthsAgo);
+    const recentDated = datedBooks.filter((b) => parseIsoDate(b.dateRead) >= twelveMonthsAgo);
     const pace = recentDated.length > 0
       ? (recentDated.length / 12).toFixed(1)
       : null;
@@ -1440,16 +1378,19 @@ export default function Profile() {
 
   const hasStats = stats.totalBooks > 0;
   const sectionTitle = (label) => (
-    <div className="pf-overline">{label}</div>
+    <h2 className="pf-section-title">{label}</h2>
   );
 
   return (
     <>
-      <div className="breadcrumb">
-        <a onClick={() => go('dashboard')}>Dashboard</a> · {t('profile.breadcrumb')}
-      </div>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'home', node: <button type="button" onClick={() => go('dashboard')}>{t('nav.dashboard')}</button> },
+          { key: 'profile', node: t('profile.breadcrumb') },
+        ]}
+      />
       <div className="page-head">
-        <div className="page-head__eyebrow">{t('profile.eyebrowTitle')}</div>
         <h1 className="page-head__title">
           {tNode('profile.pageTitle')}
         </h1>
@@ -1466,8 +1407,7 @@ export default function Profile() {
       {/* ── v0.43.1: the whole page is tabbed. Overview = reading identity
           (stats, pace, genres, author, series, challenge); the other four
           tabs are settings. One card, one tab row, no long scroll. */}
-      <div className="pf-account-card" id="pf-settings">
-        <CornerBrackets />
+      <div className="pf-account-card pf-page" id="pf-settings">
 
         <Tabs
           className="pf-tabs"
@@ -1478,6 +1418,7 @@ export default function Profile() {
             { id: 'overview', label: t('profile.tabOverview') },
             { id: 'ledger', label: t('profile.tabLedger') },
             { id: 'account', label: t('profile.tabAccount') },
+            { id: 'preferences', label: t('profile.tabPreferences') },
             { id: 'privacy', label: t('profile.tabPrivacy') },
             ...(user ? [
               { id: 'subscription', label: t('profile.tabSubscription') },
@@ -1518,53 +1459,33 @@ export default function Profile() {
       {hasStats && (
         <div className="profile-stats">
 
+          {/* v0.78: stats on the left, what the reader reaches for on the
+              right (top genres, favourite author), so the first row has no
+              empty column. One column below tablet. */}
+          <div className="pf-overview-row">
           <section>
             {sectionTitle(t('profile.sectionStats'))}
 
-            {/* Top-line numbers */}
-            <div className="pf-stats-grid">
-              <StatCard
-                value={stats.totalBooks}
-                label={t('profile.statBooksRead')}
-                sub={stats.booksThisYear > 0 ? t('profile.statThisYear', { count: stats.booksThisYear }) : null}
-              />
-              {stats.totalPages > 0 && (
-                <StatCard
-                  value={stats.totalPages.toLocaleString()}
-                  label={t('profile.statPages')}
-                  sub={stats.pagesThisYear > 0 ? t('profile.statThisYear', { count: stats.pagesThisYear.toLocaleString() }) : null}
-                />
-              )}
-              {stats.pace && (
-                <StatCard
-                  value={stats.pace}
-                  label={t('profile.statBooksMonth')}
-                  sub={t('profile.statLast12')}
-                />
-              )}
-              {stats.avgRating && (
-                <StatCard
-                  value={`${stats.avgRating}★`}
-                  label={t('profile.statAvgRating')}
-                />
-              )}
-              {stats.seriesCompleted > 0 && (
-                <StatCard
-                  value={stats.seriesCompleted}
-                  label={t('profile.statSeriesFinished')}
-                />
-              )}
-            </div>
+            {/* v0.78: a quiet definition list, as on the Dashboard: the
+                numbers are the content, not tiles. */}
+            <dl className="pf-stats">
+              {[
+                [t('profile.statBooksRead'), stats.totalBooks.toLocaleString(lang), stats.booksThisYear > 0 ? t('profile.statThisYear', { count: stats.booksThisYear }) : null],
+                stats.totalPages > 0 && [t('profile.statPages'), stats.totalPages.toLocaleString(lang), stats.pagesThisYear > 0 ? t('profile.statThisYear', { count: stats.pagesThisYear.toLocaleString(lang) }) : null],
+                stats.pace && [t('profile.statBooksMonth'), Number(stats.pace).toLocaleString(lang), t('profile.statLast12')],
+                stats.avgRating && [t('profile.statAvgRating'), t('profile.avgRatingValue', { value: Number(stats.avgRating).toLocaleString(lang) }), null],
+                stats.seriesCompleted > 0 && [t('profile.statSeriesFinished'), String(stats.seriesCompleted), null],
+              ].filter(Boolean).map(([label, value, sub]) => (
+                <div key={label} className="pf-stats__row">
+                  {/* The tile labels were written for caps ("books read"); sentence case here. */}
+                  <dt>{label.charAt(0).toUpperCase() + label.slice(1)}{sub && <span className="pf-stats__sub">{sub}</span>}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
-
-          {/* Pace chart */}
-          {stats.datedBooks.length > 0 && (
-            <section>
-              {sectionTitle(t('profile.sectionPace'))}
-              <PaceChart books={stats.datedBooks} onOpenBook={(b) => openBookTab(b, 'profile')} />
-            </section>
-          )}
-
+          {(stats.topGenres.length > 0 || (stats.topAuthor && stats.topAuthor[1] > 1)) && (
+          <div className="pf-overview-side">
           {/* Top genres */}
           {stats.topGenres.length > 0 && (
             <section>
@@ -1587,10 +1508,23 @@ export default function Profile() {
                 <p className="pf-author-line">
                   <span className="pf-author-name">{stats.topAuthor[0]}</span>
                   <span className="pf-author-count">
-                    · {t('profile.topAuthorBooks', { count: stats.topAuthor[1] })}
+                    {t('profile.topAuthorBooks', { count: stats.topAuthor[1] })}
                   </span>
                 </p>
               </div>
+            </section>
+          )}
+
+          </div>
+          )}
+          </div>
+
+
+          {/* Pace chart */}
+          {stats.datedBooks.length > 0 && (
+            <section>
+              {sectionTitle(t('profile.sectionPace'))}
+              <PaceChart books={stats.datedBooks} onOpenBook={(b) => openBookTab(b, 'profile')} />
             </section>
           )}
 
@@ -1603,8 +1537,7 @@ export default function Profile() {
                   <div
                     key={s.name}
                     className="pf-series-row"
-                    onClick={() => go('series-page', { seriesName: s.name, from: 'profile', fromLabel: t('profile.fromProfile') })}
-                    title={t('profile.openSeries')}
+                    {...rowLinkProps(() => go('series-page', { seriesName: s.name, from: 'profile', fromLabel: t('profile.fromProfile') }))}
                   >
                     <div className="pf-series-bar__body">
                       <div className="pf-series-bar__name">{s.name}</div>
@@ -1612,15 +1545,8 @@ export default function Profile() {
                         {t('profile.seriesRead', { read: s.read, total: s.total })}
                       </div>
                     </div>
-                    <div className="pf-series-bar__right">
-                      <span className="bp-series__open">
-                        {t('profile.openLink')}
-                      </span>
-                      <div className="pf-pips">
-                        {Array.from({ length: s.total }).map((_, i) => (
-                          <div key={i} className={`pf-pip${i < s.read ? ' pf-pip--filled' : ''}`} />
-                        ))}
-                      </div>
+                    <div className="folio__rule pf-series-bar__rule" aria-hidden="true">
+                      <span className="folio__fill" style={{ '--folio': s.total ? s.read / s.total : 0 }} />
                     </div>
                   </div>
                 ))}
@@ -1688,14 +1614,36 @@ export default function Profile() {
 
         <UsernameSection profile={state.profile} user={user} updateUsername={updateUsername} t={t} />
         <DisplayNameSection profile={state.profile} updateDisplayName={updateDisplayName} t={t} />
-        <PasswordSection user={user} showToast={showToast} t={t} />
-        <ReaderPrefsSection state={state} setProfile={setProfile} t={t} />
         {/* v0.66: "About you" and the curator request. Filed here rather than
             under Privacy — a bio is identity, and it sits with the username,
             display name and favourite genres it will be read alongside. */}
         {user && <ReaderSettings section="identity" />}
         {user && <AvatarSection state={state} user={user} updateAvatar={updateAvatar} showToast={showToast} t={t} />}
         <TitlesSection state={state} setProfile={setProfile} t={t} />
+        <PasswordSection user={user} showToast={showToast} t={t} />
+
+        {/* ── Danger zone — lives at the bottom of the Account tab ─────────── */}
+        <div className="pf-section">
+          <button
+            className="btn-danger"
+            onClick={async () => {
+              if (await confirm({ message: t('profile.confirmReset'), confirmLabel: t('profile.resetProfile'), danger: true })) {
+                resetAll();
+                go('dashboard');
+              }
+            }}
+          >
+            {t('profile.resetProfile')}
+          </button>
+        </div>
+        </>
+        )}
+
+        {/* v0.78: preferences split out of Account. Account is who you are
+            and how you sign in; this is how you read and use the app. */}
+        {tab === 'preferences' && (
+        <>
+        <ReaderPrefsSection state={state} setProfile={setProfile} t={t} />
 
         <div className="pf-section" id="pf-library">
         <h2 className="pf-section__title">
@@ -1743,20 +1691,6 @@ export default function Profile() {
         {/* Install to home screen — Profile only for now. */}
         <InstallAppSection />
 
-        {/* ── Danger zone — lives at the bottom of the Account tab ─────────── */}
-        <div className="pf-section">
-          <button
-            className="btn-danger"
-            onClick={async () => {
-              if (await confirm({ message: t('profile.confirmReset'), confirmLabel: t('profile.resetProfile'), danger: true })) {
-                resetAll();
-                go('dashboard');
-              }
-            }}
-          >
-            {t('profile.resetProfile')}
-          </button>
-        </div>
         </>
         )}
 

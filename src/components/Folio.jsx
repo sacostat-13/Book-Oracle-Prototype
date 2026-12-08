@@ -24,14 +24,14 @@ export function readingProgress(book, editions) {
 }
 
 /**
- * @param {{ progress: ReturnType<typeof readingProgress>, size?: 'md'|'sm' }} props
+ * @param {{ progress: ReturnType<typeof readingProgress>, size?: 'lg'|'md'|'sm' }} props
  */
 export default function Folio({ progress, size = 'md' }) {
   const t = useT();
   const { audio, done, total, pct } = progress;
   if (pct === null) return null;
   return (
-    <div className={`folio${size === 'sm' ? ' folio--sm' : ''}`}>
+    <div className={`folio${size === 'sm' ? ' folio--sm' : size === 'lg' ? ' folio--lg' : ''}`}>
       <div className="folio__line">
         <span className="folio__text">
           {audio

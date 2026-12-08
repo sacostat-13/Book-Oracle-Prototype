@@ -7,7 +7,6 @@ import { parseGoodreadsCSV } from '../lib/sources/goodreadsImport';
 import { MOODS, moodTitleKey, moodSubKey } from '../data/moods';
 import GoodreadsImportPanel from '../components/GoodreadsImportPanel';
 import OnboardingStacks from '../components/OnboardingStacks';
-import CornerBrackets from '../components/CornerBrackets';
 import { supabase } from '../lib/api/supabase';
 import { findBookByTitle } from '../lib/book/bookHelpers';
 import { validateUsername, checkUsernameAvailability } from '../hooks/useFollows';
@@ -197,7 +196,6 @@ export default function Onboarding() {
     <div className="onboarding-wrap">
 
       <div className="onboarding-card onboarding-card--wide">
-        <CornerBrackets />
         {keptIntent?.book?.t && (
           <p className="onb-kept">{t('growth.onboarding.kept', { title: keptIntent.book.t })}</p>
         )}

@@ -196,7 +196,7 @@ export default function ProgressUpdateModal({ book, onSave, onClose }) {
   }
 
   return (
-    <Modal onClose={onClose} dismissible={!saving} labelledBy={titleId} brackets="sm" className="pu-modal">
+    <Modal onClose={onClose} dismissible={!saving} labelledBy={titleId} className="pu-modal">
       <div className="rating-modal__eyebrow">
         {t('progress.eyebrow')}
       </div>

@@ -21,6 +21,7 @@ import { useT } from '../contexts/I18nContext';
 import Avatar from '../components/Avatar';
 import { RowListSkeleton } from '../components/Skeleton';
 import Tabs from '../components/primitives/Tabs';
+import RowMenu from '../components/shelf/RowMenu';
 
 // ── One reader, in a list ────────────────────────────────────────────────────
 
@@ -217,19 +218,19 @@ export default function Kindred() {
                         product turns "too many updates" into a severed
                         relationship. */}
                     <button
-                      className="btn-tertiary btn--sm"
+                      type="button"
+                      className="btn-secondary btn--sm"
                       onClick={() => setMuted(entry.userId, !entry.muted)}
                       title={entry.muted ? t('kindred.mutedHint') : undefined}
                     >
                       {entry.muted ? t('kindred.unmute') : t('kindred.mute')}
                     </button>
-                    <button
-                      className="btn-secondary btn--sm"
-                      onClick={() => toggleFollow(entry.userId)}
-                      disabled={busyId === entry.userId}
-                    >
-                      {t('kindred.unfollow')}
-                    </button>
+                    {/* Unfollow is the rarer, heavier choice: in the row's
+                        menu (design.md: one visible action per row). */}
+                    <RowMenu
+                      label={t('shelf.moreActions', { title: entry.profile?.display_name || entry.profile?.username || '' })}
+                      items={[{ label: t('kindred.unfollow'), onSelect: () => toggleFollow(entry.userId), danger: true }]}
+                    />
                   </>
                 }
               />

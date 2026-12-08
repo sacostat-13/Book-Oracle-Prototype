@@ -179,7 +179,7 @@ export default function ListView() {
             <p className="ls-page-desc">{list.description}</p>
           )}
           <div className="ls-page-head__meta">
-            <span className="plan-badge">▤ {t('lists.bookCount', { count: books.length })}</span>
+            <span className="plan-badge">{t('lists.bookCount', { count: books.length })}</span>
             {followerCount > 0 && (
               <span className="plan-badge">{t('lists.followerCount', { count: followerCount })}</span>
             )}
@@ -195,8 +195,6 @@ export default function ListView() {
             </div>
           )}
         </div>
-
-        <div className="plan-divider"><span className="plan-divider__glyph">✦</span></div>
 
         <div className="bp-actions">
           {/* Follow is offered to signed-out visitors too — it opens the gate
@@ -296,12 +294,10 @@ export default function ListView() {
           <p className="ls-page-desc">{content.intro}</p>
         )}
         <div className="ls-page-head__meta">
-          <span className="plan-badge">▤ {t('plans.viewBooks', { count: books.length })}</span>
+          <span className="plan-badge">{t('plans.viewBooks', { count: books.length })}</span>
           {content.timeline && <span className="plan-badge">◷ {t('plans.timeline', { count: content.timeline })}</span>}
         </div>
       </div>
-
-      <div className="plan-divider"><span className="plan-divider__glyph">✦</span></div>
 
       {user && (
         <div className="bp-actions">

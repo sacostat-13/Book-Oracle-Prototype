@@ -16,9 +16,12 @@ import { useRouter, RouteLink } from '../contexts/RouterContext';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { readEntitySeed } from '../lib/book/entitySeed';
 import { fetchGenre, fetchGenreShelf, fetchBooksByIds, GENRE_PAGE_SIZE, INDEX_FLOOR } from '../lib/api/genreService';
+import Breadcrumb from '../components/Breadcrumb';
+import { useT } from '../contexts/I18nContext';
 import BookShelfGrid, { ShelfMore, ShelfOracle } from '../components/BookShelfGrid';
 
 export default function GenrePage() {
+  const t = useT();
   const { route } = useRouter();
   const slug = route.params?.genreSlug;
   // 2026-10-07 — the genre og-prerender.js already resolved, if it left one
@@ -89,13 +92,13 @@ export default function GenrePage() {
         : { title: 'Genre — The Books Oracle', noindex: true }
   );
 
-  if (loading) return <div className="container"><div className="fp-empty">Consulting the shelf…</div></div>;
+  if (loading) return <div className="container"><p className="fp-empty">{t('genrePages.loading')}</p></div>;
   if (!genre) {
     return (
       <div className="container">
-        <div className="fp-empty">
-          No such genre. <RouteLink to="genres-index">Browse the shelves</RouteLink>.
-        </div>
+        <p className="fp-empty">
+          {t('genrePages.noGenre')} <RouteLink to="genres-index">{t('genrePages.browseAll')}</RouteLink>
+        </p>
       </div>
     );
   }
@@ -103,24 +106,24 @@ export default function GenrePage() {
   return (
     <div className="container genre-page">
       <div className="page-head">
-        <div className="page-head__eyebrow">
-          <RouteLink to="genres-index">Browse</RouteLink>
-          {genre.family && (
-            <>
-              {' · '}
-              <RouteLink to="family-page" params={{ familySlug: genre.family.slug }}>
-                {genre.family.name}
-              </RouteLink>
-            </>
-          )}
-        </div>
+        <Breadcrumb
+          label={t('common.breadcrumb')}
+          items={[
+            { key: 'browse', node: <RouteLink to="genres-index">{t('genrePages.browse')}</RouteLink> },
+            genre.family && {
+              key: 'family',
+              node: <RouteLink to="family-page" params={{ familySlug: genre.family.slug }}>{genre.family.name}</RouteLink>,
+            },
+            { key: 'genre', node: genre.name },
+          ]}
+        />
         <h1 className="page-head__title">{genre.name}</h1>
         {genre.description && <p className="page-head__sub">{genre.description}</p>}
       </div>
 
       {books.length > 0 && (
         <section className="lv-section">
-          <h2 className="lv-section__head">On this shelf</h2>
+          <h2 className="lv-section__head">{t('genrePages.onThisShelf')}</h2>
           <BookShelfGrid books={books} />
           <ShelfMore hasMore={hasMore} loading={loadingMore} onMore={loadMore} />
         </section>
@@ -134,7 +137,7 @@ export default function GenrePage() {
           family page — see the order note at the top of FamilyPage.jsx. */}
       {genre.siblings.length > 0 && genre.family && (
         <section className="lv-section">
-          <h2 className="lv-section__head">Also on the {genre.family.name} shelf</h2>
+          <h2 className="lv-section__head">{t('genrePages.alsoOnShelf', { family: genre.family.name })}</h2>
           {/* .li-genre-pill is a LABEL style — no border, no affordance — so
               these read as decoration rather than as the twelve other shelves
               they open. Their own class, styled as a chip you can press. */}
@@ -146,7 +149,7 @@ export default function GenrePage() {
                 params={{ genreSlug: s.normalized_name }}
                 className="genre-chip"
               >
-                ☩ {s.name}
+                {s.name}
               </RouteLink>
             ))}
           </div>

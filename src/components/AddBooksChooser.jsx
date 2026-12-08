@@ -61,7 +61,7 @@ export default function AddBooksChooser({ target = 'library', open: openProp, on
 
   const options = [
     { id: 'scan', onPick: () => setScanOpen(true) },
-    { id: 'goodreads', onPick: () => go('profile', { tab: 'account', anchor: 'goodreads' }) },
+    { id: 'goodreads', onPick: () => go('profile', { tab: 'preferences', anchor: 'goodreads' }) },
     { id: 'bulk', onPick: () => setBulkOpen((v) => !v) },
     { id: 'search', onPick: () => window.dispatchEvent(new CustomEvent(FOCUS_SEARCH_EVENT)) },
     { id: 'stacks', onPick: () => go('stacks') },

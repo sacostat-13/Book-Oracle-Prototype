@@ -13,7 +13,6 @@ import { AuthPromptProvider, useAuthPrompt } from './contexts/AuthPromptContext'
 import Nav from './components/Nav';
 import LandingNav from './components/LandingNav';
 import LandingFooter from './components/LandingFooter';
-import CornerBrackets from './components/CornerBrackets';
 import BookLoader from './components/BookLoader';
 import Toast from './components/Toast';
 import ShareMomentModal from './components/ShareMomentModal';

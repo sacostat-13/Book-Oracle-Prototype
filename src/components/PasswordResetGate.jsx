@@ -15,7 +15,6 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useT } from '../contexts/I18nContext';
-import CornerBrackets from './CornerBrackets';
 
 export default function PasswordResetGate() {
   const { setPassword, signOut, MIN_PASSWORD_LENGTH } = useAuth();
@@ -50,7 +49,6 @@ export default function PasswordResetGate() {
   return (
     <div className="onboarding-wrap">
       <div className="onboarding-card">
-        <CornerBrackets />
         <div className="onb-eyebrow">{t('signIn.eyebrow')}</div>
         <h1 className="onb-title">{t('signIn.resetTitle')}</h1>
         <p className="onb-desc">{t('signIn.resetDesc')}</p>

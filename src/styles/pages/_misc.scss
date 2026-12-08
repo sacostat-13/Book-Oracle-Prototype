@@ -101,12 +101,8 @@
 }
 
 .rn-version {
-  font-family: var(--ro-font-mono);
-  font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: var(--ro-gold);
+  // v0.78: the version or context line, a quiet label (was 10px mono caps).
+  @include tokens.ro-label(15px);
   margin-bottom: 0.4rem;
 }
 
@@ -748,10 +744,9 @@
 
 .about-version__title {
   font-family: var(--ro-font-display);
-  font-size: 1.05rem;
+  font-size: 20px;
   color: var(--ro-text);
   margin-bottom: 4px;
-  text-transform: uppercase;
 
 }
 
@@ -985,7 +980,13 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
-  max-width: 760px;
+  max-width: 44rem; // v0.78: read mode, about 68 characters
+
+  p,
+  .legal-list__item {
+    font-size: 17px;
+    line-height: 1.65;
+  }
 }
 
 .legal-section {
@@ -1192,3 +1193,93 @@
   }
 }
 
+
+// ── v0.78: the changelog as a log (Changelog.jsx) ────────────────────────────
+.changelog-page {
+  max-width: 52rem;
+}
+
+.changelog-log {
+  margin: var(--ro-space-8) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ro-border);
+}
+
+.changelog-log__item {
+  padding: var(--ro-space-5) 0;
+  border-bottom: 1px solid var(--ro-border);
+
+  summary {
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    @include tokens.ro-focus-ring(2px);
+
+    &:hover .changelog-log__title {
+      color: var(--ro-gold-text);
+    }
+  }
+}
+
+.changelog-log__head {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: var(--ro-space-5);
+  align-items: baseline;
+
+  @include tokens.ro-down(mobile) {
+    grid-template-columns: 1fr;
+    gap: var(--ro-space-1);
+  }
+}
+
+.changelog-log__date {
+  font-size: 15px;
+  color: var(--ro-muted);
+  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+
+.changelog-log__title {
+  font-family: var(--ro-font-display);
+  font-size: 21px;
+  line-height: 1.3;
+  color: var(--ro-text);
+}
+
+.changelog-log__version {
+  margin-left: var(--ro-space-3);
+  font-family: var(--ro-font-body);
+  font-size: 14px;
+  color: var(--ro-muted);
+}
+
+.changelog-log__body {
+  margin: var(--ro-space-3) 0 0 calc(8.5rem + var(--ro-space-5));
+  padding-left: 1.1em;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ro-text-2);
+
+  li + li {
+    margin-top: var(--ro-space-2);
+  }
+
+  @include tokens.ro-down(mobile) {
+    margin-left: 0;
+  }
+}
+
+// v0.78: About's pricing lists are plain lists (no glyph bullets).
+.about-credit-card .legal-list {
+  padding-left: 1.1em;
+  list-style: disc;
+
+  .legal-list__item::marker {
+    color: var(--ro-gold);
+  }
+}

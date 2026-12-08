@@ -121,7 +121,6 @@ export default function ShareMomentModal() {
       onClose={dismissShareMoment}
       dismissible={!busy}
       label={t('share.momentEyebrow')}
-      brackets="sm"
       className="share-moment-modal"
       overlayClassName="share-moment-overlay"
     >

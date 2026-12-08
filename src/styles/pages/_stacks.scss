@@ -404,10 +404,8 @@
   right: 8px;
   padding: 4px 9px;
   border-radius: var(--ro-radius-pill);
-  font-family: var(--ro-font-mono);
-  font-size: 10px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  font-family: var(--ro-font-body); // v0.78: no mono caps
+  font-size: 13px;
   box-shadow: 0 2px 8px rgb(0 0 0 / .35);
 }
 

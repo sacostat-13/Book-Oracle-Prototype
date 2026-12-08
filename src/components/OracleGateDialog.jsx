@@ -55,9 +55,6 @@ export default function OracleGateDialog() {
 
       <div className="modal-head">
         <div>
-          <div className="rn-version">
-            {t(isIntro ? 'oracleGate.introEyebrow' : 'oracleGate.lastEyebrow')}
-          </div>
           <h2 className="rn-title" id="oracle-gate-title">
             {t(isIntro ? 'oracleGate.introTitle' : 'oracleGate.lastTitle')}
           </h2>

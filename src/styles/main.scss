@@ -44,7 +44,10 @@
 // ── Pages ─────────────────────────────────────────────────────────────────────
 @use 'pages/dashboard';
 @use 'pages/book-pages';
-@use 'pages/bookpage-extensions';
+@use 'pages/book';
+@use 'pages/series';
+@use 'pages/oracle';
+@use 'pages/passages';
 @use 'pages/profile-extensions';
 @use 'pages/social';
 @use 'pages/clubs';
@@ -52,6 +55,7 @@
 @use 'pages/landing';
 @use 'pages/landing-story';
 @use 'pages/stacks';
+@use 'pages/profile'; // v0.78, after social and profile-extensions
 
 
 // ── Cover-to-page morph (three.js-motion experiment; lib/device/coverMorph.js) ─────

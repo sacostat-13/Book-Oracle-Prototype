@@ -4,7 +4,9 @@ import { useRouter } from '../contexts/RouterContext';
 import { bookKey, findBookByTitle } from '../lib/book/bookHelpers';
 import { fetchSeriesBooks } from '../lib/sources/enrichmentService';
 import { callClaude, QuotaExceededError, parseJSONResponse } from '../lib/oracle/claudeApi';
-import { useT, useI18n, langDirective } from '../contexts/I18nContext';
+import { useT, useTNode, useI18n, langDirective } from '../contexts/I18nContext';
+import Breadcrumb from '../components/Breadcrumb';
+import BookLoader from '../components/BookLoader';
 import { useOracleQuota } from '../contexts/OracleQuotaContext';
 import { goalDirective } from '../lib/oracle/tastePrompt';
 import GenreSelect from '../components/GenreSelect';
@@ -12,17 +14,14 @@ import ProGate from '../components/ProGate';
 import { useProLimits } from '../hooks/useProLimits';
 import { levelPlanSteps } from '../lib/scoring/levelPlan';
 
-const LEVEL_NAMES = ['', '', '', 'Devoted', 'Literary', 'Voracious'];
-const LEVEL_BLURB = {
-  3: 'Open to weird, dark, and demanding fiction.',
-  4: 'Faulkner, Han Kang, Toni Morrison.',
-  5: 'Donoso, Lispector, prose that breaks itself open.',
-};
+// v0.78: level names and blurbs come from onboarding.levels.* (one source,
+// both languages); this file used to keep its own English copy.
 
 export default function PlanCreate() {
   const { state, setCurrentPlan, showToast, vault, loadVault } = useData();
   const { go, route } = useRouter();
   const t = useT();
+  const tNode = useTNode();
   const { lang } = useI18n();
   const { handleQuotaError, onCallSucceeded, confirmOracleCall } = useOracleQuota();
   const { canCreate } = useProLimits();
@@ -126,19 +125,19 @@ export default function PlanCreate() {
     const unread = entries.filter((b) => !state.library.some((l) => bookKey(l) === bookKey(b)));
     const readCount = entries.length - unread.length;
     const totalPages = unread.reduce((s, b) => s + (b.pp || 0), 0);
-    const pagesNote = totalPages > 0 ? ` Roughly ${totalPages.toLocaleString()} pages of reading ahead.` : '';
+    const pagesNote = totalPages > 0 ? ` ${t('plans.gen.pagesAhead', { pages: totalPages.toLocaleString(lang) })}` : '';
     const books = unread.map((b, i) => ({
       month: i + 1,
       title: b.t,
       author: b.a,
       pp: b.pp || null,
-      reason: b.s?.n ? `Book ${b.s.n} in ${seriesName}.` : `Continues the ${seriesName} series.`,
+      reason: b.s?.n ? t('plans.gen.seriesBookN', { n: b.s.n, series: seriesName }) : t('plans.gen.seriesContinues', { series: seriesName }),
     }));
     return {
-      title: `Finish ${seriesName}`,
+      title: t('plans.gen.seriesTitle', { series: seriesName }),
       intro: readCount > 0
-        ? `You've already read ${readCount} ${readCount === 1 ? 'book' : 'books'} in this series. ${books.length} to go.${pagesNote}`
-        : `The full ${seriesName} series, in order.${pagesNote}`,
+        ? `${t('plans.gen.seriesIntroStarted', { read: readCount, left: books.length })}${pagesNote}`
+        : `${t('plans.gen.seriesIntroNew', { series: seriesName })}${pagesNote}`,
       books,
       timeline: books.length,
       seriesName,
@@ -156,10 +155,10 @@ export default function PlanCreate() {
       const end = target;
       // Month-by-month climb in complexity: lib/scoring/levelPlan.js (MATH §9).
       const steps = levelPlanSteps({ candidates, start, end, timeline, alreadyRead: state.library })
-        .map((s) => ({ ...s, reason: `A measured step toward level ${end} prose.` }));
+        .map((s) => ({ ...s, reason: t('plans.gen.levelReason', { level: end }) }));
       return {
-        title: `From level ${start} to level ${end}`,
-        intro: `A ${timeline}-month progression through gradually deeper prose.`,
+        title: t('plans.gen.levelTitle', { start, end }),
+        intro: t('plans.gen.levelIntro', { months: timeline }),
         books: steps.map((s) => ({ month: s.month, title: s.t, author: s.a, reason: s.reason })),
         timeline,
         type: 'level',
@@ -170,13 +169,13 @@ export default function PlanCreate() {
       month: i + 1,
       title: b.t,
       author: b.a,
-      reason: i === 0 ? 'An accessible foundation for the genre.' :
-        i === pool.length - 1 ? 'A defining, demanding work.' :
-          "A deeper step into the genre's core themes.",
+      reason: i === 0 ? t('plans.gen.genreFirst') :
+        i === pool.length - 1 ? t('plans.gen.genreLast') :
+          t('plans.gen.genreMiddle'),
     }));
     return {
-      title: `An immersion in ${target}`,
-      intro: `A guided ${timeline}-month path through the genre.`,
+      title: t('plans.gen.genreTitle', { genre: target }),
+      intro: t('plans.gen.genreIntro', { months: timeline }),
       books: steps,
       timeline,
       type: 'experience',
@@ -321,219 +320,167 @@ Return ONLY valid JSON in this exact format:
     }
   }
 
+  const crumb = (
+    <Breadcrumb
+      label={t('common.breadcrumb')}
+      items={[
+        { key: 'home', node: <button type="button" onClick={() => go('dashboard')}>{t('nav.dashboard')}</button> },
+        { key: 'here', node: t('plans.createPlanBreadcrumb') },
+      ]}
+    />
+  );
+
   if (generating) {
     return (
-      <>
-        <div className="breadcrumb">
-          <a onClick={() => go('dashboard')}>{t('plans.breadcrumb')}</a> · {t('plans.yourPlanBreadcrumb')}
-        </div>
-        <div className="loading">
-          <div className="loading-spinner"></div>
-          <div className="loading-text">
-            The oracle is composing your path…<br />
-            <span className="plan-note">This may take a moment.</span>
-          </div>
-        </div>
-      </>
+      <div className="container plan-create">
+        {crumb}
+        <BookLoader text={t('plans.create.composing')} spread />
+      </div>
     );
   }
 
   const canGenerate = type && target && (type === 'series' || timeline);
   const userLevel = state.profile.readingLevel || 1;
+  const Choice = ({ selected, onClick, title, sub }) => (
+    <button type="button" className={`choice ${selected ? 'selected' : ''}`} aria-pressed={selected} onClick={onClick}>
+      <span className="choice-title">{title}</span>
+      {sub && <span className="choice-sub">{sub}</span>}
+    </button>
+  );
 
+  // v0.78 (design.md, Phase 5): one column, a heading per step, no card per
+  // field and no numbered eyebrows. Each step appears once the one before it
+  // is answered.
   return (
-    <>
-      <div className="breadcrumb">
-        <a onClick={() => go('dashboard')}>{t('plans.breadcrumb')}</a> · {t('plans.createPlanBreadcrumb')}
-      </div>
+    <div className="container plan-create">
+      {crumb}
       <div className="page-head">
-        <div className="page-head__eyebrow">Create a reading plan</div>
-        <h1 className="page-head__title">Where do you want to <span className="accent">go</span>?</h1>
-        <p className="page-head__lead">We'll build a paced, curated path from where you are to where you're headed.</p>
+        <h1 className="page-head__title">{tNode('plans.createPageTitle')}</h1>
+        <p className="page-head__lead">{t('plans.createSubtitle')}</p>
       </div>
 
       {!canCreate('plans') && <ProGate feature="plans" />}
 
-      <div className="onboarding-card plan-card">
-        <div className="onb-eyebrow">1 · Plan type</div>
-        <h2 className="onb-title">What's the goal?</h2>
+      <section className="plan-step">
+        <h2 className="plan-step__title">{t('plans.create.goalTitle')}</h2>
         <div className="choice-grid">
-          {[
-            { v: 'level', title: 'Reach a reading level', sub: 'Build prose-complexity gradually. Good if you want to read more challenging fiction without bouncing off the deep end.' },
-            { v: 'experience', title: 'Get experienced in a genre', sub: 'A curated tour through a topic — folk horror, gothic, Latin American lit — that takes you from foundational to advanced reads.' },
-            { v: 'series', title: 'Finish a series', sub: "Read every book in a series, in order, picking up where you left off. We'll fetch the series from Open Library if needed." },
-          ].map((t) => (
-            <button
-              key={t.v}
-              className={`choice ${type === t.v ? 'selected' : ''}`}
-              onClick={() => { setType(t.v); setTarget(null); }}
-            >
-              <div className="choice-title">{t.title}</div>
-              <div className="choice-sub">{t.sub}</div>
-            </button>
+          {['level', 'experience', 'series'].map((v) => (
+            <Choice
+              key={v}
+              selected={type === v}
+              onClick={() => { setType(v); setTarget(null); }}
+              title={t(`plans.create.goal_${v}`)}
+              sub={t(`plans.create.goal_${v}_sub`)}
+            />
           ))}
         </div>
+      </section>
 
-        {type === 'level' && (
-          <>
-            <div className="onb-eyebrow plan-step-eyebrow">2 · Target level</div>
-            <h2 className="onb-title">Aim for:</h2>
-            <div className="choice-grid">
-              {[3, 4, 5].filter((l) => l > userLevel).map((l) => (
-                <button
-                  key={l}
-                  className={`choice ${target === l ? 'selected' : ''}`}
-                  onClick={() => setTarget(l)}
-                >
-                  <div className="choice-title">Level {l} — {LEVEL_NAMES[l]}</div>
-                  <div className="choice-sub">{LEVEL_BLURB[l]}</div>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {type === 'experience' && (
-          <>
-            <div className="onb-eyebrow plan-step-eyebrow">2 · Which genre?</div>
-            <h2 className="onb-title">Explore:</h2>
-            {/* v0.67 — was a native <select> holding the whole taxonomy: the third
-                copy of the bug GenreSelect was written for in v0.63. At 167
-                options the browser draws its popup pinned to the top of the
-                window, detached from the field, and no CSS here can reach it.
-                Families are headings only — a Passage is a tour of ONE genre,
-                and the prompt filters the catalogue on that exact name. */}
-            <GenreSelect
-              value={targetNorm}
-              onChange={(norm) => setTarget(norm === 'all' ? null : (genreNameByNorm.get(norm) || null))}
-              options={planGenreOptions}
-              allLabel="— Choose a genre —"
-              placeholder="Search genres…"
-              selectableFamilies={false}
-            />
-            {target && (() => {
-              const g = (state.genres || []).find((x) => x.name === target);
-              return g?.description ? (
-                <p className="fp-empty">
-                  {g.description}
-                </p>
-              ) : null;
-            })()}
-          </>
-        )}
-
-        {type === 'series' && (
-          <>
-            <div className="onb-eyebrow plan-step-eyebrow">2 · Which series?</div>
-            <h2 className="onb-title">
-              {inProgressSeries.length > 0 ? 'Continue a series, or search for a new one:' : 'Search for a series to finish:'}
-            </h2>
-            {inProgressSeries.length > 0 && (
-              <>
-                <div className="onb-eyebrow">In progress</div>
-                <div className="choice-grid">
-                  {inProgressSeries.map((s) => (
-                    <button
-                      key={s.name}
-                      className={`choice ${target === s.name ? 'selected' : ''}`}
-                      onClick={() => setTarget(s.name)}
-                    >
-                      <div className="choice-title">{s.name}</div>
-                      <div className="choice-sub">{s.readCount} of {s.total || s.totalKnown} read</div>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            {wishlistedSeries.length > 0 && (
-              <>
-                <div className="onb-eyebrow">On your wishlist</div>
-                <div className="choice-grid">
-                  {wishlistedSeries.map((s) => (
-                    <button
-                      key={s.name}
-                      className={`choice ${target === s.name ? 'selected' : ''}`}
-                      onClick={() => setTarget(s.name)}
-                    >
-                      <div className="choice-title">{s.name}</div>
-                      <div className="choice-sub">{s.totalKnown} {s.totalKnown === 1 ? 'book' : 'books'} on your list</div>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            <div className="onb-eyebrow">Or search by series name</div>
-            <div className="club-form__actions">
-              <input
-                type="text"
-                className="input"
-                placeholder='e.g. "The Stormlight Archive"'
-                value={seriesSearch}
-                onChange={(e) => setSeriesSearch(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && doSeriesSearch()}
+      {type === 'level' && (
+        <section className="plan-step">
+          <h2 className="plan-step__title">{t('plans.create.levelTitle')}</h2>
+          <div className="choice-grid">
+            {[3, 4, 5].filter((l) => l > userLevel).map((l) => (
+              <Choice
+                key={l}
+                selected={target === l}
+                onClick={() => setTarget(l)}
+                title={t('plans.create.levelChoice', { n: l, name: t(`onboarding.levels.${l}.title`) })}
+                sub={t(`onboarding.levels.${l}.sub`)}
               />
-              <button className="btn-primary" onClick={doSeriesSearch}>Search</button>
-            </div>
-            <div>
-              {seriesSearchLoading && (
-                <div className="loading">
-                  <div className="loading-spinner"></div>
-                  <div className="loading-text">Searching Open Library…</div>
-                </div>
-              )}
-              {seriesSearchResult?.found === false && (
-                <div className="fp-empty">
-                  No matches for "{seriesSearchResult.q}" on Open Library. Try a different name or spelling.
-                </div>
-              )}
-              {seriesSearchResult?.found && (
-                <div className="panel">
-                  <div className="pf-account-card__section-title" style={{ fontSize: '1.1rem' }}>
-                    Found <strong>{seriesSearchResult.books.length}</strong> books in <em>{seriesSearchResult.name}</em>
-                  </div>
-                  <div className="session-form__book-author">
-                    {seriesSearchResult.books.slice(0, 5).map((b) => b.t).join(' · ')}
-                    {seriesSearchResult.books.length > 5 ? ' …' : ''}
-                  </div>
-                </div>
-              )}
-            </div>
-          </>
-        )}
+            ))}
+          </div>
+        </section>
+      )}
 
-        {((type === 'level' && target) || (type === 'experience' && target)) && (
-          <>
-            <div className="onb-eyebrow plan-step-eyebrow">3 · Timeline</div>
-            <h2 className="onb-title">Over how many months?</h2>
-            <div className="choice-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))' }}>
-              {[3, 6, 9, 12].map((m) => (
-                <button
-                  key={m}
-                  className={`choice ${timeline === m ? 'selected' : ''}`}
-                  onClick={() => setTimeline(m)}
+      {type === 'experience' && (
+        <section className="plan-step">
+          <h2 className="plan-step__title">{t('plans.create.genreTitle')}</h2>
+          {/* v0.67: GenreSelect, not a native <select> of the whole taxonomy.
+              Families are headings only: a Passage tours ONE genre. */}
+          <GenreSelect
+            value={targetNorm}
+            onChange={(norm) => setTarget(norm === 'all' ? null : (genreNameByNorm.get(norm) || null))}
+            options={planGenreOptions}
+            allLabel={t('plans.create.chooseGenre')}
+            placeholder={t('oracle.categoriesSearchGenres')}
+            selectableFamilies={false}
+          />
+          {target && (() => {
+            const g = (state.genres || []).find((x) => x.name === target);
+            return g?.description ? <p className="plan-step__note">{g.description}</p> : null;
+          })()}
+        </section>
+      )}
 
-                >
-                  <div className="choice-title">{m}</div>
-                  <div className="choice-sub">months</div>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+      {type === 'series' && (
+        <section className="plan-step">
+          <h2 className="plan-step__title">{t('plans.create.seriesTitle')}</h2>
+          {inProgressSeries.length > 0 && (
+            <>
+              <h3 className="plan-step__sub">{t('plans.create.seriesInProgress')}</h3>
+              <div className="choice-grid">
+                {inProgressSeries.map((sr) => (
+                  <Choice key={sr.name} selected={target === sr.name} onClick={() => setTarget(sr.name)}
+                    title={sr.name} sub={t('plans.summaryRead', { read: sr.readCount, total: sr.total || sr.totalKnown })} />
+                ))}
+              </div>
+            </>
+          )}
+          {wishlistedSeries.length > 0 && (
+            <>
+              <h3 className="plan-step__sub">{t('plans.create.seriesOnWishlist')}</h3>
+              <div className="choice-grid">
+                {wishlistedSeries.map((sr) => (
+                  <Choice key={sr.name} selected={target === sr.name} onClick={() => setTarget(sr.name)}
+                    title={sr.name} sub={t('plans.create.seriesOnListCount', { count: sr.totalKnown })} />
+                ))}
+              </div>
+            </>
+          )}
+          <h3 className="plan-step__sub">{t('plans.create.seriesSearch')}</h3>
+          <div className="plan-step__search">
+            <input
+              type="text"
+              className="input"
+              placeholder={t('plans.create.seriesPlaceholder')}
+              value={seriesSearch}
+              onChange={(e) => setSeriesSearch(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && doSeriesSearch()}
+            />
+            <button type="button" className="btn-secondary" onClick={doSeriesSearch}>{t('common.search')}</button>
+          </div>
+          {seriesSearchLoading && <p className="plan-step__note">{t('plans.create.searching')}</p>}
+          {seriesSearchResult?.found === false && (
+            <p className="plan-step__note">{t('plans.create.noMatch', { q: seriesSearchResult.q })}</p>
+          )}
+          {seriesSearchResult?.found && (
+            <p className="plan-step__note">
+              {t('plans.create.found', { count: seriesSearchResult.books.length, series: seriesSearchResult.name })}{' '}
+              {seriesSearchResult.books.slice(0, 5).map((b) => b.t).join(', ')}{seriesSearchResult.books.length > 5 ? '…' : ''}
+            </p>
+          )}
+          {target && <p className="plan-step__note">{t('plans.create.seriesPacing')}</p>}
+        </section>
+      )}
 
-        {type === 'series' && target && (
-          <p className="fp-empty">
-            Series plans use the actual book count as the timeline. We'll pace one book per month.
-          </p>
-        )}
+      {((type === 'level' && target) || (type === 'experience' && target)) && (
+        <section className="plan-step">
+          <h2 className="plan-step__title">{t('plans.create.timelineTitle')}</h2>
+          <div className="choice-grid choice-grid--short">
+            {[3, 6, 9, 12].map((m) => (
+              <Choice key={m} selected={timeline === m} onClick={() => setTimeline(m)} title={t('plans.create.monthsN', { count: m })} />
+            ))}
+          </div>
+        </section>
+      )}
 
-        <div className="onb-actions">
-          <button className="btn-secondary" onClick={() => go('dashboard')}>← Back</button>
-          <button className="btn-primary" disabled={!canGenerate || !canCreate('plans')} onClick={generate}>
-            Generate plan
-          </button>
-        </div>
+      <div className="plan-create__actions">
+        <button type="button" className="btn-primary" disabled={!canGenerate || !canCreate('plans')} onClick={generate}>
+          {t('plans.create.generate')}
+        </button>
+        <button type="button" className="btn-text" onClick={() => go('dashboard')}>{t('common.cancel')}</button>
       </div>
-    </>
+    </div>
   );
 }

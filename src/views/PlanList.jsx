@@ -3,6 +3,7 @@ import { useRouter } from '../contexts/RouterContext';
 import { bookKey, findBookByTitle } from '../lib/book/bookHelpers';
 import { useT, useTNode, useI18n } from '../contexts/I18nContext';
 import EmptyState from '../components/EmptyState';
+import Breadcrumb from '../components/Breadcrumb';
 
 // How many books in this plan does the user already have in their library?
 function planProgress(plan, state) {
@@ -40,10 +41,14 @@ export default function PlanList() {
 
   return (
     <>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'up', node: <button type="button" onClick={() => go('dashboard')}>{t('nav.dashboard')}</button> },
+          { key: 'here', node: t('plans.listEyebrow') },
+        ]}
+      />
       <div className="page-head">
-        <div className="page-head__eyebrow">
-          <a onClick={() => go('dashboard')}>{t('nav.dashboard')}</a> · {t('plans.listEyebrow')}
-        </div>
         <h1 className="page-head__title">
           {tNode('plans.listTitle', { accent: <span className="accent">{t('plans.listTitleAccent')}</span> })}
         </h1>

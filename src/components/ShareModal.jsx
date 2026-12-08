@@ -60,7 +60,7 @@ export default function ShareModal({ title, text, url, onClose }) {
   }
 
   return (
-    <Modal onClose={onClose} labelledBy={titleId} brackets="sm" className="share-modal">
+    <Modal onClose={onClose} labelledBy={titleId} className="share-modal">
       <div className="rating-modal__eyebrow">{t('share.modalEyebrow')}</div>
       <h2 className="rating-modal__title" id={titleId}>{title}</h2>
 

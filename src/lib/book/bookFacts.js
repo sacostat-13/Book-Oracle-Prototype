@@ -15,11 +15,12 @@
  * @param {object} book   client book: { t, a, pp, c, p, s: { name, n } }
  * @param {object} opts
  * @param {Function} opts.t        i18n lookup
- *  * @param {string}   [opts.author] display author (displayAuthor(book))
+ * @param {string}   [opts.author] display author (displayAuthor(book))
+ * @param {string}   [opts.lang]   'en' | 'es': how the clauses are joined
  * @param {string}   [opts.genre]  first genre name, when known
  * @returns {string[]} zero, one or two sentences
  */
-export function bookFactSentences(book, { t, author, genre } = {}) {
+export function bookFactSentences(book, { t, author, genre, lang = 'en' } = {}) {
   if (!book?.t || typeof t !== 'function') return [];
   const out = [];
   const who = author || book.a;
@@ -36,15 +37,32 @@ export function bookFactSentences(book, { t, author, genre } = {}) {
     }
   }
 
-  const bits = [];
+  // v0.78: the second sentence is a sentence. It was "At a glance: 400 pages
+  // · prose: easy · depth: easygoing", a list wearing a full stop (and
+  // design.md rules out middle-dot joins). Each fact is now a clause, joined
+  // the way the language joins a list: "It is 400 pages long, the prose is
+  // easy, and the read is easygoing." / "Tiene 400 páginas, la prosa es ágil y
+  // la lectura es relajada."
+  const clauses = [];
   const pages = Number(book.pp);
-  if (Number.isFinite(pages) && pages > 0) bits.push(t('bookPage.facts.pages', { pages }));
-  if (book.c >= 1 && book.c <= 5) bits.push(t('bookPage.facts.prose', { level: t(`bookPage.proseLevels.${book.c}`) }));
-  if (book.p >= 1 && book.p <= 5) bits.push(t('bookPage.facts.depth', { level: t(`bookPage.depthLevels.${book.p}`) }));
-  if (bits.length) {
-    // " · ", not a conjunction: "prose: easy and depth: light" reads worse
-    // than a list, and a separator needs no grammar in either language.
-    out.push(t('bookPage.facts.glance', { list: bits.join(' · ') }));
+  if (Number.isFinite(pages) && pages > 0) clauses.push(t('bookPage.facts.pages', { pages }));
+  if (book.c >= 1 && book.c <= 5) clauses.push(t('bookPage.facts.prose', { level: t(`bookPage.proseLevels.${book.c}`) }));
+  if (book.p >= 1 && book.p <= 5) clauses.push(t('bookPage.facts.depth', { level: t(`bookPage.depthLevels.${book.p}`) }));
+  if (clauses.length) {
+    // Without a page count the sentence starts on "the prose is…".
+    const joined = joinList(clauses, lang);
+    out.push(`${joined.charAt(0).toUpperCase()}${joined.slice(1)}.`);
   }
   return out;
+}
+
+// "a, b, and c" / "a, b y c". Intl.ListFormat where the runtime has it; a
+// plain fallback keeps the sentence intact where it does not.
+function joinList(items, lang) {
+  try {
+    return new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(items);
+  } catch {
+    const and = lang === 'es' ? ' y ' : ' and ';
+    return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')}${and}${items[items.length - 1]}`;
+  }
 }

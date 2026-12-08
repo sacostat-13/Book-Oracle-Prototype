@@ -13,7 +13,7 @@ import { bookKey } from '../lib/book/bookHelpers';
 import { callClaude, parseJSONResponse, QuotaExceededError } from '../lib/oracle/claudeApi';
 import { logRecommendations, attachRecommendationIds } from '../lib/oracle/oracleProvenance';
 import { useOracleQuota } from '../contexts/OracleQuotaContext';
-import { OracleQuotaWall } from '../components/OracleQuotaBadge';
+import { OracleQuotaBadge, OracleQuotaWall } from '../components/OracleQuotaBadge';
 import { useT, useTNode, useI18n, langDirective } from '../contexts/I18nContext';
 import BookCard from '../components/BookCard';
 import OracleMissButton from '../components/OracleMissButton';
@@ -22,6 +22,7 @@ import { describeTasteProfile, MATCH_SCORING_INSTRUCTIONS } from '../lib/oracle/
 import { buildExcludeHint, buildShelfSignature, filterAlreadyKnown, REASON_INSTRUCTIONS, REPRESENTATION_INSTRUCTIONS } from '../lib/oracle/oraclePrompt';
 import { saveDraw, loadDraw } from '../lib/oracle/oracleDrawCache';
 import { fetchMissHint } from '../lib/oracle/oracleReadings'; // v0.72.2
+import Breadcrumb from '../components/Breadcrumb';
 
 const QUERY_MAX = 280;
 
@@ -167,20 +168,24 @@ Return ONLY valid JSON in this exact format:
 
   return (
     <>
-      <div className="breadcrumb">
-        <a onClick={() => go('dashboard')}>{t('oracle.breadcrumbDashboard')}</a> ·{' '}
-        <a onClick={() => go('oracle')}>{t('oracle.forkEyebrow')}</a> · {t('oracle.askEyebrow')}
-      </div>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'home', node: <button type="button" onClick={() => go('dashboard')}>{t('nav.dashboard')}</button> },
+          { key: 'oracle', node: <button type="button" onClick={() => go('oracle')}>{t('oracle.forkEyebrow')}</button> },
+          { key: 'here', node: t('oracle.askEyebrow') },
+        ]}
+      />
       <div className="page-head">
-        <div className="page-head__eyebrow">{t('oracle.askEyebrow')}</div>
         <h1 className="page-head__title">{tNode('oracle.askPageTitle')}</h1>
-        <p className="page-head__lead">{t('oracle.askSubtitle')}</p>
+        {/* v0.78: the one quota pattern on every Oracle page — the badge. */}
+        <p className="page-head__lead">{t('oracle.askSubtitle')}{' '}<OracleQuotaBadge /></p>
       </div>
 
       {!hasPersonalization && (
         <div className="oracle-ask-nudge">
           <span className="oracle-ask-nudge__text">{t('oracle.askNudgeText')}</span>
-          <button className="btn-tertiary btn--sm" onClick={() => go('profile')}>
+          <button className="btn-tertiary btn--sm" onClick={() => go('profile', { tab: 'preferences' })}>
             {t('oracle.askNudgeCta')}
           </button>
         </div>
@@ -216,7 +221,7 @@ Return ONLY valid JSON in this exact format:
             <h2 className="oracle-results-title">
               {tNode('oracle.askResultsTitle', { count: results.books.length })}
             </h2>
-            <div className="oracle-results-grid">
+            <ul className="oracle-results">
               {results.books.map((b, i) => (
                 <BookCard
                   key={`${bookKey(b)}-${i}`}
@@ -225,7 +230,7 @@ Return ONLY valid JSON in this exact format:
                   onClick={() => onOpenBook?.(b)}
                 />
               ))}
-            </div>
+            </ul>
             <OracleMissButton surface="ask" books={results.books} />
           </>
         ) : null}

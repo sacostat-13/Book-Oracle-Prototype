@@ -1,6 +1,7 @@
 @use "../components/buttons"; // dependency for cross-file @extend
 @use "../components/forms"; // dependency for cross-file @extend
 @use "book-pages"; // dependency for cross-file @extend
+@use "book"; // .bp-section__label (cross-file @extend)
 @use "social"; // dependency for cross-file @extend
 // pages/_profile-extensions.scss — The Books Oracle
 // Supplemental partial: fills the *genuine* gaps found while auditing
@@ -37,7 +38,7 @@
 }
 
 .pf-edit-prefix {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 600;
   color: var(--ro-muted);
 }
@@ -93,10 +94,8 @@
 }
 
 .pf-pace-tooltip__hint {
-  font-family: var(--ro-font-mono);
-  font-size: 10px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
   color: var(--ro-gold-text);
   margin-top: 4px;
 }
@@ -201,7 +200,7 @@
 }
 
 .pf-challenge__pct {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 600;
   font-size: 13px;
   color: var(--ro-muted);
@@ -328,8 +327,7 @@
 }
 
 .pf-section__title {
-  font-family: var(--ro-font-display);
-  font-style: italic;
+  font-family: var(--ro-font-display); // roman: italic is for titles and the Oracle
   font-size: 21px;
   color: var(--ro-text);
   // Margins deliberately zeroed — .pf-section supplies the rhythm above.
@@ -351,11 +349,9 @@
   cursor: pointer;
   padding: 10px 14px 12px;
   margin-bottom: -1px; // active underline sits ON the row's border
-  font-family: var(--ro-font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  // v0.78: sentence-case labels in the body face (design.md: no tracked caps).
+  font-family: var(--ro-font-body);
+  font-size: 16px;
   color: var(--ro-muted);
   border-bottom: 2px solid transparent;
   transition: color 120ms ease, border-color 120ms ease;
@@ -419,10 +415,8 @@
 }
 
 .pf-ledger-group__label {
-  font-family: var(--ro-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
   color: var(--ro-text-2);
   margin-bottom: var(--ro-space-3);
 }
@@ -482,9 +476,8 @@
 }
 
 .pf-ledger-plaque__date {
-  font-family: var(--ro-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
   color: var(--ro-muted);
 }
 
@@ -546,10 +539,8 @@
 
 .pf-title-row__meta {
   margin-left: auto;
-  font-family: var(--ro-font-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
   color: var(--ro-muted);
   white-space: nowrap;
 }
@@ -574,11 +565,9 @@
 }
 
 .pf-avatar-set-label {
-  font-family: var(--ro-font-mono);
-  font-size: 10px;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--ro-gold-text);
   margin: 16px 0 8px;
 }
@@ -724,9 +713,8 @@
 }
 
 .pf-family-track__date {
-  font-size: 10px;
+  font-size: 14px;
   letter-spacing: .4px;
-  text-transform: uppercase;
   color: var(--ro-muted);
 }
 
@@ -746,9 +734,8 @@
   &__ornament { color: var(--ro-gold); }
   &__label { color: var(--ro-text-2); }
   &__date {
-    font-size: 10px;
+    font-size: 14px;
     letter-spacing: .4px;
-    text-transform: uppercase;
     color: var(--ro-muted);
   }
 

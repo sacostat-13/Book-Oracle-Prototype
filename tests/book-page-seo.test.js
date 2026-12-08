@@ -147,14 +147,14 @@ describe('bookFactSentences', () => {
     const s = bookFactSentences(throne, { t: tFor(en) });
     expect(s).toEqual([
       'Throne of Jade is book 2 of the Temeraire series by Naomi Novik.',
-      'At a glance: 400 pages · prose: easy · depth: easygoing.',
+      'It is 400 pages long, the prose is easy, and the read is easygoing.',
     ]);
   });
 
   it('and in Spanish', () => {
-    const s = bookFactSentences(throne, { t: tFor(es) });
+    const s = bookFactSentences(throne, { t: tFor(es), lang: 'es' });
     expect(s[0]).toBe('Throne of Jade es el libro 2 de la serie Temeraire, de Naomi Novik.');
-    expect(s[1]).toBe('De un vistazo: 400 páginas · prosa: ágil · profundidad: relajada.');
+    expect(s[1]).toBe('Tiene 400 páginas, la prosa es ágil y la lectura es relajada.');
   });
 
   it('leaves out what the row does not have, never writing "unknown"', () => {
@@ -163,6 +163,9 @@ describe('bookFactSentences', () => {
     expect(bookFactSentences({ t: 'Uprooted', a: 'Naomi Novik' }, { t: tFor(en) })).toEqual([]);
     expect(bookFactSentences({ t: 'X', a: 'Y', s: { name: 'Z', n: null } }, { t: tFor(en) }))
       .toEqual(['X is part of the Z series by Y.']);
+    // No page count: the sentence starts on the prose, capitalised.
+    expect(bookFactSentences({ ...throne, pp: 0, s: null, a: null }, { t: tFor(en) }))
+      .toEqual(['The prose is easy and the read is easygoing.']);
     for (const line of bookFactSentences({ ...throne, pp: 0, c: 9 }, { t: tFor(en) })) {
       expect(line).not.toMatch(/undefined|null|unknown|NaN/i);
     }

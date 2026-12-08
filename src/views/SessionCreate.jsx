@@ -7,6 +7,8 @@ import { useT, useTNode } from '../contexts/I18nContext';
 import { supabase } from '../lib/api/supabase';
 import { lookupByTitle } from '../lib/sources/bookLookup';
 import BookThumb from '../components/BookThumb';
+import Breadcrumb from '../components/Breadcrumb';
+import { localDayKey } from '../lib/util/dates';
 
 // v0.31 note: inputStyle/labelStyle objects (built from dead --paper/--gilt
 // tokens) removed in favor of the real .field-label / .input classes, matching
@@ -20,8 +22,9 @@ export default function SessionCreate() {
 
   const clubId = route.params?.clubId;
   const club = (state.clubs || []).find((c) => c.id === clubId);
-  const today = new Date().toISOString().slice(0, 10);
-  const fourWeeks = new Date(Date.now() + 28 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  // The reader's calendar day; toISOString() gave tomorrow after 18:00 in Costa Rica.
+  const today = localDayKey(new Date());
+  const fourWeeks = localDayKey(new Date(Date.now() + 28 * 24 * 60 * 60 * 1000));
 
   const prefillTitle = route.params?.prefillTitle || '';
   const prefillAuthor = route.params?.prefillAuthor || '';
@@ -78,13 +81,15 @@ export default function SessionCreate() {
 
   return (
     <>
-      <div className="breadcrumb">
-        <a onClick={() => go('book-clubs')}>{t('clubs.createBreadcrumb')}</a>
-        {club && <> · <a onClick={() => go('book-club-detail', { clubId })}>{club.name}</a></>}
-        {' · '}{t('sessions.breadcrumbNew')}
-      </div>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'clubs', node: <button type="button" onClick={() => go('book-clubs')}>{t('clubs.createBreadcrumb')}</button> },
+          club && { key: 'club', node: <button type="button" onClick={() => go('book-club-detail', { clubId })}>{club.name}</button> },
+          { key: 'here', node: t('sessions.breadcrumbNew') },
+        ]}
+      />
       <div className="page-head">
-        <div className="page-head__eyebrow">{club?.name || t('nav.bookClubs')}</div>
         <h1 className="page-head__title">{tNode('sessions.createPageTitle')}</h1>
       </div>
 

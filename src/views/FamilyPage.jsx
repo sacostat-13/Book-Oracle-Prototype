@@ -39,9 +39,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, RouteLink } from '../contexts/RouterContext';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { fetchFamily, fetchFamilyShelf, fetchBooksByIds, GENRE_PAGE_SIZE } from '../lib/api/genreService';
+import Breadcrumb from '../components/Breadcrumb';
+import { useT } from '../contexts/I18nContext';
 import BookShelfGrid, { ShelfMore, ShelfOracle } from '../components/BookShelfGrid';
 
 export default function FamilyPage() {
+  const t = useT();
   const { route } = useRouter();
   const slug = route.params?.familySlug;
   const [family, setFamily] = useState(null);
@@ -164,13 +167,13 @@ export default function FamilyPage() {
         : { title: 'Browse by Genre — The Books Oracle', noindex: true }
   );
 
-  if (loading) return <div className="container"><div className="fp-empty">Reading the shelf…</div></div>;
+  if (loading) return <div className="container"><p className="fp-empty">{t('genrePages.loading')}</p></div>;
   if (!family) {
     return (
       <div className="container">
-        <div className="fp-empty">
-          No such shelf. <RouteLink to="genres-index">See all sixteen</RouteLink>.
-        </div>
+        <p className="fp-empty">
+          {t('genrePages.noFamily')} <RouteLink to="genres-index">{t('genrePages.browseAll')}</RouteLink>
+        </p>
       </div>
     );
   }
@@ -182,9 +185,13 @@ export default function FamilyPage() {
   return (
     <div className="container family-page">
       <div className="page-head">
-        <div className="page-head__eyebrow">
-          <RouteLink to="genres-index">Browse</RouteLink>
-        </div>
+        <Breadcrumb
+          label={t('common.breadcrumb')}
+          items={[
+            { key: 'browse', node: <RouteLink to="genres-index">{t('genrePages.browse')}</RouteLink> },
+            { key: 'family', node: family.name },
+          ]}
+        />
         <h1 className="page-head__title">{family.name}</h1>
         {/* Clamped, not cut. The full description is the first thing in the
             annotated list at the foot of the page, so nothing is hidden — this
@@ -202,7 +209,7 @@ export default function FamilyPage() {
         id="shelf-filter"
         className={`shelf-filter${chipsOverflow && !chipsOpen ? ' is-collapsed' : ''}`}
         role="group"
-        aria-label={`Filter ${family.name} by genre`}
+        aria-label={t('genrePages.filterLabel', { family: family.name })}
       >
         <button
           type="button"
@@ -210,7 +217,7 @@ export default function FamilyPage() {
           aria-pressed={active === null}
           onClick={() => setActive(null)}
         >
-          Everything
+          {t('genrePages.everything')}
         </button>
         {family.genres.map((g) => (
           <button
@@ -233,14 +240,14 @@ export default function FamilyPage() {
           aria-controls="shelf-filter"
           onClick={() => setChipsOpen((v) => !v)}
         >
-          {chipsOpen ? 'Show fewer genres' : `Show all ${family.genres.length} genres`}
+          {chipsOpen ? t('genrePages.fewerGenres') : t('genrePages.allGenres', { count: family.genres.length })}
         </button>
       )}
 
       <section className="lv-section shelf-wall">
         <div className="shelf-wall__head">
           <h2 className="lv-section__head">
-            {activeGenre ? activeGenre.name : `Books across every ${family.name} genre`}
+            {activeGenre ? activeGenre.name : t('genrePages.acrossFamily', { family: family.name })}
           </h2>
           {/* The filtered view is a subset of this page; the genre's own page is
               a different, fuller thing (its own description, its sibling links,
@@ -252,7 +259,7 @@ export default function FamilyPage() {
               params={{ genreSlug: activeGenre.normalized_name }}
               className="shelf-wall__through"
             >
-              Open the {activeGenre.name} page →
+              {t('genrePages.openGenre', { genre: activeGenre.name })}
             </RouteLink>
           )}
         </div>
@@ -263,13 +270,13 @@ export default function FamilyPage() {
 
         {books.length > 0 && <BookShelfGrid books={books} />}
         {books.length === 0 && shelfLoading && (
-          <div className="fp-empty">Pulling books off the shelf…</div>
+          <p className="fp-empty">{t('genrePages.shelfLoading')}</p>
         )}
         {/* Distinct from the loading line above on purpose: "nothing here" and
             "not here yet" are different answers, and showing the first for the
             second is how a slow page gets read as an empty one. */}
         {books.length === 0 && !shelfLoading && (
-          <div className="fp-empty">No books on this one yet.</div>
+          <p className="fp-empty">{t('genrePages.shelfEmpty')}</p>
         )}
 
         <ShelfMore hasMore={hasMore} loading={loadingMore} onMore={loadMore} />
@@ -281,7 +288,7 @@ export default function FamilyPage() {
           real link to its page — the internal link graph and the indexable copy
           both live here, out of the fold's way. */}
       <section className="lv-section">
-        <h2 className="lv-section__head">Every genre on this shelf</h2>
+        <h2 className="lv-section__head">{t('genrePages.everyGenre')}</h2>
         {family.description && <p className="shelf-wall__note">{family.description}</p>}
         <div className="genre-list">
           {family.genres.map((g) => (
@@ -291,7 +298,7 @@ export default function FamilyPage() {
               params={{ genreSlug: g.normalized_name }}
               className="genre-list__row"
             >
-              <span className="genre-list__name">☩ {g.name}</span>
+              <span className="genre-list__name">{g.name}</span>
               {g.description && <span className="genre-list__desc">{g.description}</span>}
             </RouteLink>
           ))}

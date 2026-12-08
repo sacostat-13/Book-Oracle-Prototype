@@ -1,7 +1,6 @@
 import { useRouter } from '../contexts/RouterContext';
 import { useT } from '../contexts/I18nContext';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import CornerBrackets from '../components/CornerBrackets';
 
 // A closed, weeping eye — the Oracle, unable to see this particular path.
 const IconClosedEye = () => (
@@ -28,7 +27,6 @@ export default function NotFound() {
   return (
     <div className="onboarding-wrap onboarding-wrap--nested">
       <div className="onboarding-card onboarding-card--centered">
-        <CornerBrackets />
         <div className="onb-eyebrow">{t('notFound.eyebrow') || '404 · Off the map'}</div>
         <div className="not-found__icon">
           <IconClosedEye />

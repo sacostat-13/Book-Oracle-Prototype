@@ -82,6 +82,8 @@ These four share `LibraryCoverGrid`, `ShelfFilters`, `SelectionBar`, `EmptyState
 
 ## Phase 2: Book page and its family (Read plus Operate)
 
+**Done in v0.78** (branch `design/phases-2-4`).
+
 BookPage (1,764 lines), SeriesPage, GenrePage, FamilyPage. Styles: `_book-pages` (3,144 lines, the largest file), `_bookpage-extensions`.
 
 - Lead with the book: cover, title, author, then your state with it (folio if reading, rating if read, "Start reading" if wishlisted).
@@ -93,6 +95,8 @@ BookPage (1,764 lines), SeriesPage, GenrePage, FamilyPage. Styles: `_book-pages`
 
 ## Phase 3: Profile and social (Operate)
 
+**Done in v0.78** (branch `design/phases-2-4`).
+
 Profile (1,963 lines, the largest view), ReaderProfile, Kindred.
 
 - Profile tabs become sentence-case labels. Overview leads with the year (folio-style progress toward the goal) and the Reading Sky.
@@ -101,6 +105,8 @@ Profile (1,963 lines, the largest view), ReaderProfile, Kindred.
 - Fix the `reader`/`friend` naming wherever else it's read.
 
 ## Phase 4: The Oracle (Operate, in the Oracle's voice)
+
+**Done in v0.78** (branch `design/phases-2-4`).
 
 OracleFork, OracleAsk, OracleSimilar, OracleCategories, Stacks.
 
@@ -111,6 +117,8 @@ OracleFork, OracleAsk, OracleSimilar, OracleCategories, Stacks.
 
 ## Phase 5: Passages and Anthologies (Operate)
 
+**Done in v0.78** (branch `design/phases-2-4`).
+
 PlanCreate, PlanView, PlanList, Lists, ListView, ListDetail, ListDirectory, CuratedLists.
 
 - A Passage is a sequence: a numbered list of books with a folio for the current one.
@@ -118,6 +126,8 @@ PlanCreate, PlanView, PlanList, Lists, ListView, ListDetail, ListDirectory, Cura
 - The create flows become one column with step headings, no card per field.
 
 ## Phase 6: Book clubs (Operate)
+
+**Done in v0.78** (branch `design/phases-2-4`).
 
 BookClubs, BookClubDetail, BookClubCreate, SessionDetail, SessionCreate, ClubDirectory, JoinClub. Styles: `_clubs` (21 mono uses, 14 uppercase).
 
@@ -127,6 +137,8 @@ BookClubs, BookClubDetail, BookClubCreate, SessionDetail, SessionCreate, ClubDir
 
 ## Phase 7: Onboarding, scanner and modals
 
+**Done in v0.78** (branch `design/phases-2-4`).
+
 `_onboarding`, `_scan`, `RatingModal`, `ConfirmDialog`, `BulkImport`, `CoachMark`.
 
 - Onboarding steps: one question per screen, in the Oracle's voice, with plain choices.
@@ -134,6 +146,8 @@ BookClubs, BookClubDetail, BookClubCreate, SessionDetail, SessionCreate, ClubDir
 - Modals: centred; title as an h2; one primary action.
 
 ## Phase 8: Read pages
+
+**Done in v0.78** (branch `design/phases-2-4`).
 
 About, Terms, Privacy, Refund, Changelog, Sitemap, NotFound.
 

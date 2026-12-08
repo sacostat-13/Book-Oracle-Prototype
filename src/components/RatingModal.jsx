@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { useT } from '../contexts/I18nContext';
 import Modal from './primitives/Modal';
+import { localDayKey } from '../lib/util/dates';
 
 const STARS = [1, 2, 3, 4, 5];
 const NOTES_MAX = 4000;
@@ -13,7 +14,9 @@ export default function RatingModal({ book, initialRating, initialNotes, initial
   const [hover, setHover] = useState(0);
   const [notes, setNotes] = useState(initialNotes || '');
   const [saving, setSaving] = useState(false);
-  const todayStr = new Date().toISOString().slice(0, 10);
+  // The reader's calendar day: toISOString() made a book finished after
+  // 18:00 in Costa Rica read "tomorrow", and allowed tomorrow as the max.
+  const todayStr = localDayKey(new Date());
   const [readAt, setReadAt] = useState(initialReadAt ? initialReadAt.slice(0, 10) : todayStr);
 
   const titleId = useId();

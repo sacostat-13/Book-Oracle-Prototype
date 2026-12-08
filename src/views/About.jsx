@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import { useRouter } from '../contexts/RouterContext';
 import { useT, useTNode } from '../contexts/I18nContext';
-import CurrentReleaseFooter from '../components/CurrentReleaseFooter';
-import BookMark from '../components/BookMark';
+import Breadcrumb from '../components/Breadcrumb';
 
 // Reusable section heading + body block, styled to match Profile.jsx voice
 function Section({ title, children }) {
@@ -89,9 +88,13 @@ export default function About() {
   return (
     <>
       <div className="page-head">
-        <div className="page-head__eyebrow">
-          <a onClick={() => go('dashboard')}>{t('about.breadcrumb')}</a> · {t('about.eyebrow')}
-        </div>
+        <Breadcrumb
+          label={t('common.breadcrumb')}
+          items={[
+            { key: 'home', node: <button type="button" onClick={() => go('dashboard')}>{t('about.breadcrumb')}</button> },
+            { key: 'here', node: t('about.eyebrow') },
+          ]}
+        />
         {/* Was `t('about.eyebrow', { accent: … })`, which was wrong three ways:
             it used the eyebrow string ("About") as the title template, that
             string has no {accent} placeholder so the value was dropped, and
@@ -231,14 +234,14 @@ export default function About() {
                 <ul className="legal-list">
                   {['pricingFreeFeature1', 'pricingFreeFeature2', 'pricingFreeFeature3', 'pricingFreeFeature4', 'pricingFreeFeature5'].map((k) => (
                     <li key={k} className="legal-list__item">
-                      <span className="lv-hl">·</span>{t(`about.${k}`)}
+                      {t(`about.${k}`)}
                     </li>
                   ))}
                 </ul>
               </div>
               {/* Pro */}
               <div className="about-credit-card about-credit-card--gold">
-                <div className="pf-overline pf-overline--gold">✦ {t('about.pricingProTitle')}</div>
+                <div className="pf-overline pf-overline--gold">{t('about.pricingProTitle')}</div>
                 <div className="pf-author-line">
                   <span className="pf-stat-value pf-stat-value--lg">{t('about.pricingProPrice')}</span>
                   <span className="pf-author-count">{t('about.pricingProPeriod')}</span>
@@ -246,7 +249,7 @@ export default function About() {
                 <ul className="legal-list">
                   {['pricingProFeature1', 'pricingProFeature2', 'pricingProFeature6', 'pricingProFeature3', 'pricingProFeature4', 'pricingProFeature7', 'pricingProFeature5'].map((k) => (
                     <li key={k} className="legal-list__item">
-                      <span className="lv-hl"><BookMark /></span>{t(`about.${k}`)}
+                      {t(`about.${k}`)}
                     </li>
                   ))}
                 </ul>
@@ -276,7 +279,7 @@ export default function About() {
             keeps its own state for the modal; About stays simple. The
             content is fully bilingual via i18n, sourced from releases.js.
             v0.46: also link out to the public, indexable /changelog page. */}
-        <CurrentReleaseFooter />
+        {/* v0.78: the version block repeated the changelog link below it. */}
         <div className="about-links">
           <a onClick={() => go('changelog')} className="footer-link lv-hl">
             {t('changelog.aboutLink')}

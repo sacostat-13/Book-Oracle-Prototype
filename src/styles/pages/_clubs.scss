@@ -74,11 +74,9 @@
 }
 
 .directory-filter-label {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--ro-dim);
   margin: var(--ro-space-4) 0 var(--ro-space-2);
 }
@@ -102,9 +100,8 @@
 }
 
 .directory-toolbar__count {
-  font-family: var(--ro-font-mono);
-  font-size: 11px;
-  letter-spacing: .06em;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
   color: var(--ro-dim);
 }
 
@@ -221,21 +218,17 @@
 }
 
 .directory-card__meta {
-  font-family: var(--ro-font-mono);
-  font-size: 10px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
   color: var(--ro-dim);
   margin-top: 4px;
 }
 
 // Join-mode badge — same visual language as .club-card__badge, new states
 .join-badge {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font-size: 14px;
   padding: 5px 10px;
   border-radius: var(--ro-radius-pill);
   white-space: nowrap;
@@ -303,11 +296,9 @@
 }
 
 .directory-tag {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: .06em;
-  text-transform: uppercase;
   padding: 4px 9px;
   border-radius: var(--ro-radius-pill);
   border: 1px solid var(--ro-border);
@@ -343,10 +334,8 @@
 }
 
 .directory-now-reading__label {
-  font-family: var(--ro-font-mono);
-  font-size: 9px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
   color: var(--ro-gold);
   margin-bottom: 2px;
 }
@@ -371,9 +360,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: var(--ro-font-mono);
-  font-size: 10px;
-  letter-spacing: .04em;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
   color: var(--ro-muted);
   margin-bottom: 4px;
 
@@ -407,9 +395,8 @@
 }
 
 .directory-card__note {
-  font-family: var(--ro-font-mono);
-  font-size: 10px;
-  letter-spacing: .04em;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
   color: var(--ro-dim);
   text-align: center;
   margin-top: -6px;
@@ -457,11 +444,9 @@
 }
 
 .club-card__badge {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  font-size: 14px;
   padding: 5px 9px;
   border-radius: var(--ro-radius-pill);
   white-space: nowrap;
@@ -486,11 +471,9 @@
 }
 
 .club-card__meta {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--ro-dim);
   margin-top: 6px;
 }
@@ -554,7 +537,8 @@
 
 .session-card__title {
   font-family: var(--ro-font-display);
-  font-size: 1.05rem;
+  font-style: italic; // a session is named for its book
+  font-size: 20px;
   color: var(--ro-text);
   line-height: 1.2;
 }
@@ -566,11 +550,9 @@
 }
 
 .session-card__status {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  font-size: 14px;
   flex-shrink: 0;
 
   &--active {
@@ -613,10 +595,8 @@
 }
 
 .club-member-row__admin {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-size: 0.58rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
   color: var(--ro-gold-text);
 }
 
@@ -645,9 +625,8 @@
 }
 
 .club-member-progress-label {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-size: 0.68rem;
-  letter-spacing: .04em;
   color: var(--ro-muted);
 }
 
@@ -717,11 +696,9 @@
 }
 
 .session-hero__status {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 600;
-  font-size: 0.7rem;
-  letter-spacing: .15em;
-  text-transform: uppercase;
+  font-size: 14px;
   margin-bottom: 0.4rem;
 
   &--active {
@@ -752,9 +729,8 @@
 }
 
 .session-hero__meta {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-size: 0.72rem;
-  letter-spacing: .06em;
   color: var(--ro-muted);
 }
 
@@ -786,11 +762,9 @@
 }
 
 .session-prompt__label {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 600;
-  font-size: 0.65rem;
-  letter-spacing: .15em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--ro-gold);
   margin-bottom: 0.4rem;
 }
@@ -804,15 +778,13 @@
 }
 
 .session-section-label {
-  font-family: var(--ro-font-mono);
-  font-weight: 600;
-  font-size: 0.65rem;
-  letter-spacing: .15em;
-  text-transform: uppercase;
-  color: var(--ro-gold);
-  margin-bottom: 0.5rem;
-  margin-top: var(--ro-space-6);
-
+  // v0.78: a section heading (it was a 10px gold overline).
+  margin: var(--ro-space-6) 0 var(--ro-space-3);
+  font-family: var(--ro-font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--ro-text);
 }
 
 .session-section-text {
@@ -843,9 +815,8 @@
 }
 
 .session-no-comments {
-  color: var(--ro-dim);
-  font-style: italic;
-  font-size: 0.9rem;
+  color: var(--ro-muted);
+  font-size: 15px;
   font-family: var(--ro-font-body);
 }
 
@@ -946,11 +917,9 @@
 }
 
 .comment-compose__label {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .18em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--ro-gold);
   margin-bottom: 18px;
 }
@@ -1125,10 +1094,8 @@
 }
 
 .poll-card__meta {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-size: 0.62rem;
-  letter-spacing: .08em;
-  text-transform: uppercase;
   color: var(--ro-muted);
   margin-top: 2px;
   white-space: nowrap;
@@ -1207,9 +1174,8 @@
 }
 
 .poll-option__votes {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-size: 0.72rem;
-  letter-spacing: .06em;
   flex-shrink: 0;
   z-index: 1;
 
@@ -1224,8 +1190,8 @@
 }
 
 .poll-option__leader {
-  font-family: var(--ro-font-mono);
-  font-size: 0.65rem;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
   color: var(--ro-gold-text);
   flex-shrink: 0;
   z-index: 1;
@@ -1244,5 +1210,14 @@
 
   @include tokens.ro-down(mobile) {
     grid-template-columns: 1fr;
+  }
+}
+
+// v0.78: session rows are keyboard links; their dates readable.
+.session-card {
+  @include tokens.ro-focus-ring(2px);
+
+  .club-member-progress-label {
+    font-size: 14px;
   }
 }

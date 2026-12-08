@@ -5,6 +5,7 @@ import { useRouter } from '../contexts/RouterContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useT, useTNode } from '../contexts/I18nContext';
 import EmptyState from '../components/EmptyState';
+import Breadcrumb from '../components/Breadcrumb';
 
 export default function BookClubs() {
   const { state } = useData();
@@ -18,7 +19,6 @@ export default function BookClubs() {
   return (
     <>
       <div className="page-head">
-        <div className="page-head__eyebrow">{t('clubs.eyebrow')}</div>
         <h1 className="page-head__title">{tNode('clubs.pageTitle')}</h1>
         <p className="clubs-empty-text">
           {t('clubs.subtitle')}

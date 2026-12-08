@@ -355,12 +355,12 @@ export default function ClubPolls({ clubId, clubName, clubGenres = [], isAdmin, 
   const closedPolls = polls.filter((p) => p.closed);
 
   return (
-    <section className="db-section" style={{ marginTop: '32px' }}>
+    <section className="db-section">
       {/* Header */}
       <div className="club-card__head">
-        <div className="session-section-label">
-          Polls
-        </div>
+        <h2 className="session-section-label">
+          {t('polls.sectionLabel')}
+        </h2>
         {isAdmin && (
           <div className="club-card__actions">
             <button

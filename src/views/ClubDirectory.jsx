@@ -13,6 +13,7 @@ import { CardGridSkeleton } from '../components/Skeleton';
 import { MOODS, moodTitleKey } from '../data/moods';
 import BookMark from '../components/BookMark';
 import Modal from '../components/primitives/Modal';
+import Breadcrumb from '../components/Breadcrumb';
 
 function DirectoryCard({ club, onJoin, joining }) {
   const t = useT();
@@ -230,10 +231,15 @@ export default function ClubDirectory() {
 
   return (
     <div className="directory-page">
-      <div className="breadcrumb"><a onClick={() => go('book-clubs')}>{t('clubs.createBreadcrumb')}</a> · {t('clubs.directory.breadcrumb')}</div>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'clubs', node: <button type="button" onClick={() => go('book-clubs')}>{t('clubs.createBreadcrumb')}</button> },
+          { key: 'here', node: t('clubs.directory.breadcrumb') },
+        ]}
+      />
 
       <div className="page-head">
-        <div className="page-head__eyebrow">{t('clubs.directory.eyebrow')}</div>
         <h1 className="page-head__title">{tNode('clubs.directory.pageTitle')}</h1>
         <p className="clubs-empty-text">{t('clubs.directory.subtitle')}</p>
       </div>

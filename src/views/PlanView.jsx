@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useData } from '../contexts/DataContext';
 import { useRouter } from '../contexts/RouterContext';
-import { bookKey, findBookByTitle } from '../lib/book/bookHelpers';
+import { bookKey, findBookByTitle, buildBookPageParams } from '../lib/book/bookHelpers';
 import { useT } from '../contexts/I18nContext';
 import { supabase } from '../lib/api/supabase';
 import ShareModal from '../components/ShareModal';
 import { planShareUrl } from '../lib/share/shareService';
-import BookMark from '../components/BookMark';
+import Breadcrumb from '../components/Breadcrumb';
+import EmptyState from '../components/EmptyState';
+import Folio, { readingProgress } from '../components/Folio';
+import RowMenu from '../components/shelf/RowMenu';
+import { ShelfList, ShelfRow } from '../components/shelf/Shelf';
 import { useConfirm } from '../components/primitives/ConfirmDialog';
 
 export default function PlanView() {
@@ -67,17 +71,20 @@ export default function PlanView() {
 
   if (!plan) {
     return (
-      <>
-        <div className="breadcrumb">
-          <a onClick={() => go('dashboard')}>{t('nav.dashboard')}</a> · {t('plans.readingPlanBreadcrumb')}
-        </div>
-        <div className="lv-empty">
-          <div className="lv-empty-icon"><BookMark animate /></div>
-          <div className="lv-empty-title">{t('plans.noActivePlan')}</div>
-          <div className="lv-empty-text">{t('plans.noActivePlanText')}</div>
-          <button className="btn-primary" onClick={() => go('plan-create')}>{t('plans.createOwnPlan')}</button>
-        </div>
-      </>
+      <div className="container plan-page">
+        <Breadcrumb
+          label={t('common.breadcrumb')}
+          items={[
+            { key: 'home', node: <button type="button" onClick={() => go('dashboard')}>{t('nav.dashboard')}</button> },
+            { key: 'plan', node: t('plans.readingPlanBreadcrumb') },
+          ]}
+        />
+        <EmptyState
+          title={t('plans.noActivePlan')}
+          body={t('plans.noActivePlanText')}
+          action={{ label: t('plans.createOwnPlan'), onClick: () => go('plan-create') }}
+        />
+      </div>
     );
   }
 
@@ -94,7 +101,7 @@ export default function PlanView() {
         added++;
       }
     }
-    showToast(`Added ${added} books to Read Next`);
+    showToast(t('plans.addedToQueue', { count: added }));
   }
 
   async function handleDeletePlan() {
@@ -106,7 +113,7 @@ export default function PlanView() {
   async function handleCopyPlan() {
     const copy = {
       ...plan,
-      title: `Copy of ${plan.title || 'plan'}`,
+      title: t('plans.copyOf', { title: plan.title || t('plans.readingPlanBreadcrumb') }),
       _id: undefined,
       createdAt: undefined,
     };
@@ -115,146 +122,113 @@ export default function PlanView() {
     go('dashboard');
   }
 
+  // v0.78 (design.md, Phase 5): a passage is a sequence. A numbered list of
+  // books under month headings, each with its reason in the Oracle's voice;
+  // the first unread book is the current one and carries the folio when it is
+  // being read. One visible action per row; the rest in its menu.
+  const entries = plan.books.map((b, i) => {
+    const found = findBookByTitle(b.title || b.t, state.wishlist) ||
+      { t: b.title || b.t, a: b.author || b.a, d: b.description || '' };
+    const k = bookKey(found);
+    const isRead = state.library.some((l) => bookKey(l) === k);
+    const reading = state.currentlyReading.find((l) => bookKey(l) === k) || null;
+    const isQueued = state.readNext.some((l) => bookKey(l) === k);
+    return { b, i, found, k, isRead, reading, isQueued, pages: b.pp || found.pp || null, month: b.month || null };
+  });
+  const currentIdx = entries.findIndex((e) => !e.isRead);
+  const months = entries.some((e) => e.month) ? Math.max(...entries.map((e) => e.month || 1)) : 0;
+  const readCount = entries.filter((e) => e.isRead).length;
+  const pageMenu = [
+    !isSharedView && { label: t('plans.createAnother'), onSelect: () => go('plan-create') },
+    isSharedView && { label: t('plans.createOwnPlan'), onSelect: () => go('plan-create') },
+    !isSharedView && { label: t('plans.deletePlan'), onSelect: handleDeletePlan, danger: true },
+  ].filter(Boolean);
+
   return (
-    <>
-      <div className="breadcrumb">
-        {cameFromList ? (
-          <><a onClick={() => go('plan-list')}>{t('plans.listEyebrow')}</a> · {t('plans.readingPlanBreadcrumb')}</>
-        ) : (
-          <><a onClick={() => go('dashboard')}>{t('nav.dashboard')}</a> · {t('plans.readingPlanBreadcrumb')}</>
+    <div className="container plan-page">
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          cameFromList
+            ? { key: 'list', node: <button type="button" onClick={() => go('plan-list')}>{t('plans.listEyebrow')}</button> }
+            : { key: 'home', node: <button type="button" onClick={() => go('dashboard')}>{t('nav.dashboard')}</button> },
+          { key: 'plan', node: plan.title || t('plans.readingPlanBreadcrumb') },
+        ]}
+      />
+
+      <header className="plan-head">
+        {isSharedView && remoteOwner && (
+          <p className="plan-head__by">{t('plans.byReader', { name: remoteOwner.display_name })}</p>
         )}
-      </div>
-      <div className="plan-hero">
-        <div className="plan-hero__eyebrow">
-          {isSharedView && remoteOwner ? (
-            <>Reading plan by <strong className="lv-curator-name">{remoteOwner.display_name}</strong></>
-          ) : (
-            t('plans.yourPlan')
+        <h1 className="plan-head__title">{plan.title}</h1>
+        {plan.intro && <p className="plan-head__intro">{plan.intro}</p>}
+        <p className="plan-head__summary">
+          {[
+            months > 0 ? t('plans.summaryMonths', { count: plan.books.length, months }) : t('plans.summaryBooks', { count: plan.books.length }),
+            canAct && t('plans.summaryRead', { read: readCount, total: plan.books.length }),
+          ].filter(Boolean).join(', ')}
+        </p>
+        <div className="plan-head__actions">
+          {isSharedView ? (
+            <button type="button" className="btn-primary" onClick={handleCopyPlan}>{t('plans.copyPlan')}</button>
+          ) : canAct && (
+            <button type="button" className="btn-primary" onClick={addAllToQueue}>{t('plans.addAllToQueue')}</button>
           )}
-        </div>
-        <h1 className="plan-hero__title">{plan.title}</h1>
-        {plan.intro && <p className="plan-hero__desc">{plan.intro}</p>}
-        <div className="plan-hero__badges">
-          <span className="plan-badge">📚 {plan.books.length} {plan.books.length === 1 ? 'Book' : 'Books'}</span>
-          {plan.books.some((b) => b.month) && (
-            <span className="plan-badge">◔ {Math.max(...plan.books.map((b) => b.month || 1))} Months</span>
+          {plan.type === 'series' && plan.seriesName && (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => go('series-page', { seriesName: plan.seriesName, from: 'plan-view', fromLabel: t('plans.readingPlanBreadcrumb') })}
+            >
+              {t('plans.openSeries')}
+            </button>
           )}
+          {/* v0.43: plans are publicly reachable via get_public_plan */}
+          {plan._id && (
+            <button type="button" className="btn-text" onClick={() => setShareOpen(true)}>{t('share.sharePlan')}</button>
+          )}
+          <RowMenu label={t('plans.moreActions')} items={pageMenu} />
         </div>
-      </div>
+      </header>
 
-      <div className="plan-divider"><span className="plan-divider__glyph">✦</span></div>
-
-      <div className="bp-actions">
-        {plan.type === 'series' && plan.seriesName && (
-          <button
-            className="btn-primary"
-            onClick={() => go('series-page', { seriesName: plan.seriesName, from: 'plan-view', fromLabel: t('plans.readingPlanBreadcrumb') })}
-          >
-            {t('plans.openSeries')}
-          </button>
-        )}
-        {canAct && (
-          <button className="btn-primary" onClick={addAllToQueue}>
-            {t('plans.addAllToQueue')}
-          </button>
-        )}
-        {!isSharedView && (
-          <>
-            <button className="btn-secondary" onClick={() => go('plan-create')}>
-              {t('plans.createAnother')}
-            </button>
-            <button className="btn-secondary" onClick={handleDeletePlan}>
-              Delete this plan
-            </button>
-          </>
-        )}
-        {isSharedView && (
-          <>
-            <button className="btn-primary" onClick={handleCopyPlan}>
-              {t('plans.copyPlan')}
-            </button>
-            <button className="btn-secondary" onClick={() => go('plan-create')}>
-              {t('plans.createOwnPlan')}
-            </button>
-          </>
-        )}
-        {/* v0.43: share — plans are publicly reachable via get_public_plan */}
-        {plan._id && (
-          <button className="btn-tertiary" onClick={() => setShareOpen(true)}>
-            ↗ {t('share.sharePlan')}
-          </button>
-        )}
-      </div>
-
-      {/* v0.54: the landing's thread imagery arrives in the plan itself — a
-          static gold rail through the months, each book a star-node with its
-          state: read ✦, the live point ☾, ahead ✧. Drawn once on mount, then
-          still: informative, not ambient. */}
-      <div className="plan-months plan-months--thread">
-        {(() => {
-          const readFlags = plan.books.map((b) => {
-            const found = findBookByTitle(b.title || b.t, state.wishlist) ||
-              { t: b.title || b.t, a: b.author || b.a };
-            return state.library.some((l) => bookKey(l) === bookKey(found));
-          });
-          const currentIdx = readFlags.findIndex((r) => !r);
-          return plan.books.map((b, i) => {
-          const found = findBookByTitle(b.title || b.t, state.wishlist) ||
-            { t: b.title || b.t, a: b.author || b.a, d: b.description || '' };
-          const pages = b.pp || found.pp || null;
-          const k = bookKey(found);
-          const isRead = readFlags[i];
-          const isQueued = state.readNext.some((l) => bookKey(l) === k);
-          const nodeState = isRead ? 'read' : i === currentIdx ? 'reading' : 'ahead';
-          const nodeSigil = isRead ? '✦' : i === currentIdx ? '☾' : '✧';
-          return (
-            <div className="plan-month-card" key={i}>
-              <span
-                className={`plan-thread-node is-${nodeState}`}
-                style={{ '--ti': i }}
-                aria-hidden="true"
-              >
-                {nodeSigil}
-              </span>
-              <div className="plan-month-card__label">Month {b.month || i + 1}</div>
-              <div className="plan-month-card__content">
-                <div className="plan-month-card__title">{found.t}</div>
-                <div className="plan-month-card__author">
-                  {found.a}
-                  {pages && <span className="lv-hl-muted"> · ~{pages} pages</span>}
-                </div>
-                {(b.reason || found.d) && (
-                  <div className="plan-month-card__blurb">{b.reason || found.d}</div>
-                )}
-                {(() => {
-                  const genres = genresByBookId[found.bookId];
-                  return genres && genres.length > 0 ? (
-                    <div className="plan-month-card__genres bp-meta">
-                      {genres.map((g) => (
-                        <span key={g.genreId} className="chip" title={g.description || undefined}>
-                          {g.name}
-                        </span>
-                      ))}
-                    </div>
-                  ) : null;
-                })()}
-                <div className="plan-month-card__actions bp-actions">
-                  {isRead ? (
-                    <span className="bp-pill bp-pill--moss">✓ Read</span>
-                  ) : isQueued ? (
-                    <span className="bp-pill">✓ Queued</span>
-                  ) : canAct ? (
-                    <>
-                      <button className="btn-tertiary" onClick={() => addToReadNext(found)}>+ Add to Read Next</button>
-                      <button className="btn-secondary" onClick={() => markAsRead(found)}>✓ Mark as Read</button>
-                    </>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          );
-          });
-        })()}
+      {/* Rows are grouped by month: one list per month under its heading
+          (a passage without months is one list). */}
+      <div className="plan-sequence">
+        {Object.values(entries.reduce((acc, e) => {
+          const key = e.month || 0;
+          (acc[key] ||= { month: e.month, items: [] }).items.push(e);
+          return acc;
+        }, {})).map((group) => (
+          <section key={group.month || 0} className="plan-sequence__group">
+            {group.month && <h2 className="plan-sequence__month">{t('plans.monthN', { n: group.month })}</h2>}
+            <ShelfList>
+              {group.items.map((e) => {
+                const isCurrent = e.i === currentIdx;
+                const tag = e.isRead ? t('plans.stateRead')
+                  : e.reading ? t('plans.stateReading')
+                  : isCurrent ? t('plans.stateNext')
+                  : e.isQueued ? t('plans.stateQueued') : undefined;
+                const genres = (genresByBookId[e.found.bookId] || []).map((g) => g.name).slice(0, 2);
+                return (
+                  <ShelfRow
+                    key={e.i}
+                    book={e.found}
+                    lead={<span className="series-row__n">{e.i + 1}</span>}
+                    onOpen={() => go('book-page', buildBookPageParams(e.found, 'plan-view', plan.title))}
+                    tag={tag}
+                    meta={[genres.join(', '), e.pages && t('shelf.pages', { count: e.pages })].filter(Boolean)}
+                    note={e.b.reason || null}
+                    after={e.reading ? <Folio progress={readingProgress(e.reading, state.editionsByBookId)} size="sm" /> : null}
+                    primary={canAct && !e.isRead && !e.reading && !e.isQueued ? (
+                      <button type="button" className="btn-secondary btn--sm" onClick={() => addToReadNext(e.found)}>{t('bookPage.addToNext')}</button>
+                    ) : null}
+                    menu={canAct && !e.isRead ? [{ label: t('bookPage.markAsRead'), onSelect: () => markAsRead(e.found) }] : []}
+                  />
+                );
+              })}
+            </ShelfList>
+          </section>
+        ))}
       </div>
 
       {/* v0.43: page-share modal */}
@@ -266,6 +240,6 @@ export default function PlanView() {
           onClose={() => setShareOpen(false)}
         />
       )}
-    </>
+    </div>
   );
 }
