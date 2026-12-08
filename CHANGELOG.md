@@ -9,6 +9,16 @@ Moved here from README.md on 2026-10-12 (code-health spike, item O1). Entries ar
 
 ---
 
+# v0.76.1 — Hotfix: retired Sonnet 4.5 (2026-12-08)
+
+`claude-sonnet-4-5` was retired on 2026-11-30; every request for it returns 404 `not_found_error`. It was the default model of `netlify/functions/claude.js` (Ask, Spark, Similar, Categories and the other Oracle surfaces), of `book-teaser.js`, and of the nightly `oracleBatch`/`genreDescriptions` steps, so all of them have failed since then. Now `claude-sonnet-4-6`, which the cover and curation scripts already use. Haiku 4.5 (search fallback) is still active. Planned: move to `claude-sonnet-5-5` once output and cost are checked.
+
+CI: Node 20 → 22. `@supabase/realtime-js` now requires a native WebSocket, so `verify` failed on every commit, `main` included.
+
+No client bundle change, so no version bump and no What's New entry.
+
+---
+
 # v0.76 — Lemon Squeezy → Paddle (2026-12-01)
 
 Lemon Squeezy is shutting down: sign-ups closed 2026-11-16 and payment processing ends

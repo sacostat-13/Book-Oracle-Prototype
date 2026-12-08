@@ -77,7 +77,7 @@ const BATCH_SIZE = 20;
 // genres is as useless for discovery as one tagged with none. Change here and
 // in the GENRE RULES line of the system prompt together.
 const MAX_GENRES_PER_BOOK = 5;
-const MODEL = 'claude-sonnet-4-5';
+const MODEL = 'claude-sonnet-4-6';
 
 // Approximate token costs (USD per million)
 const INPUT_COST_PER_M = 3.00;

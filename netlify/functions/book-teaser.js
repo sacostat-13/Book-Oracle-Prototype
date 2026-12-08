@@ -25,7 +25,7 @@
 
 import { corsHeaders } from './_shared/auth.js';
 
-const MODEL = 'claude-sonnet-4-5';
+const MODEL = 'claude-sonnet-4-6';
 const MAX_TOKENS = 900;
 const PICKS_SHOWN = 3;
 const KEY_RE = /^[a-z0-9]{1,200}\|[a-z0-9]{0,40}$/;

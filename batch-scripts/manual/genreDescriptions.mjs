@@ -43,7 +43,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-const MODEL = 'claude-sonnet-4-5';
+const MODEL = 'claude-sonnet-4-6';
 const BATCH_SIZE = 12;            // genres per call
 const SAMPLE_BOOKS = 6;           // titles shown as evidence per genre
 const MAX_DESCRIPTION_CHARS = 320;

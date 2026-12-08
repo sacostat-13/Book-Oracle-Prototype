@@ -33,8 +33,13 @@ import { corsHeaders, bearerToken, verifySupabaseJwt } from './_shared/auth.js';
 // ── Abuse limits ──────────────────────────────────────────────────────────────
 // The app only ever uses the default model; categorization batches ask for up
 // to 4000 output tokens (oracleCategorizationService.js).
-const ALLOWED_MODELS = ['claude-sonnet-4-5', 'claude-haiku-4-5'];
-const DEFAULT_MODEL = 'claude-sonnet-4-5';
+// claude-sonnet-4-5 was retired on 2026-11-30 and every call to it now
+// returns 404, which reached readers as a failed Oracle. 4.6 is the model the
+// cover and curation scripts already ran on. Planned: claude-sonnet-5-5, the
+// recommended successor, once its output and cost are checked against ours.
+// https://platform.claude.com/docs/en/about-claude/model-deprecations
+const ALLOWED_MODELS = ['claude-sonnet-4-6', 'claude-haiku-4-5'];
+const DEFAULT_MODEL = 'claude-sonnet-4-6';
 const MAX_OUTPUT_TOKENS = 4000;
 const MAX_PROMPT_CHARS = 50_000;
 const MAX_SYSTEM_PROMPT_CHARS = 10_000;
