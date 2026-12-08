@@ -289,7 +289,8 @@ function PaceChart({ books, onOpenBook }) {
   }
   for (const b of books) {
     if (!b.dateRead) continue;
-    const d = new Date(b.dateRead);
+    const d = parseIsoDate(b.dateRead);
+    if (!d) continue;
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     const m = months.find((m) => m.key === key);
     if (m) { m.count++; m.booksInMonth.push(b); }
@@ -455,7 +456,7 @@ function UsernameSection({ profile, user, updateUsername, t }) {
           </button>
           {profileUrl && (
             <button className="btn-tertiary btn--sm" onClick={() => setShareOpen(true)}>
-              ↗ {t('share.shareProfile')}
+              {t('share.shareProfile')}
             </button>
           )}
         </div>
@@ -1094,7 +1095,7 @@ export default function Profile() {
   // below the stats and the charts — a record of everything the reader's whole
   // library has earned, buried under a summary of the current year. It is not
   // an appendix to the overview; it is the other half of the page.
-  const VALID_TABS = ['overview', 'ledger', 'account', 'privacy', 'subscription', 'notifications'];
+  const VALID_TABS = ['overview', 'ledger', 'account', 'preferences', 'privacy', 'subscription', 'notifications'];
   const tabFromRoute = VALID_TABS.includes(route.params?.tab)
     ? route.params.tab
     : route.params?.scrollTo === 'subscription' ? 'subscription' : null;
@@ -1281,7 +1282,7 @@ export default function Profile() {
     // This year
     const booksThisYear = lib.filter((b) => {
       if (!b.dateRead) return false;
-      return new Date(b.dateRead).getFullYear() === thisYear;
+      return parseIsoDate(b.dateRead)?.getFullYear() === thisYear;
     });
     const pagesThisYear = booksThisYear.reduce((s, b) => s + (b.pp || 0), 0);
 
@@ -1290,7 +1291,7 @@ export default function Profile() {
 
     // Reading pace — books per month over last 12 months
     const twelveMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1);
-    const recentDated = datedBooks.filter((b) => new Date(b.dateRead) >= twelveMonthsAgo);
+    const recentDated = datedBooks.filter((b) => parseIsoDate(b.dateRead) >= twelveMonthsAgo);
     const pace = recentDated.length > 0
       ? (recentDated.length / 12).toFixed(1)
       : null;
@@ -1417,6 +1418,7 @@ export default function Profile() {
             { id: 'overview', label: t('profile.tabOverview') },
             { id: 'ledger', label: t('profile.tabLedger') },
             { id: 'account', label: t('profile.tabAccount') },
+            { id: 'preferences', label: t('profile.tabPreferences') },
             { id: 'privacy', label: t('profile.tabPrivacy') },
             ...(user ? [
               { id: 'subscription', label: t('profile.tabSubscription') },
@@ -1457,6 +1459,10 @@ export default function Profile() {
       {hasStats && (
         <div className="profile-stats">
 
+          {/* v0.78: stats on the left, what the reader reaches for on the
+              right (top genres, favourite author), so the first row has no
+              empty column. One column below tablet. */}
+          <div className="pf-overview-row">
           <section>
             {sectionTitle(t('profile.sectionStats'))}
 
@@ -1478,15 +1484,8 @@ export default function Profile() {
               ))}
             </dl>
           </section>
-
-          {/* Pace chart */}
-          {stats.datedBooks.length > 0 && (
-            <section>
-              {sectionTitle(t('profile.sectionPace'))}
-              <PaceChart books={stats.datedBooks} onOpenBook={(b) => openBookTab(b, 'profile')} />
-            </section>
-          )}
-
+          {(stats.topGenres.length > 0 || (stats.topAuthor && stats.topAuthor[1] > 1)) && (
+          <div className="pf-overview-side">
           {/* Top genres */}
           {stats.topGenres.length > 0 && (
             <section>
@@ -1513,6 +1512,19 @@ export default function Profile() {
                   </span>
                 </p>
               </div>
+            </section>
+          )}
+
+          </div>
+          )}
+          </div>
+
+
+          {/* Pace chart */}
+          {stats.datedBooks.length > 0 && (
+            <section>
+              {sectionTitle(t('profile.sectionPace'))}
+              <PaceChart books={stats.datedBooks} onOpenBook={(b) => openBookTab(b, 'profile')} />
             </section>
           )}
 
@@ -1602,14 +1614,36 @@ export default function Profile() {
 
         <UsernameSection profile={state.profile} user={user} updateUsername={updateUsername} t={t} />
         <DisplayNameSection profile={state.profile} updateDisplayName={updateDisplayName} t={t} />
-        <PasswordSection user={user} showToast={showToast} t={t} />
-        <ReaderPrefsSection state={state} setProfile={setProfile} t={t} />
         {/* v0.66: "About you" and the curator request. Filed here rather than
             under Privacy — a bio is identity, and it sits with the username,
             display name and favourite genres it will be read alongside. */}
         {user && <ReaderSettings section="identity" />}
         {user && <AvatarSection state={state} user={user} updateAvatar={updateAvatar} showToast={showToast} t={t} />}
         <TitlesSection state={state} setProfile={setProfile} t={t} />
+        <PasswordSection user={user} showToast={showToast} t={t} />
+
+        {/* ── Danger zone — lives at the bottom of the Account tab ─────────── */}
+        <div className="pf-section">
+          <button
+            className="btn-danger"
+            onClick={async () => {
+              if (await confirm({ message: t('profile.confirmReset'), confirmLabel: t('profile.resetProfile'), danger: true })) {
+                resetAll();
+                go('dashboard');
+              }
+            }}
+          >
+            {t('profile.resetProfile')}
+          </button>
+        </div>
+        </>
+        )}
+
+        {/* v0.78: preferences split out of Account. Account is who you are
+            and how you sign in; this is how you read and use the app. */}
+        {tab === 'preferences' && (
+        <>
+        <ReaderPrefsSection state={state} setProfile={setProfile} t={t} />
 
         <div className="pf-section" id="pf-library">
         <h2 className="pf-section__title">
@@ -1657,20 +1691,6 @@ export default function Profile() {
         {/* Install to home screen — Profile only for now. */}
         <InstallAppSection />
 
-        {/* ── Danger zone — lives at the bottom of the Account tab ─────────── */}
-        <div className="pf-section">
-          <button
-            className="btn-danger"
-            onClick={async () => {
-              if (await confirm({ message: t('profile.confirmReset'), confirmLabel: t('profile.resetProfile'), danger: true })) {
-                resetAll();
-                go('dashboard');
-              }
-            }}
-          >
-            {t('profile.resetProfile')}
-          </button>
-        </div>
         </>
         )}
 

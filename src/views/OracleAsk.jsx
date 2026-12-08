@@ -185,7 +185,7 @@ Return ONLY valid JSON in this exact format:
       {!hasPersonalization && (
         <div className="oracle-ask-nudge">
           <span className="oracle-ask-nudge__text">{t('oracle.askNudgeText')}</span>
-          <button className="btn-tertiary btn--sm" onClick={() => go('profile')}>
+          <button className="btn-tertiary btn--sm" onClick={() => go('profile', { tab: 'preferences' })}>
             {t('oracle.askNudgeCta')}
           </button>
         </div>

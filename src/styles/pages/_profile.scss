@@ -169,3 +169,25 @@
     background: var(--ro-gold);
   }
 }
+
+// v0.78: stats and the reader's leanings side by side.
+.pf-overview-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px var(--ro-space-12);
+  align-items: start;
+
+  @include tokens.ro-up(tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pf-stats {
+    max-width: none;
+  }
+}
+
+.pf-overview-side {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}

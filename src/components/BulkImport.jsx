@@ -223,7 +223,7 @@ export default function BulkImport({ onClose, target = 'wishlist' }) {
           {t('onboarding.import.movedNotice')}{' '}
           <a
             href="#"
-            onClick={(e) => { e.preventDefault(); onClose(); go('profile'); }}
+            onClick={(e) => { e.preventDefault(); onClose(); go('profile', { tab: 'preferences', anchor: 'goodreads' }); }}
           >
             {t('onboarding.import.movedLink')}
           </a>

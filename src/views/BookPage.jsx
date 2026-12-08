@@ -1094,7 +1094,7 @@ export default function BookPage({ previewBookRef, isAuthed = true, authPending 
   const readOn = libraryRow?.dateRead
     ? parseIsoDate(libraryRow.dateRead)?.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })
     : null;
-  const factLines = bookFactSentences(display, { t, author: displayAuthor(display), genre: genres[0]?.name });
+  const factLines = bookFactSentences(display, { t, lang, author: displayAuthor(display), genre: genres[0]?.name });
   const details = [
     display.pp && { key: 'pages', label: t('bookPage.detailPages'), value: Number(display.pp).toLocaleString(lang) },
     display.fy && { key: 'year', label: t('bookPage.detailYear'), value: String(display.fy) },
