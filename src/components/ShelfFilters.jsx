@@ -160,7 +160,8 @@ export default function ShelfFilters({ state, context = 'wishlist' }) {
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
-          ⚙ {t(open ? 'shelfFilters.fewer' : 'shelfFilters.more')}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+          {t(open ? 'shelfFilters.fewer' : 'shelfFilters.more')}
           {activeCount > 0 && <span className="sf-toggle__count">· {activeCount}</span>}
         </button>
       )}

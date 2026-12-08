@@ -622,7 +622,7 @@
   @include tokens.ro-focus-ring;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--ro-space-2);
   padding: var(--ro-space-4);
   text-align: left;
   cursor: pointer;

@@ -1,9 +1,8 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useData } from '../contexts/DataContext';
-import { useRouter } from '../contexts/RouterContext';
 import { GENRES, bookKey } from '../lib/book/bookHelpers';
 import { getPrimaryGenre } from '../lib/scoring/primaryGenre';
-import BulkImport from '../components/BulkImport';
+import AddBooksChooser from '../components/AddBooksChooser';
 import CurationNotice from '../components/CurationNotice';
 import LibraryCoverGrid from '../components/LibraryCoverGrid';
 import ScrollSentinel from '../components/ScrollSentinel';
@@ -15,7 +14,7 @@ import EmptyState from '../components/EmptyState';
 import ShelfFilters from '../components/ShelfFilters';
 import { useShelfFilters } from '../hooks/useShelfFilters';
 import { useShelfGrouping } from '../hooks/useShelfGrouping';
-import BookMark from '../components/BookMark';
+import { ShelfHeader, ShelfToolbar, ShelfSection, ShelfList, ShelfRow, NoMatch, LoadHint, bookMetaParts } from '../components/shelf/Shelf';
 import { useConfirm } from '../components/primitives/ConfirmDialog';
 
 // v0.15 phase 2.5: two-dropdown filter (genres + categories).
@@ -36,11 +35,10 @@ export default function Wishlist({ onOpenBook }) {
     getCategoriesForBook,
     startReading,
   } = useData();
-  const { go } = useRouter();
   const t = useT();
   const confirm = useConfirm();
   const tNode = useTNode();
-  const [bulkOpen, setBulkOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
   const [viewMode, setViewMode] = useState(() => {
     try { return localStorage.getItem('wishlist_view_mode') || 'list'; } catch { return 'list'; }
   });
@@ -109,61 +107,72 @@ export default function Wishlist({ onOpenBook }) {
     if (v.complexity.length) parts.push(`${t('shelfFilters.complexity')} ${[...v.complexity].sort().join(', ')}`);
     if (v.depth.length) parts.push(`${t('shelfFilters.depth')} ${[...v.depth].sort().join(', ')}`);
     if (v.gender !== 'all') parts.push(t(`shelfFilters.author_${v.gender}`));
-    return parts.join(' · ');
+    return parts.join(', ');
   }, [filters.values, t]);
 
 
+  const lead = wl.length === 1 ? t('shelf.countOne') : t('shelf.count', { count: wl.length });
+
+  function rowFor(b, i) {
+    const k = bookKey(b);
+    const inNext = state.readNext.some((r) => bookKey(r) === k);
+    const inReading = (state.currentlyReading || []).some((r) => bookKey(r) === k);
+    const tag = inReading ? t('shelf.tagReading') : inNext ? t('shelf.tagQueued') : b.manuallyAdded ? t('shelf.tagAddedByYou') : null;
+    const open = () => onOpenBook?.(b);
+    const menu = [
+      !inReading && !inNext && { label: t('shelf.addToReadNext'), onSelect: () => addToReadNext(b) },
+      {
+        label: t('shelf.removeFromWishlist'),
+        danger: true,
+        onSelect: async () => {
+          if (await confirm({ message: t('wishlist.confirmRemove', { title: b.t }), confirmLabel: t('common.remove'), danger: true })) removeFromWishlist(b);
+        },
+      },
+    ].filter(Boolean);
+    return (
+      <ShelfRow
+        key={`${k}-${i}`}
+        book={b}
+        onOpen={open}
+        tag={tag}
+        meta={bookMetaParts(b, genresByBookId[b.bookId], t)}
+        // One visible action: start the book, or open it if it is already open.
+        primary={inReading
+          ? <button type="button" className="btn-tertiary btn--sm" onClick={open}>{t('shelf.open')}</button>
+          : <button type="button" className="btn-tertiary btn--sm" onClick={() => startReading(b)}>{t('shelf.startReading')}</button>}
+        menu={menu}
+        selection={sel.active ? { active: true, selected: !!(b.bookId && sel.selected.has(b.bookId)), onToggle: () => sel.toggle(b.bookId) } : undefined}
+      />
+    );
+  }
+
   return (
     <>
-
-      <div className="page-head">
-        <div className="page-head__eyebrow"><span>Dashboard</span> · Wishlist</div>
-        <h1 className="page-head__title">{tNode('wishlist.pageTitle')}</h1>
-        <p className="page-head__lead">{wl.length} {t('wishlist.subtitle')}</p>
-      </div>
-
-      <div className="lv-toolbar lv-toolbar--split">
-        <div className="lv-toolbar__group lv-toolbar__group--filter">
-        <span className="lv-toolbar__label">{t('common.filterLabel')}</span>
-        <ShelfFilters state={filters} context="wishlist" />
-        </div>
-        <div className="lv-chips">
-          <div className="lv-view-toggle">
-            <button
-              className={`lv-view-toggle__btn${viewMode === 'list' ? ' is-active' : ''}`}
-              onClick={() => switchViewMode('list')}
-              title="List view"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
-              </svg>
-              {t('wishlist.viewList')}
-            </button>
-            <button
-              className={`lv-view-toggle__btn${viewMode === 'covers' ? ' is-active' : ''}`}
-              onClick={() => switchViewMode('covers')}
-              title="Cover grid view"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
-                <rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" />
-              </svg>
-              {t('wishlist.viewCovers')}
-            </button>
-          </div>
-          <button className="btn btn-tertiary" onClick={() => setBulkOpen((v) => !v)}>
-            <span className="btn btn__plus">+</span> {t('wishlist.bulkImport')}
+      <ShelfHeader
+        title={tNode('wishlist.pageTitle')}
+        lead={wl.length > 0 ? lead : null}
+        actions={(
+          <button type="button" className="btn-primary" aria-expanded={addOpen} onClick={() => setAddOpen((v) => !v)}>
+            {t('shelf.addBooks')}
           </button>
-          <button
-            className={`btn btn-tertiary${sel.active ? ' is-active' : ''}`}
-            onClick={() => sel.active ? sel.exit() : sel.enter()}
-          >
-            {sel.active ? t('common.cancel') : t('lists.selectMode')}
-          </button>
-        </div>
-      </div>
+        )}
+      />
 
-      {bulkOpen && <BulkImport target="wishlist" onClose={() => setBulkOpen(false)} />}
+      {addOpen && (
+        <div className="shelf-add">
+          <AddBooksChooser target="wishlist" open onClose={() => setAddOpen(false)} />
+        </div>
+      )}
+
+      {wl.length > 0 && (
+        <ShelfToolbar
+          filters={filters}
+          context="wishlist"
+          viewMode={viewMode}
+          onViewMode={switchViewMode}
+          selection={sel}
+        />
+      )}
 
       <CurationNotice books={wl} />
       <SelectionBar
@@ -177,13 +186,14 @@ export default function Wishlist({ onOpenBook }) {
 
       {wl.length === 0 ? (
         <EmptyState
-          title={t('wishlist.subtitleEmpty')}
+          title={t('wishlist.emptyTitle')}
           body={t('wishlist.emptyText')}
+          action={{ label: t('shelf.addBooks'), onClick: () => setAddOpen(true) }}
         >
           <div className="empty-state-action">
-            <button className="btn btn-secondary" onClick={() => setBulkOpen(true)}>+ {t('wishlist.bulkImport')}</button>
             <button
-              className="btn btn-tertiary"
+              type="button"
+              className="btn-text"
               onClick={async () => {
                 if (await confirm(t('wishlist.confirmSeedVault'))) {
                   seedWishlistIfNeeded();
@@ -191,32 +201,12 @@ export default function Wishlist({ onOpenBook }) {
                 }
               }}
             >
-              Browse curated catalog
+              {t('shelf.browseCurated')}
             </button>
           </div>
         </EmptyState>
       ) : filtered.length === 0 ? (
-        <div className="lv-empty">
-          <div className="lv-empty-icon"><BookMark animate /></div>
-          <div className="lv-empty-title">No books match</div>
-          {/* v0.62: naming the active filters is the fix. "Try clearing your
-              filters" makes the reader hunt for which of seven controls did
-              this; listing them makes the culprit obvious in one glance. */}
-          {filters.activeCount > 0 ? (
-            <>
-              <div className="lv-empty-text">
-                {t('shelfFilters.noMatchFilters').replace('{list}', activeFilterSummary)}
-              </div>
-              <div className="empty-state-action">
-                <button className="btn btn-secondary" onClick={filters.clearAdvanced}>
-                  {t('shelfFilters.clear')}
-                </button>
-              </div>
-            </>
-          ) : (
-            <div className="lv-empty-text">Try clearing your filters.</div>
-          )}
-        </div>
+        <NoMatch filters={filters} summary={activeFilterSummary} />
       ) : viewMode === 'covers' ? (
         <>
           <LibraryCoverGrid
@@ -224,99 +214,23 @@ export default function Wishlist({ onOpenBook }) {
             genreKeys={genreKeys}
             labels={groupLabels}
             showHeads={groupMode !== 'flat'}
-            genresByBookId={genresByBookId}
             onOpenBook={onOpenBook}
             selectionMode={sel.active}
             selected={sel.selected}
             onToggle={sel.toggle}
           />
           <ScrollSentinel onVisible={handleLoadMore} enabled={hasMore} />
-          {hasMore && (
-            <p className="lv-load-hint">
-              Showing {shownCount} of {filtered.length} books — scroll to load more
-            </p>
-          )}
+          {hasMore && <LoadHint shown={shownCount} total={filtered.length} />}
         </>
       ) : (
         <>
           {genreKeys.map((g) => (
-            <div className="lv-section" key={g}>
-              {groupMode !== 'flat' && (
-                <div className="lv-section__head">
-                  {groupLabels[g]}<span className="count">· {grouped[g].length}</span>
-                </div>
-              )}
-              <div className="lv-list">
-                {grouped[g].map((b, i) => {
-                  const k = bookKey(b);
-                  const inNext = state.readNext.some((r) => bookKey(r) === k);
-                  const inReading = (state.currentlyReading || []).some((r) => bookKey(r) === k);
-                  const isSelected = sel.active && b.bookId && sel.selected.has(b.bookId);
-                  return (
-                    <div
-                      className={`lv-row${sel.active ? ' lv-row--clickable' : ''}${isSelected ? ' lv-row--selected' : ''}`}
-                      key={`${k}-${i}`}
-                      onClick={() => sel.active ? sel.toggle(b.bookId) : null}
-                    >
-                      <div className="lv-row__num">
-                        {sel.active
-                          ? <span className="lv-row__checkbox">{isSelected ? '✓' : ''}</span>
-                          : (b.manuallyAdded ? '✎' : <BookMark />)}
-                      </div>
-                      <div className="lv-row__content" onClick={() => !sel.active && onOpenBook?.(b)}>
-                        <div className="lv-row__title">{b.t}</div>
-                        <div className="lv-row__author">
-                          {b.a}
-                          {b.manuallyAdded && <> · <span className="lv-hl-dim">added by you</span></>}
-                          {inReading && <> · <span className="lv-hl">reading</span></>}
-                          {!inReading && inNext && <> · <span className="lv-hl">in Read Next</span></>}
-                        </div>
-                        {(() => {
-                          const genres = genresByBookId[b.bookId];
-                          return genres && genres.length > 0 ? (
-                            <div className="lv-row__genres">
-                              {genres.map((g) => (
-                                <span key={g.genreId} className="status" title={g.description || undefined}>{g.name}</span>
-                              ))}
-                            </div>
-                          ) : null;
-                        })()}
-                      </div>
-                      {!sel.active && (
-                        <div className="lv-row__actions">
-                          {inReading ? (
-                            <span className="status li-action--disabled">▶ Reading</span>
-                          ) : inNext ? (
-                            <span className="status li-action--disabled">✓ Queued</span>
-                          ) : (
-                            <button className="btn btn-primary btn--sm" onClick={() => addToReadNext(b)}>+ Read Next</button>
-                          )}
-                          {!inReading && (
-                            <button className="btn btn-tertiary btn--sm" onClick={() => startReading(b)}>▶ Start</button>
-                          )}
-                          <button
-                            className="btn btn-danger btn--sm"
-                            onClick={async () => {
-                              if (await confirm({ message: t('wishlist.confirmRemove', { title: b.t }), confirmLabel: t('common.remove'), danger: true })) removeFromWishlist(b);
-                            }}
-                          >
-                            {t('common.remove')}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <ShelfSection key={g} label={groupMode !== 'flat' ? groupLabels[g] : null} count={grouped[g].length}>
+              <ShelfList>{grouped[g].map(rowFor)}</ShelfList>
+            </ShelfSection>
           ))}
-
           <ScrollSentinel onVisible={handleLoadMore} enabled={hasMore} />
-          {hasMore && (
-            <p className="lv-load-hint">
-              Showing {shownCount} of {filtered.length} books — scroll to load more
-            </p>
-          )}
+          {hasMore && <LoadHint shown={shownCount} total={filtered.length} />}
         </>
       )}
     </>

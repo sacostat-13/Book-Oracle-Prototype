@@ -189,9 +189,7 @@
 
     .selection-bar__count {
 
-      font-size: .68rem;
-      letter-spacing: .1em;
-      text-transform: uppercase;
+      font-size: 13px;
       color: var(--ro-muted);
       white-space: nowrap;
 
@@ -205,9 +203,7 @@
       border: none;
       color: var(--ro-muted);
       font-family: Special Elite, monospace;
-      font-size: .6rem;
-      letter-spacing: .1em;
-      text-transform: uppercase;
+      font-size: 13px;
       cursor: pointer;
       padding: 0;
       transition: color .12s;

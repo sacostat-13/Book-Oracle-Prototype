@@ -88,6 +88,7 @@ The app is an *Operate* surface: the reader came to do something. The world lend
 - **Lead with the reader's own material.** The first screen shows the book in hand and the Oracle's next suggestion (the "desk"), not a greeting above stat cards.
 - **Figures are said once.** A count appears in one place on a screen. Where it can, a figure is also the link to its shelf (the Dashboard's shelf ledger).
 - **Lists before cards.** Rows divided by hairlines inside one flat surface, not a card per item. Cards (flat `--ro-surface`) group a widget's content; never a card inside a card.
+- **One visible action per row.** Everything else goes in the row's menu (`RowMenu`). Remove is never a red button at rest; it is a menu item and is confirmed.
 - **Navigation isn't repeated as content.** Destinations already in the nav aren't re-listed as tiles; secondary destinations get a plain link list.
 - **Progress fills animate `transform: scaleX()`**, never `width`. Transitions name their properties; never `transition: all`.
 - **Every control has a visible `:focus-visible` ring** (2px gold outline, 3px offset). Disabled means opacity plus `cursor: not-allowed` plus a muted colour.
@@ -105,6 +106,9 @@ The app is an *Operate* surface: the reader came to do something. The world lend
 | An empty space | `<EmptyState title body action />` (no ornament by default) | `components/EmptyState.jsx` |
 | A page header | `.page-head` with `__title` and `__lead`; `__eyebrow` only for a real breadcrumb | `_global.scss` |
 | A progress bar | `.progress__fill` with `--val` (a percentage), revealed by `clip-path` | `components/_progress.scss` |
+| A shelf page | `ShelfHeader`, `ShelfToolbar`, `ShelfSection`, `ShelfList` + `ShelfRow` | `components/shelf/Shelf.jsx` |
+| Secondary row actions | `<RowMenu label items />` (keyboard: arrows, Escape) | `components/shelf/RowMenu.jsx` |
+| Adding books | `<AddBooksChooser target open onClose />` from a page's own button | `components/AddBooksChooser.jsx` |
 
 The type ramp's `label` and `overline` roles are the same quiet body-face label, and the `button` role is roman.
 

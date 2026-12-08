@@ -2470,5 +2470,38 @@
     "onboarding": {
       "kept": "{title} will be on your wishlist when you finish."
     }
+  },
+  "shelf": {
+    "viewLabel": "View",
+    "moreActions": "More actions for {title}",
+    "pages": "{count} pages",
+    "tagReading": "Reading",
+    "tagQueued": "In Read Next",
+    "tagAddedByYou": "Added by you",
+    "tagFromGoodreads": "From Goodreads",
+    "tagHasNotes": "Has notes",
+    "readOn": "Read {date}",
+    "startReading": "Start reading",
+    "addToReadNext": "Add to Read Next",
+    "removeFromWishlist": "Remove from wishlist",
+    "removeFromLibrary": "Remove from library",
+    "removeFromReadNext": "Remove from Read Next",
+    "removeFromReading": "Remove from Currently Reading",
+    "markRead": "Mark as read",
+    "rate": "Rate",
+    "editRating": "Edit rating and notes",
+    "updateProgress": "Update progress",
+    "finished": "I finished it",
+    "open": "Open",
+    "noMatchTitle": "No books match",
+    "noMatchPlain": "Try clearing your filters.",
+    "loadHint": "Showing {shown} of {total} books. Scroll to load more.",
+    "count": "{count} books",
+    "countOne": "1 book",
+    "libraryLead": "{count} books across {genres} genres",
+    "libraryLeadOne": "{count} books across 1 genre",
+    "browseCurated": "Browse the curated catalog",
+    "addBooks": "Add books",
+    "unfiled": "Everything else"
   }
 }

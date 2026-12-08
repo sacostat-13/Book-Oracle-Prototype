@@ -2470,5 +2470,38 @@
     "onboarding": {
       "kept": "{title} va a estar en tu lista de deseos cuando termines."
     }
+  },
+  "shelf": {
+    "viewLabel": "Vista",
+    "moreActions": "Más acciones para {title}",
+    "pages": "{count} páginas",
+    "tagReading": "Leyendo",
+    "tagQueued": "En Por leer",
+    "tagAddedByYou": "Agregado por vos",
+    "tagFromGoodreads": "De Goodreads",
+    "tagHasNotes": "Con notas",
+    "readOn": "Leído en {date}",
+    "startReading": "Empezar a leer",
+    "addToReadNext": "Agregar a Por leer",
+    "removeFromWishlist": "Quitar de la lista de deseos",
+    "removeFromLibrary": "Quitar de la biblioteca",
+    "removeFromReadNext": "Quitar de Por leer",
+    "removeFromReading": "Quitar de Leyendo",
+    "markRead": "Marcar como leído",
+    "rate": "Calificar",
+    "editRating": "Editar calificación y notas",
+    "updateProgress": "Actualizar progreso",
+    "finished": "Lo terminé",
+    "open": "Abrir",
+    "noMatchTitle": "Ningún libro coincide",
+    "noMatchPlain": "Probá limpiar los filtros.",
+    "loadHint": "Mostrando {shown} de {total} libros. Bajá para cargar más.",
+    "count": "{count} libros",
+    "countOne": "1 libro",
+    "libraryLead": "{count} libros en {genres} géneros",
+    "libraryLeadOne": "{count} libros en 1 género",
+    "browseCurated": "Explorar el catálogo curado",
+    "addBooks": "Agregar libros",
+    "unfiled": "Todo lo demás"
   }
 }

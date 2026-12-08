@@ -112,7 +112,7 @@ $ro-shadow-light: 0 16px 36px rgba(90, 70, 30, 0.18);
 // Body face, a step smaller than the text it labels, muted, sentence case,
 // untracked. Use for stat labels, dates, units, tags, meta lines, form labels.
 @mixin ro-label($size: 14px) {
-  font-family: $ro-font-body;
+  font-family: var(--ro-font-body);
   font-size: $size;
   font-weight: 500;
   line-height: 1.35;
