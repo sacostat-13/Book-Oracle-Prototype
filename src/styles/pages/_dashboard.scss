@@ -290,6 +290,21 @@
 
 // ── The desk: currently reading ───────────────────────────────────────────────
 
+// Nothing open: the desk keeps its place and points at Read Next.
+.db-book.db-book--empty {
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--ro-space-4);
+}
+
+.db-book__empty {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ro-text-2);
+  max-width: 38ch;
+}
+
 .db-book {
   @extend %widget-surface;
   display: flex;

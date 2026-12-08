@@ -263,7 +263,9 @@
     "goalWidgetIntro": "Poné un número para el año y esta tarjeta te muestra si vas adelante o atrás.",
     "alsoReading": "También leyendo",
     "glanceReading": "Leyendo ahora",
-    "friendsFeedError": "No pudimos cargar las lecturas de tus afines. Probá con Actualizar."
+    "friendsFeedError": "No pudimos cargar las lecturas de tus afines. Probá con Actualizar.",
+    "crEmpty": "No tenés ningún libro abierto. El próximo te espera en Por leer.",
+    "crEmptyAction": "Elegí qué leer"
   },
   "currentlyReading": {
     "breadcrumb": "Inicio",

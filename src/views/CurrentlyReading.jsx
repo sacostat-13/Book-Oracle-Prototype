@@ -11,6 +11,7 @@ import RatingModal from '../components/RatingModal';
 import ProgressUpdateModal from '../components/ProgressUpdateModal';
 import EmptyState from '../components/EmptyState';
 import { useConfirm } from '../components/primitives/ConfirmDialog';
+import { orderByReadingActivity } from '../lib/book/readingOrder';
 
 export default function CurrentlyReading({ onOpenBook }) {
   const { state, removeFromCurrentlyReading, finishReading, updateReadingProgress } = useData();
@@ -33,9 +34,8 @@ export default function CurrentlyReading({ onOpenBook }) {
   }
 
   // Most recently started first, the same order as the Dashboard desk.
-  const orderedBooks = [...currentlyReading].sort(
-    (a, b) => new Date(b.startedAt || 0) - new Date(a.startedAt || 0)
-  );
+  // Same order as the Dashboard desk: most recently logged first.
+  const orderedBooks = orderByReadingActivity(currentlyReading);
 
   async function handleFinish({ rating, notes, readAt }) {
     if (!finishing) return;

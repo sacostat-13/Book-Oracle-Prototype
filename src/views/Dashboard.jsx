@@ -31,13 +31,18 @@ import BookMark from '../components/BookMark';
 import StarRating from '../components/primitives/StarRating';
 import CoverThumb from '../components/CoverThumb';
 import Folio, { readingProgress } from '../components/Folio';
+import { orderByReadingActivity } from '../lib/book/readingOrder';
 import { ReadingLog, LogRow } from '../components/ReadingLog';
 
 const FEED_PAGE_SIZE = 5;
 
 // ─── Default widget layout ────────────────────────────────────────────────────
+// Currently Reading is not in this list: it is pinned to the top of the
+// Dashboard and can't be hidden or moved (v0.77). It is the page's anchor, and
+// readers who had switched it off lost sight of their own open books.
+export const PINNED_WIDGET = 'currently-reading';
+
 export const DEFAULT_DASHBOARD_LAYOUT = [
-  { id: 'currently-reading', visible: true },
   { id: 'oracle-spark', visible: true },
   { id: 'quick-actions', visible: true },
   { id: 'reading-stats', visible: true },
@@ -77,8 +82,11 @@ const plain = (s) => String(s || '').replace(/<[^>]*>/g, '');
 
 function resolveLayout(saved) {
   if (!saved || !Array.isArray(saved)) return DEFAULT_DASHBOARD_LAYOUT;
-  const savedIds = new Set(saved.map((w) => w.id));
-  const merged = [...saved];
+  // Saved layouts from before v0.77 still carry the pinned widget, sometimes
+  // switched off. It is dropped here and rendered first regardless.
+  const kept = saved.filter((w) => w.id !== PINNED_WIDGET);
+  const savedIds = new Set(kept.map((w) => w.id));
+  const merged = [...kept];
   for (const w of DEFAULT_DASHBOARD_LAYOUT) {
     if (!savedIds.has(w.id)) merged.push({ ...w });
   }
@@ -163,8 +171,20 @@ function WidgetShell({ label, className, actions, children }) {
 // Only the lead book (the most recently started) sits on the desk beside the
 // Spark, so the two cards keep one height however many books are open. The
 // rest go to "Also reading", a full-width list right under the desk.
-function CurrentlyReadingWidget({ book: b, editions, onOpenBook, t }) {
-  if (!b) return null;
+function CurrentlyReadingWidget({ book: b, editions, onOpenBook, go, t }) {
+  // Pinned, so it shows with nothing open too: an empty desk is information.
+  if (!b) {
+    return (
+      <WidgetShell label={t('dashboard.currentlyReading')} className="db-section--desk">
+        <div className="db-book db-book--empty">
+          <p className="db-book__empty">{t('dashboard.crEmpty')}</p>
+          <button type="button" className="btn-tertiary btn--sm db-book__open" onClick={() => go('read-next')}>
+            {t('dashboard.crEmptyAction')}
+          </button>
+        </div>
+      </WidgetShell>
+    );
+  }
   const open = () => onOpenBook?.(b);
   const started = b.startedAt || b.started_at;
   return (
@@ -1109,7 +1129,6 @@ function FriendsFeedWidget({ userId, hasFriends, go, t, lang, scope = 'both' }) 
 
 // ─── Widget Settings ──────────────────────────────────────────────────────────
 const WIDGET_LABELS = {
-  'currently-reading': 'widgetCurrentlyReading',
   'oracle-spark': 'widgetSpark',
   'quick-actions': 'widgetQuickActions',
   'reading-stats': 'widgetStats',
@@ -1289,10 +1308,9 @@ export default function Dashboard({ onOpenBook }) {
     () => buildTasteProfile(state.library, state.genresByBookId, state.profile),
     [state.library, state.genresByBookId, state.profile]
   );
-  // Most recently started first: that one is the book in hand.
-  const reading = useMemo(() => [...(state.currentlyReading || [])].sort(
-    (a, b) => (parseIsoDate(b.startedAt) || 0) - (parseIsoDate(a.startedAt) || 0)
-  ), [state.currentlyReading]);
+  // The book whose progress was logged most recently is the one in hand; it
+  // takes the desk and the rest go under Also reading (readingOrder.js).
+  const reading = useMemo(() => orderByReadingActivity(state.currentlyReading), [state.currentlyReading]);
   const firstName = (state.profile?.displayName || state.profile?.display_name || '').split(' ')[0];
   // The level's name, not its number: "4 reader" said nothing.
   const level = state.profile?.readingLevel;
@@ -1300,7 +1318,7 @@ export default function Dashboard({ onOpenBook }) {
 
   function renderWidget(id) {
     switch (id) {
-      case 'currently-reading': return <CurrentlyReadingWidget key={id} book={reading[0]} editions={state.editionsByBookId} onOpenBook={onOpenBook} t={t} />;
+      case 'currently-reading': return <CurrentlyReadingWidget key={id} book={reading[0]} editions={state.editionsByBookId} onOpenBook={onOpenBook} go={go} t={t} />;
       case 'oracle-spark': return <OracleSparkWidget key={id} wishlist={state.wishlist} go={go} t={t} profile={state.profile} tasteProfile={tasteProfile} />;
       case 'quick-actions': return <QuickActionsWidget key={id} go={go} t={t} />;
       case 'reading-stats': return <ReadingStatsWidget key={id} library={state.library || []} editions={state.editionsByBookId} currentlyReading={state.currentlyReading || []} go={go} t={t} lang={lang} />;
@@ -1327,7 +1345,9 @@ export default function Dashboard({ onOpenBook }) {
     { value: (state.plans || []).length, label: t('dashboard.readingPlans'), route: 'plan-list' },
     { value: (state.clubs || []).length, label: t('dashboard.glanceClubs'), route: 'book-clubs' },  ].filter(Boolean);
 
-  const groups = groupLayout(layout.filter((w) => w.visible));
+  // The pinned widget leads, so by default the first row is still the reading
+  // desk: the book in hand beside the Oracle's Spark.
+  const groups = groupLayout([{ id: PINNED_WIDGET, visible: true }, ...layout.filter((w) => w.visible)]);
 
   return (
     <div className="db-page">

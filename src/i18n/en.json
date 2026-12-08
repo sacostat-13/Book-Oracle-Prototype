@@ -263,7 +263,9 @@
     "goalWidgetIntro": "Set a number for the year and this card tracks whether you're ahead of it or behind.",
     "alsoReading": "Also reading",
     "glanceReading": "Reading now",
-    "friendsFeedError": "Couldn't load your Kindred's reading. Try Refresh."
+    "friendsFeedError": "Couldn't load your Kindred's reading. Try Refresh.",
+    "crEmpty": "No book open right now. Your next one is waiting in Read Next.",
+    "crEmptyAction": "Choose what to read"
   },
   "currentlyReading": {
     "breadcrumb": "Dashboard",

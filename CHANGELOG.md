@@ -25,6 +25,12 @@ First merge of the site redesign (`design/dashboard-impeccable`, PR #23). The lo
 - Keyboard: series, plan and club rows and linked log rows are focusable and answer Enter/Space (`lib/util/a11y.js`). Customize dashboard is a real modal (role, aria-modal, Escape, focus trap, focus returned); Close/Up/Down labels translated.
 - New club form read "((optional))".
 
+**Currently Reading is pinned.** It always leads the Dashboard, can't be hidden or moved, and is gone from Customize; saved layouts that switched it off are ignored for it (`PINNED_WIDGET`, `resolveLayout`). With nothing open it shows an empty desk pointing to Read Next.
+
+**The book in hand is the one logged most recently.** Migration `20261208120000_reading_progress_updated_at.sql` adds `currently_reading.progress_updated_at`, stamped by a trigger whenever `pages_read` or `progress_minutes` changes (any client, any bundle). `lib/book/readingOrder.js` orders by it, then `created_at`, then `started_at`, on the Dashboard and the Currently Reading page. The load degrades if the column is missing (nested `selectTolerant`), so deploy order doesn't matter; until the first update after migrating, order is by when the book was added. `startReading` also stamped today's date in UTC (an evening start became tomorrow); now the local day.
+
+**Apply:** `supabase db push` (or run the migration in the SQL editor).
+
 **Verify.** `eslint src` clean, `vite build` clean; Dashboard captured in dark/parchment, EN/ES, 1440 and 390, with the settings dialog open.
 
 ---
