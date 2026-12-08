@@ -149,53 +149,86 @@ function WidgetShell({ label, className, children }) {
 // ─── Currently Reading ────────────────────────────────────────────────────────
 // The book in hand leads the page. Progress is set as a folio, the page number a
 // printed book carries ("p. 112 of 288"), over a hairline rule that fills.
-function CurrentlyReadingWidget({ books, editions, onOpenBook, t }) {
-  if (!books?.length) return null;
+
+function readingProgress(b, editions) {
+  const ed = editions?.[b.bookId];
+  const audio = isAudioEdition(ed);
+  const total = audio ? effectiveMinutes(ed) : effectivePages(b, ed);
+  const done = audio ? Number(b.progressMinutes) || 0 : Number(b.pagesRead) || 0;
+  const pct = total ? Math.min(100, Math.round((done / total) * 100)) : null;
+  return { audio, done, total, pct };
+}
+
+function Folio({ progress, t }) {
+  const { audio, done, total, pct } = progress;
+  if (pct === null) return null;
+  return (
+    <div className="db-folio">
+      <div className="db-folio__line">
+        <span className="db-folio__text">
+          {audio
+            ? t('dashboard.crProgressAudio', { read: formatMinutes(done), total: formatMinutes(total) })
+            : t('dashboard.crProgress', { read: done, total })}
+        </span>
+        <span className="db-folio__pct">{pct}%</span>
+      </div>
+      <div className="db-folio__rule" aria-hidden="true">
+        <span className="db-folio__fill" style={{ '--folio': pct / 100 }} />
+      </div>
+    </div>
+  );
+}
+
+// Only the lead book (the most recently started) sits on the desk beside the
+// Spark, so the two cards keep one height however many books are open. The
+// rest go to "Also reading", a full-width list right under the desk.
+function CurrentlyReadingWidget({ book: b, editions, onOpenBook, t }) {
+  if (!b) return null;
+  const open = () => onOpenBook?.(b);
+  const started = b.startedAt || b.started_at;
   return (
     <WidgetShell label={t('dashboard.currentlyReading')} className="db-section--desk">
-      <div className="db-book-list">
+      <article className="db-book">
+        <CoverThumb book={b} width={84} onClick={open} />
+        <div className="db-book__body">
+          <h3 className="db-book__title">
+            <button type="button" className="db-book__title-link" onClick={open}>{b.t}</button>
+          </h3>
+          {b.a && <p className="db-book__author">{b.a}</p>}
+          <Folio progress={readingProgress(b, editions)} t={t} />
+          {started && (
+            <p className="db-book__since">{t('dashboard.crStarted', { when: lowerFirst(relativeDay(started, t)) })}</p>
+          )}
+          <button type="button" className="btn-tertiary btn--sm db-book__open" onClick={open}>
+            {t('dashboard.crContinue')}
+          </button>
+        </div>
+      </article>
+    </WidgetShell>
+  );
+}
+
+function AlsoReadingWidget({ books, editions, onOpenBook, t }) {
+  if (!books?.length) return null;
+  return (
+    <WidgetShell label={t('dashboard.alsoReading')}>
+      <ul className="db-also">
         {books.map((b, i) => {
-          const ed = editions?.[b.bookId];
-          const audio = isAudioEdition(ed);
-          const total = audio ? effectiveMinutes(ed) : effectivePages(b, ed);
-          const done = audio ? Number(b.progressMinutes) || 0 : Number(b.pagesRead) || 0;
-          const pct = total ? Math.min(100, Math.round((done / total) * 100)) : null;
-          const started = b.startedAt || b.started_at;
           const open = () => onOpenBook?.(b);
           return (
-            <article key={b.bookId || i} className="db-book">
-              <CoverThumb book={b} width={84} onClick={open} />
-              <div className="db-book__body">
-                <h3 className="db-book__title">
+            <li key={b.bookId || i} className="db-also__item">
+              <CoverThumb book={b} width={44} onClick={open} />
+              <div className="db-also__body">
+                <h3 className="db-also__title">
                   <button type="button" className="db-book__title-link" onClick={open}>{b.t}</button>
                 </h3>
-                {b.a && <p className="db-book__author">{b.a}</p>}
-                {pct !== null && (
-                  <div className="db-folio">
-                    <div className="db-folio__line">
-                      <span className="db-folio__text">
-                        {audio
-                          ? t('dashboard.crProgressAudio', { read: formatMinutes(done), total: formatMinutes(total) })
-                          : t('dashboard.crProgress', { read: done, total })}
-                      </span>
-                      <span className="db-folio__pct">{pct}%</span>
-                    </div>
-                    <div className="db-folio__rule" aria-hidden="true">
-                      <span className="db-folio__fill" style={{ '--folio': pct / 100 }} />
-                    </div>
-                  </div>
-                )}
-                {started && (
-                  <p className="db-book__since">{t('dashboard.crStarted', { when: lowerFirst(relativeDay(started, t)) })}</p>
-                )}
-                <button type="button" className="btn-tertiary btn--sm db-book__open" onClick={open}>
-                  {t('dashboard.crContinue')}
-                </button>
+                {b.a && <p className="db-also__author">{b.a}</p>}
+                <Folio progress={readingProgress(b, editions)} t={t} />
               </div>
-            </article>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </WidgetShell>
   );
 }
@@ -1244,6 +1277,10 @@ export default function Dashboard({ onOpenBook }) {
     () => buildTasteProfile(state.library, state.genresByBookId, state.profile),
     [state.library, state.genresByBookId, state.profile]
   );
+  // Most recently started first: that one is the book in hand.
+  const reading = useMemo(() => [...(state.currentlyReading || [])].sort(
+    (a, b) => new Date(b.startedAt || 0) - new Date(a.startedAt || 0)
+  ), [state.currentlyReading]);
   const firstName = (state.profile?.displayName || state.profile?.display_name || '').split(' ')[0];
   // The level's name, not its number: "4 reader" said nothing.
   const level = state.profile?.readingLevel;
@@ -1251,7 +1288,7 @@ export default function Dashboard({ onOpenBook }) {
 
   function renderWidget(id) {
     switch (id) {
-      case 'currently-reading': return <CurrentlyReadingWidget key={id} books={state.currentlyReading || []} editions={state.editionsByBookId} onOpenBook={onOpenBook} t={t} />;
+      case 'currently-reading': return <CurrentlyReadingWidget key={id} book={reading[0]} editions={state.editionsByBookId} onOpenBook={onOpenBook} t={t} />;
       case 'oracle-spark': return <OracleSparkWidget key={id} wishlist={state.wishlist} go={go} t={t} profile={state.profile} tasteProfile={tasteProfile} />;
       case 'quick-actions': return <QuickActionsWidget key={id} go={go} t={t} />;
       case 'reading-stats': return <ReadingStatsWidget key={id} library={state.library || []} editions={state.editionsByBookId} currentlyReading={state.currentlyReading || []} go={go} t={t} lang={lang} />;
@@ -1333,9 +1370,16 @@ export default function Dashboard({ onOpenBook }) {
           by default the first row is the reading desk: the book in hand beside
           the Oracle's Spark. */}
       <div className="db-widgets">
-        {groups.map((g) => (g.row
-          ? <div key={g.ids.join('+')} className="db-row">{g.ids.map(renderWidget)}</div>
-          : renderWidget(g.ids[0])))}
+        {groups.map((g) => {
+          const block = g.row
+            ? <div key={g.ids.join('+')} className="db-row">{g.ids.map(renderWidget)}</div>
+            : renderWidget(g.ids[0]);
+          if (!g.ids.includes('currently-reading') || reading.length < 2) return block;
+          return [
+            block,
+            <AlsoReadingWidget key="also-reading" books={reading.slice(1)} editions={state.editionsByBookId} onOpenBook={onOpenBook} t={t} />,
+          ];
+        })}
       </div>
 
       {/* Oracle allowance, last: account information, not reading. */}

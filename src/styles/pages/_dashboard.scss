@@ -112,9 +112,6 @@
   }
 }
 
-.db-book-list > .db-book:only-child {
-  flex: 1;
-}
 
 .db-section {
   display: flex;
@@ -283,11 +280,6 @@
 }
 
 // ── The desk: currently reading ───────────────────────────────────────────────
-.db-book-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ro-space-4);
-}
 
 .db-book {
   @extend %widget-surface;
@@ -394,6 +386,64 @@
 
 .db-book__since {
   margin-bottom: var(--ro-space-4);
+}
+
+// ── Also reading: the other open books, under the desk ────────────────────────
+// Same two columns and gutter as the widget rows; rows divided by hairlines,
+// no card per book.
+.db-also {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--ro-space-6);
+  border-top: 1px solid var(--ro-border);
+
+  @include tokens.ro-up(tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.db-also__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ro-space-4);
+  padding: var(--ro-space-4) 0;
+  border-bottom: 1px solid var(--ro-border);
+
+  > .cover-thumb {
+    flex-shrink: 0;
+  }
+
+  .db-folio {
+    margin-top: var(--ro-space-2);
+  }
+
+  .db-folio__text {
+    font-size: 16px;
+  }
+}
+
+.db-also__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.db-also__title {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-style: italic; // a book title
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.db-also__author {
+  margin: 2px 0 0;
+  font-family: var(--ro-font-body);
+  font-size: 15px;
+  color: var(--ro-text-2);
 }
 
 // ── The desk: Oracle Spark ────────────────────────────────────────────────────
