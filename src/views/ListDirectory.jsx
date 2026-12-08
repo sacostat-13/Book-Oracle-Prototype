@@ -33,6 +33,7 @@ import CoverStrip from '../components/CoverStrip';
 import FollowListButton from '../components/FollowListButton';
 import BookMark from '../components/BookMark';
 import Modal from '../components/primitives/Modal';
+import Breadcrumb from '../components/Breadcrumb';
 
 function ListCard({ list, onOpen, onFollowChange }) {
   const t = useT();
@@ -147,12 +148,15 @@ export default function ListDirectory() {
 
   return (
     <div className="directory-page">
-      <div className="breadcrumb">
-        <a onClick={() => go('lists')}>{t('lists.curatedTitle')}</a> · {t('lists.discoverBreadcrumb')}
-      </div>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'up', node: <button type="button" onClick={() => go('lists')}>{t('lists.curatedTitle')}</button> },
+          { key: 'here', node: t('lists.discoverBreadcrumb') },
+        ]}
+      />
 
       <div className="page-head">
-        <div className="page-head__eyebrow">{t('lists.discoverEyebrow')}</div>
         <h1 className="page-head__title">{tNode('lists.discoverPageTitle')}</h1>
         <p className="clubs-empty-text">{t('lists.discoverSubtitle')}</p>
       </div>

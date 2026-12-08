@@ -67,21 +67,18 @@ export default function CuratedLists() {
   return (
     <>
       <div className="ls-dash-head">
-        <div className="page-head__eyebrow"><span>{t('lists.curatedEyebrow')}</span></div>
         <h1 className="page-head__title">{tNode('lists.curatedPageTitle')}</h1>
         <p className="page-head__lead">{t('lists.curatedSubtitle')}</p>
       </div>
 
       <div className="bp-actions">
         <button className="btn-primary" onClick={() => go('lists-discover')}>
-          ✦ {t('lists.discoverBtn')}
+          {t('lists.discoverBtn')}
         </button>
         <button className="btn-secondary" onClick={() => go('lists-mine')}>
           {t('lists.myListsBtn')}
         </button>
       </div>
-
-      <div className="plan-divider"><span className="plan-divider__glyph">✦</span></div>
 
       {/* ── Lists you follow ── */}
       <section className="cl-section">

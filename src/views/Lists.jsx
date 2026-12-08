@@ -136,12 +136,9 @@ export default function Lists() {
   return (
     <>
       <div className="ls-dash-head">
-        <div className="page-head__eyebrow"><span>{t('lists.myListsEyebrow')}</span></div>
         <h1 className="page-head__title">{tNode('lists.pageTitle')}</h1>
         <p className="page-head__lead">{t('lists.listsSubtitle')}</p>
       </div>
-
-      <div className="plan-divider"><span className="plan-divider__glyph">✦</span></div>
 
       <div className="bp-actions">
         {canCreate('lists') ? (
@@ -178,7 +175,7 @@ export default function Lists() {
                     {list.title}
                     <span className="ls-dash-list__count"> · {t('lists.bookCount', { count: books.length })}</span>
                     {list.is_public && (
-                      <span className="lists-shelf-badge">✦ {t('lists.publicBadge')}</span>
+                      <span className="lists-shelf-badge">{t('lists.publicBadge')}</span>
                     )}
                   </button>
                   <span className="ls-dash-list__spacer" />

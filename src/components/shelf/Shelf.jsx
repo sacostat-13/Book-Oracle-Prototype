@@ -128,10 +128,12 @@ export function bookMetaParts(b, genres, t) {
  *   tag?: string,                 // a state the row is in ("Reading")
  *   primary?: React.ReactNode,    // the one visible action
  *   menu?: { label: string, onSelect: () => void, danger?: boolean }[],
+ *   note?: React.ReactNode,       // a line in the Oracle's voice (a passage's reason)
+ *   after?: React.ReactNode,      // e.g. a Folio for the book being read
  *   selection?: { active: boolean, selected: boolean, onToggle: () => void },
  * }} props
  */
-export function ShelfRow({ book: b, onOpen, lead, meta, tag, primary, menu, selection }) {
+export function ShelfRow({ book: b, onOpen, lead, meta, tag, primary, menu, selection, note, after }) {
   const t = useT();
   const selecting = selection?.active;
   const rowClick = selecting ? selection.onToggle : undefined;
@@ -175,6 +177,8 @@ export function ShelfRow({ book: b, onOpen, lead, meta, tag, primary, menu, sele
             {meta?.map((m, i) => <span key={i}>{m}</span>)}
           </p>
         )}
+        {note && <p className="shelf-row__note">{note}</p>}
+        {after}
       </div>
       {!selecting && (primary || menu?.length > 0) && (
         <div className="shelf-row__actions">

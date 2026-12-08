@@ -578,3 +578,19 @@
     border-color: var(--ro-border-strong);
   }
 }
+
+// v0.78: a passage's reason under the row, in the Oracle's voice.
+.shelf-row__note {
+  margin: var(--ro-space-2) 0 0;
+  max-width: 44rem;
+  font-family: var(--ro-font-display);
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--ro-text);
+}
+
+.shelf-row__body .folio {
+  max-width: 24rem;
+  margin-top: var(--ro-space-3);
+}

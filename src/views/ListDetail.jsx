@@ -16,6 +16,8 @@ import ListMetaEditor from '../components/ListMetaEditor';
 import { listShareUrl } from '../lib/share/shareService';
 import AnthologyEditor from '../components/AnthologyEditor'; // v0.71.1
 import BookMark from '../components/BookMark';
+import Breadcrumb from '../components/Breadcrumb';
+import RowMenu from '../components/shelf/RowMenu';
 
 function AddBookPicker({ list, onClose }) {
   const { state, addBookToList } = useData();
@@ -163,55 +165,56 @@ export default function ListDetail() {
       {list.cover_image_url && (
         <img className="ls-cover" src={list.cover_image_url} alt="" />
       )}
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'lists', node: <button type="button" onClick={() => go('lists')}>{t('about.featureListsTitle')}</button> },
+          { key: 'list', node: list.title },
+        ]}
+      />
       <div className="ls-page-head">
-        <div className="page-head__eyebrow">
-          <span>{t('about.featureListsTitle')}</span> · {list.title}
-        </div>
-        <div className="ls-page-head__label">{t('lists.curated')}</div>
         <h1 className="ls-page-title">{list.title}</h1>
         {list.description && (
           <p className="ls-page-desc">{list.description}</p>
         )}
         <div className="ls-page-head__meta">
-          <span className="plan-badge">▤ {t('lists.bookCount', { count: books.length })}</span>
+          <span className="plan-badge">{t('lists.bookCount', { count: books.length })}</span>
           {list.is_public && (
-            <span className="plan-badge">✦ {t('lists.publicBadge')}</span>
+            <span className="plan-badge">{t('lists.publicBadge')}</span>
           )}
         </div>
       </div>
 
-      <div className="plan-divider"><span className="plan-divider__glyph">✦</span></div>
-
-      <div className="bp-actions">
-        <button className="btn-primary" onClick={() => setAddingBook(true)}>
+      {/* v0.78: one primary action (add a book), Share as a text link when the
+          anthology is public, the rest in the menu (design.md). Select and
+          Edit stay reachable; their own Cancel shows while they are open. */}
+      <div className="bp-actions ls-actions">
+        <button type="button" className="btn-primary" onClick={() => setAddingBook(true)}>
           {t('listDetail.addBook')}
         </button>
-        <button className={`btn-secondary${editing ? ' active' : ''}`} onClick={() => setEditing((v) => !v)}>
-          {editing ? t('common.cancel') : t('anthologyEditor.open')}
-        </button>
-        <button className="btn-secondary" onClick={togglePublic}>
-          {list.is_public
-            ? (t('lists.makePrivate'))
-            : (t('lists.makePublic'))}
-        </button>
-        {list.is_public && (
-          <button className="btn-primary" onClick={() => setShareOpen(true)}>
-            ↗ {t('share.shareList')}
-          </button>
-        )}
-        {books.length > 0 && (
+        {(editing || sel.active || editingMeta) && (
           <button
-            className={`btn-secondary${sel.active ? ' active' : ''}`}
-            onClick={() => sel.active ? sel.exit() : sel.enter()}
+            type="button"
+            className="btn-secondary"
+            onClick={() => { setEditing(false); if (sel.active) sel.exit(); setEditingMeta(false); }}
           >
-            {sel.active ? (t('common.cancel')) : (t('lists.selectMode'))}
+            {editingMeta ? t('common.done') : t('common.cancel')}
           </button>
         )}
         {list.is_public && (
-          <button className="btn-secondary" onClick={() => setEditingMeta((v) => !v)}>
-            {editingMeta ? t('common.done') : t('lists.editTags')}
+          <button type="button" className="btn-text" onClick={() => setShareOpen(true)}>
+            {t('share.shareList')}
           </button>
         )}
+        <RowMenu
+          label={t('lists.moreActions')}
+          items={[
+            !editing && { label: t('anthologyEditor.open'), onSelect: () => setEditing(true) },
+            books.length > 0 && !sel.active && { label: t('lists.selectMode'), onSelect: () => sel.enter() },
+            list.is_public && !editingMeta && { label: t('lists.editTags'), onSelect: () => setEditingMeta(true) },
+            { label: list.is_public ? t('lists.makePrivate') : t('lists.makePublic'), onSelect: togglePublic },
+          ].filter(Boolean)}
+        />
       </div>
 
       {editing && <AnthologyEditor list={list} onClose={() => setEditing(false)} />}
@@ -277,38 +280,29 @@ export default function ListDetail() {
                       {b.bookId && sel.selected.has(b.bookId) ? '✓' : ''}
                     </div>
                   )}
-                  <div className={`cover-grid-img${shelf ? ` is-${shelf}` : ''}`}>
+                  {/* v0.78 (design.md, Phase 5): an anthology is a set of
+                      covers with words under them: the title, the author, the
+                      curator's note, and where the book is on your shelves.
+                      The hover layer keeps only Remove. */}
+                  <div className="cover-grid-img">
                     <BookCover title={b.t} author={b.a} coverUrl={b.coverUrl} />
-                    {shelf && (
-                      <span className={`shelf-badge shelf-badge--${shelf} cover-grid-shelf-badge`}>
-                        {shelf === 'library' ? t('lists.badgeRead') : t('lists.badgeWishlist')}
-                      </span>
-                    )}
                   </div>
-                  <div className="cover-grid-hover">
-                    <div className="cover-grid-hover-title">{b.t}</div>
-                    <div className="cover-grid-hover-author">{b.a}</div>
-                    {(() => {
-                      const genres = genresByBookId[b.bookId];
-                      return genres && genres.length > 0 ? (
-                        <div className="cover-grid-hover-genres">
-                          {genres.slice(0, 3).map((g) => (
-                            g.normalizedName ? (
-                            <RouteLink key={g.genreId} to="genre-page" params={{ genreSlug: g.normalizedName }} className="li-genre-pill">{g.name}</RouteLink>
-                          ) : (
-                            <span key={g.genreId} className="li-genre-pill">{g.name}</span>
-                          )
-                          ))}
-                        </div>
-                      ) : null;
-                    })()}
-                    <button
-                      className="btn-text cover-grid-hover__remove"
-                      onClick={e => { e.stopPropagation(); removeBookFromList(list.id, b.bookId); }}
-                    >
-                      {t('common.remove')}
-                    </button>
+                  <div className="anthology-caption">
+                    <span className="anthology-caption__title">{b.t}</span>
+                    {b.a && <span className="anthology-caption__author">{b.a}</span>}
+                    {b._listNote && <span className="anthology-caption__note">{b._listNote}</span>}
+                    {shelf && <span className="anthology-caption__state">{shelf === 'library' ? t('lists.badgeRead') : t('lists.badgeWishlist')}</span>}
                   </div>
+                  {!sel.active && (
+                    <div className="cover-grid-hover">
+                      <button
+                        className="btn-text cover-grid-hover__remove"
+                        onClick={e => { e.stopPropagation(); removeBookFromList(list.id, b.bookId); }}
+                      >
+                        {t('common.remove')}
+                      </button>
+                    </div>
+                  )}
                 </div>
                 );
               })}
