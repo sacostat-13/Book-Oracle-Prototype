@@ -1,6 +1,7 @@
 // src/views/Terms.jsx — v0.37
 import { useRouter } from '../contexts/RouterContext';
 import { useT, useTNode, useI18n } from '../contexts/I18nContext';
+import Breadcrumb from '../components/Breadcrumb';
 
 function S({ title, children }) {
   return (
@@ -19,9 +20,14 @@ export default function Terms() {
 
   return (
     <>
-      <div className="breadcrumb"><a onClick={() => go('about')}>{t('nav.about')}</a> · {t('terms.breadcrumbs')}</div>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'about', node: <button type="button" onClick={() => go('about')}>{t('nav.about')}</button> },
+          { key: 'here', node: t('terms.breadcrumbs') },
+        ]}
+      />
       <div className="page-head">
-        <div className="page-head__eyebrow">{t('common.legal')}</div>
         <h1 className="page-head__title">{tNode('terms.title')}</h1>
 
         <p className="page-head__lead">{t('terms.lastUpdated')}</p>

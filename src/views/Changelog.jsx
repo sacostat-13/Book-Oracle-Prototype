@@ -9,6 +9,8 @@
 import { useRouter } from '../contexts/RouterContext';
 import { useI18n, useT } from '../contexts/I18nContext';
 import { publishedReleases, CURRENT_VERSION } from '../data/releases';
+import Breadcrumb from '../components/Breadcrumb';
+import { parseIsoDate } from '../lib/util/dates';
 
 export default function Changelog() {
   const { go } = useRouter();
@@ -17,44 +19,59 @@ export default function Changelog() {
   const isSpanish = lang === 'es';
   const releases = publishedReleases();
 
+  // v0.78 (design.md, Phase 8): the changelog is a log. One dated row per
+  // release; the newest three open, the rest behind their title (it was
+  // every release expanded, some 25,000px of page).
+  const OPEN = 3;
+  const fmt = (d) => parseIsoDate(d)?.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }) || '';
+
   return (
-    <>
+    <div className="container changelog-page">
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'home', node: <button type="button" onClick={() => go('dashboard')}>{t('changelog.breadcrumb')}</button> },
+          { key: 'here', node: t('changelog.eyebrow') },
+        ]}
+      />
       <div className="page-head">
-        <div className="page-head__eyebrow">
-          <a onClick={() => go('dashboard')}>{t('changelog.breadcrumb')}</a> · {t('changelog.eyebrow')}
-        </div>
         <h1 className="page-head__title">{t('changelog.pageTitle')}</h1>
         <p className="page-head__lead">{t('changelog.subtitle')}</p>
       </div>
 
-      <div className="changelog-list">
-        {releases.map((r) => {
+      <ol className="changelog-log">
+        {releases.map((r, i) => {
           const title = isSpanish ? r.titleEs : r.titleEn;
           const body = isSpanish ? r.bodyEs : r.bodyEn;
           const isCurrent = r.version === CURRENT_VERSION;
-          return (
-            <section className="rn-section" key={r.version}>
-              <div className="pf-username-row">
-                <span className={`rn-version${isCurrent ? ' club-card__badge club-card__badge--active' : ''}`}>
-                  {r.version}
+          const head = (
+            <span className="changelog-log__head">
+              <span className="changelog-log__date">{fmt(r.date)}</span>
+              <span className="changelog-log__title">
+                {title}
+                <span className="changelog-log__version">
+                  {r.version}{isCurrent ? `, ${t('releaseNotes.currentBadge')}` : ''}
                 </span>
-                {isCurrent && (
-                  <span className="rn-version">{t('releaseNotes.currentBadge')}</span>
-                )}
-                {r.date && (
-                  <span className="pf-overline pf-overline--inline">{r.date}</span>
-                )}
-              </div>
-              <h2 className="pf-account-card__section-title">{title}</h2>
-              <ul className="legal-list">
-                {body.map((line, i) => (
-                  <li key={i} className="legal-list__item">{line}</li>
-                ))}
-              </ul>
-            </section>
+              </span>
+            </span>
+          );
+          const list = (
+            <ul className="changelog-log__body">
+              {body.map((line, j) => <li key={j}>{line}</li>)}
+            </ul>
+          );
+          return (
+            <li key={r.version} className="changelog-log__item">
+              {i < OPEN ? <>{head}{list}</> : (
+                <details>
+                  <summary>{head}</summary>
+                  {list}
+                </details>
+              )}
+            </li>
           );
         })}
-      </div>
-    </>
+      </ol>
+    </div>
   );
 }

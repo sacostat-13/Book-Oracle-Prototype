@@ -9,7 +9,7 @@ Moved here from README.md on 2026-10-12 (code-health spike, item O1). Entries ar
 
 ---
 
-# v0.78 — Redesign phases 2–4: book pages, Profile, the Oracle (2026-12-08)
+# v0.78 — Redesign phases 2–8: the whole site (2026-12-08)
 
 Branch `design/phases-2-4`. Plan: `docs/redesign/PLAN.md`; system: `design.md`. **Reader-facing:** `releases.js` v0.78.
 
@@ -26,6 +26,15 @@ Branch `design/phases-2-4`. Plan: `docs/redesign/PLAN.md`; system: `design.md`. 
 - An unknown reading-goal value printed a raw i18n key on Profile.
 - Profile's yearly count used UTC (`new Date(read_at)`); now the local calendar day.
 - Glyph icons stripped from 186 UI strings (en/es) per design.md.
+
+**Phases 5–8** (same release, same branch; one push to save Netlify builds).
+- **Passages**: PlanView is a numbered sequence under month headings on shelf rows, with the Oracle's reason per book and the folio on the book being read; PlanCreate is one column with a heading per step. Both were largely English-only; translated, including the generated passage titles and reasons. New `pages/_passages.scss`.
+- **Anthologies**: covers with captions (title, author, curator's note, shelf state); one primary action plus a menu. Spanish "En tu antología" for wishlist books fixed.
+- **Clubs**: Breadcrumb, headings, italic session titles, keyboard rows, `_clubs.scss` label sweep. The Polls heading and a member's progress line were hard-coded English.
+- **Onboarding / modals / scanner**: no corner brackets (also SignIn, PasswordReset, NotFound); quiet step and context labels; label sweep on `_onboarding` and `_scan`.
+- **Read pages**: the changelog is a log (newest three open, the rest collapsed: 25,000px → 8,900px); About loses the duplicate version block (`CurrentReleaseFooter` deleted) and glyph bullets; legal pages at a reading measure; Breadcrumb everywhere.
+- **Date bugs (UTC vs. local day)**: club session dates (a session opened at 18:00 the evening before and closed before its last day in Costa Rica); `RatingModal` default and max "finished on" date and `markAsRead`'s `read_at` (a book finished after 18:00 was dated tomorrow); `SessionCreate` default dates; Profile pace chart and stats.
+- Phases 5–8 numbers: sloplint FAIL 303 → **269** (369 on `main`), tracked caps 67 → **37**, mono 25 → **10**.
 
 **Verify.** `eslint src` clean, `vitest` 708 passed, `vite build` clean. Hallmark sloplint (editorial, app): FAIL 369 → 303, tracked caps (gate 67) 106 → 67, mono flags 42 → 25. Captures: book page (reading/read/wishlist), series, genre, family, Profile (overview/account), Kindred, reader profile, Oracle fork/ask (with results)/categories, dark and parchment, EN and ES, 1440 and 390.
 

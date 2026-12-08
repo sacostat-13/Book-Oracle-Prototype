@@ -117,6 +117,8 @@ OracleFork, OracleAsk, OracleSimilar, OracleCategories, Stacks.
 
 ## Phase 5: Passages and Anthologies (Operate)
 
+**Done in v0.78** (branch `design/phases-2-4`).
+
 PlanCreate, PlanView, PlanList, Lists, ListView, ListDetail, ListDirectory, CuratedLists.
 
 - A Passage is a sequence: a numbered list of books with a folio for the current one.
@@ -124,6 +126,8 @@ PlanCreate, PlanView, PlanList, Lists, ListView, ListDetail, ListDirectory, Cura
 - The create flows become one column with step headings, no card per field.
 
 ## Phase 6: Book clubs (Operate)
+
+**Done in v0.78** (branch `design/phases-2-4`).
 
 BookClubs, BookClubDetail, BookClubCreate, SessionDetail, SessionCreate, ClubDirectory, JoinClub. Styles: `_clubs` (21 mono uses, 14 uppercase).
 
@@ -133,6 +137,8 @@ BookClubs, BookClubDetail, BookClubCreate, SessionDetail, SessionCreate, ClubDir
 
 ## Phase 7: Onboarding, scanner and modals
 
+**Done in v0.78** (branch `design/phases-2-4`).
+
 `_onboarding`, `_scan`, `RatingModal`, `ConfirmDialog`, `BulkImport`, `CoachMark`.
 
 - Onboarding steps: one question per screen, in the Oracle's voice, with plain choices.
@@ -140,6 +146,8 @@ BookClubs, BookClubDetail, BookClubCreate, SessionDetail, SessionCreate, ClubDir
 - Modals: centred; title as an h2; one primary action.
 
 ## Phase 8: Read pages
+
+**Done in v0.78** (branch `design/phases-2-4`).
 
 About, Terms, Privacy, Refund, Changelog, Sitemap, NotFound.
 

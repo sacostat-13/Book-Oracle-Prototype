@@ -3,6 +3,7 @@ import { RouteLink } from '../contexts/RouterContext';
 import { useT } from '../contexts/I18nContext';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { fetchFamilies } from '../lib/api/genreService';
+import Breadcrumb from '../components/Breadcrumb';
 
 // A plain link list, grouped. Deliberately excludes personal/auth-gated
 // views (wishlist, library, currently-reading, profile settings) — those
@@ -66,9 +67,13 @@ export default function SitemapPage() {
   return (
     <div className="about-container">
       <div className="page-head">
-        <div className="page-head__eyebrow">
-          <RouteLink to="dashboard">{t('about.breadcrumb') || 'Home'}</RouteLink> · {t('sitemapPage.heading') || 'Sitemap'}
-        </div>
+        <Breadcrumb
+          label={t('common.breadcrumb')}
+          items={[
+            { key: 'home', node: <RouteLink to="dashboard">{t('about.breadcrumb')}</RouteLink> },
+            { key: 'here', node: t('sitemapPage.heading') },
+          ]}
+        />
         <h1 className="page-head__title">{t('sitemapPage.heading') || 'Sitemap'}</h1>
         <p className="page-head__lead">
           {t('sitemapPage.intro') || "Everything The Books Oracle has to offer. Wishlist, library, and profile pages are personal to each reader, so you won't find those listed here — sign in to see your own."}

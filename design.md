@@ -180,4 +180,5 @@ Written by hand by the project owner from the project's own brand kit (Oct 2026)
 
 ## Changelog of the system
 
+- v0.78 (Phases 2–8): no corner brackets anywhere on working pages; dates from date columns are always the reader's local calendar day (`parseIsoDate`, `localDayKey`); a passage is a sequence on shelf rows, an anthology a captioned cover grid; the changelog a log.
 - v0.78 (Phases 2–4): modals have no corner brackets unless a caller opts in; glyph icons removed from every UI string (en/es); series titles are roman, book titles italic; one quota pattern on Oracle pages (the badge).
