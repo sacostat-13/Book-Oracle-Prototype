@@ -261,7 +261,8 @@
     "sparkRetry": "Try again",
     "goalWidgetSoFar": "read in {year} so far",
     "goalWidgetIntro": "Set a number for the year and this card tracks whether you're ahead of it or behind.",
-    "alsoReading": "Also reading"
+    "alsoReading": "Also reading",
+    "glanceReading": "Reading now"
   },
   "currentlyReading": {
     "breadcrumb": "Dashboard",

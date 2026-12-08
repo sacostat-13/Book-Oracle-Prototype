@@ -187,10 +187,10 @@
 .db-ledger {
   grid-area: ledger;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--ledger-n, 4), minmax(0, 1fr));
 
   @include tokens.ro-up(desktop) {
-    grid-template-columns: repeat(4, auto);
+    grid-template-columns: repeat(var(--ledger-n, 4), auto);
   }
 }
 
@@ -215,7 +215,15 @@
   }
 
   @include tokens.ro-down(mobile) {
-    padding: var(--ro-space-1) var(--ro-space-3);
+    padding: var(--ro-space-1) var(--ro-space-2);
+
+    .db-ledger__value {
+      font-size: 26px;
+    }
+
+    .db-ledger__label {
+      font-size: 13px;
+    }
   }
 
   &:hover .db-ledger__label {

@@ -1307,11 +1307,13 @@ export default function Dashboard({ onOpenBook }) {
   // Replaces the five stat tiles and the Wishlist / Library quick actions,
   // which said the same thing twice.
   const ledger = [
+    // Shown whenever something is open, so the count is there even for readers
+    // who switched the Currently Reading widget off.
+    reading.length > 0 && { value: reading.length, label: t('dashboard.glanceReading'), route: 'currently-reading' },
     { value: state.library?.length || 0, label: t('dashboard.glanceRead'), route: 'library' },
     { value: (state.wishlist || []).length, label: t('dashboard.glanceWishlist'), route: 'wishlist' },
     { value: (state.plans || []).length, label: t('dashboard.readingPlans'), route: 'plan-list' },
-    { value: (state.clubs || []).length, label: t('dashboard.glanceClubs'), route: 'book-clubs' },
-  ];
+    { value: (state.clubs || []).length, label: t('dashboard.glanceClubs'), route: 'book-clubs' },  ].filter(Boolean);
 
   const groups = groupLayout(layout.filter((w) => w.visible));
 
@@ -1326,7 +1328,7 @@ export default function Dashboard({ onOpenBook }) {
           {levelTitle && <p className="db-hero__level">{t('dashboard.levelLine', { level: levelTitle })}</p>}
         </div>
 
-        <nav className="db-ledger" aria-label={t('dashboard.ledgerLabel')}>
+        <nav className="db-ledger" aria-label={t('dashboard.ledgerLabel')} style={{ '--ledger-n': ledger.length }}>
           {ledger.map((item) => (
             <button key={item.route} type="button" className="db-ledger__item" onClick={() => go(item.route)}>
               <span className="db-ledger__value">{item.value.toLocaleString(lang)}</span>

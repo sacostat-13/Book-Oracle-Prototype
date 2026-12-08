@@ -261,7 +261,8 @@
     "sparkRetry": "Probá de nuevo",
     "goalWidgetSoFar": "leídos en {year} hasta ahora",
     "goalWidgetIntro": "Poné un número para el año y esta tarjeta te muestra si vas adelante o atrás.",
-    "alsoReading": "También leyendo"
+    "alsoReading": "También leyendo",
+    "glanceReading": "Leyendo ahora"
   },
   "currentlyReading": {
     "breadcrumb": "Inicio",
