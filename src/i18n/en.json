@@ -509,7 +509,7 @@
     "timeline": "{count} months",
     "viewBooks": "{count} books",
     "copyPlan": "Copy this passage",
-    "planCopied": "Passage copied to your account ✓",
+    "planCopied": "Passage copied to your account",
     "yourPlan": "Your Passage",
     "readingPlanBreadcrumb": "Passage",
     "openSeriesFrom": "Open Series",
@@ -596,7 +596,7 @@
     "privateBadge": "Private",
     "bookCount": "{count} books",
     "openList": "Open",
-    "shareList": "⬡ Copy link",
+    "shareList": "Copy link",
     "linkCopied": "Copied",
     "makePublic": "Make public",
     "makePrivate": "Make private",
@@ -1365,7 +1365,7 @@
     "creating": "Creating…",
     "createButton": "Create club",
     "detailAdminBadge": "You are an admin",
-    "copyJoinLink": "⬡ Copy join link",
+    "copyJoinLink": "Copy join link",
     "linkCopied": "Copied",
     "newSession": "New session",
     "regenerateLink": "New link",
@@ -1379,7 +1379,7 @@
     "noSessionsAdmin": "No sessions yet. Create one to get started.",
     "noSessions": "No sessions yet.",
     "newSessionBtn": "New session",
-    "membersSection": "Members · {count}",
+    "membersSection": "Members ({count})",
     "anonymousReader": "Anonymous reader",
     "you": "(you)",
     "makeAdmin": "Make admin",
@@ -1463,7 +1463,8 @@
       "filtersTitle": "Filter clubs",
       "clearFilters": "Clear all",
       "filtersDone": "Done"
-    }
+    },
+    "sessionDates": "{start} to {end}"
   },
   "sessions": {
     "breadcrumbNew": "New Session",
@@ -1499,7 +1500,7 @@
     "notStarted": "0 / {total} pages — not started",
     "pagesRead": "{read} / {total} pages",
     "pagesReadPct": "{read} / {total} pages · {pct}%",
-    "pagesFinished": "{read} / {total} pages · ✓ Finished",
+    "pagesFinished": "{read} of {total} pages, finished",
     "pagesNoTotal": "{count} pages read",
     "pagesNoTotalYet": "Reading — no page count yet",
     "editSession": "Edit session",
@@ -1517,7 +1518,10 @@
     "backToClubs": "Back to clubs",
     "loadingSession": "Loading session…",
     "saveBookError": "Could not save book — try again",
-    "createPageTitle": "New <span class=\"accent\">Session</span>"
+    "createPageTitle": "New <span class=\"accent\">Session</span>",
+    "memberPages": "{read} of {total} pages",
+    "memberFinished": "finished",
+    "memberNotStarted": "Not started, {total} pages"
   },
   "discussion": {
     "questionsLabel": "Discussion questions",
@@ -1911,7 +1915,7 @@
     "emptyList": "No books in this anthology yet.",
     "makePublic": "Make public",
     "makePrivate": "Make private",
-    "shareLink": "⬡ Copy link",
+    "shareLink": "Copy link",
     "deleteList": "Delete anthology",
     "deleteConfirm": "Delete this anthology? This cannot be undone.",
     "reorder": "Drag to reorder",

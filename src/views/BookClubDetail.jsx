@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useData } from '../contexts/DataContext';
 import { useRouter } from '../contexts/RouterContext';
 import { useAuth } from '../contexts/AuthContext';
-import { useT } from '../contexts/I18nContext';
+import { useT, useI18n } from '../contexts/I18nContext';
 import { supabase } from '../lib/api/supabase';
 import BookCover from '../components/BookCover';
 import ClubPolls from '../components/ClubPolls';
@@ -14,17 +14,26 @@ import { fetchTitlesByUserId, titleLabel } from '../lib/achievements/readerRanks
 import Avatar from '../components/Avatar';
 import BookMark from '../components/BookMark';
 import { useConfirm } from '../components/primitives/ConfirmDialog';
+import Breadcrumb from '../components/Breadcrumb';
+import { parseIsoDate } from '../lib/util/dates';
+import { rowLinkProps } from '../lib/util/a11y';
 
 function SessionCard({ session, onClick, t }) {
+  const { lang } = useI18n();
   const now = new Date();
-  const start = new Date(session.starts_at);
-  const end = new Date(session.ends_at);
+  // starts_at / ends_at are dates: read as the reader's calendar days.
+  const start = parseIsoDate(session.starts_at) || new Date(session.starts_at);
+  const endDay = parseIsoDate(session.ends_at) || new Date(session.ends_at);
+  // The last day counts in full: active until 23:59:59 local, not 00:00.
+  const end = new Date(endDay.getFullYear(), endDay.getMonth(), endDay.getDate(), 23, 59, 59);
   const isActive = now >= start && now <= end;
   const isPast = now > end;
-  const fmtDate = (d) => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  // In the app's language, not the browser's (the dates printed in English
+  // for a Spanish reader on an English browser).
+  const fmtDate = (d) => (parseIsoDate(d) || new Date(d)).toLocaleDateString(lang, { month: 'short', day: 'numeric', year: 'numeric' });
 
   return (
-    <div className="session-card" onClick={onClick}>
+    <div className="session-card" {...rowLinkProps(onClick)}>
       <div className="session-card__head">
         {session.book?.cover_url && (
           <div className="session-card__cover--placeholder">
@@ -39,7 +48,7 @@ function SessionCard({ session, onClick, t }) {
         {isPast && <span className="session-card__status session-card__status--past">{t('clubs.sessionPast')}</span>}
       </div>
       <div className="club-member-progress-label">
-        {fmtDate(session.starts_at)} — {fmtDate(session.ends_at)}
+        {t('clubs.sessionDates', { start: fmtDate(session.starts_at), end: fmtDate(session.ends_at) })}
       </div>
     </div>
   );
@@ -133,7 +142,12 @@ export default function BookClubDetail() {
   if (!detail) {
     return (
       <>
-        <div className="breadcrumb"><a onClick={() => go('book-clubs')}>{t('clubs.createBreadcrumb')}</a></div>
+        <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'clubs', node: <button type="button" onClick={() => go('book-clubs')}>{t('clubs.createBreadcrumb')}</button> },
+        ]}
+      />
         <div className="empty-state">
           <div className="ornament"><BookMark animate /></div>
           <div className="empty-state-title">{t('clubs.clubNotFound')}</div>
@@ -153,12 +167,15 @@ export default function BookClubDetail() {
 
   return (
     <>
-      <div className="breadcrumb">
-        <a onClick={() => go('book-clubs')}>{t('clubs.createBreadcrumb')}</a> · {club.name}
-      </div>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'clubs', node: <button type="button" onClick={() => go('book-clubs')}>{t('clubs.createBreadcrumb')}</button> },
+          { key: 'club', node: club.name },
+        ]}
+      />
 
       <div className="page-head">
-        <div className="page-head__eyebrow">{isAdmin ? t('clubs.detailAdminBadge') : t('clubs.memberBadge')}</div>
         <h1 className="page-head__title">{club.name}</h1>
         {club.description && <p className="club-form__desc">{club.description}</p>}
         {genres?.length > 0 && (
@@ -175,7 +192,7 @@ export default function BookClubDetail() {
             join link above stays the path for private invitations. */}
         {club.visibility === 'public' && (
           <button className="btn-tertiary btn--sm" onClick={() => setShareOpen(true)}>
-            ↗ {t('share.shareClub')}
+            {t('share.shareClub')}
           </button>
         )}
         {isAdmin && (
@@ -189,18 +206,18 @@ export default function BookClubDetail() {
 
       {activeSession && (
         <div className="db-section">
-          <div className="session-section-label">
+          <h2 className="session-section-label">
             {t('clubs.currentSession')}
-          </div>
+          </h2>
           <SessionCard session={activeSession} onClick={() => go('session-detail', { sessionId: activeSession.id })} t={t} />
         </div>
       )}
 
       <section className="db-section">
         <div className="club-card__head">
-          <div className="session-section-label">
+          <h2 className="session-section-label">
             {activeSession ? t('clubs.pastSessions') : t('clubs.sessions')}
-          </div>
+          </h2>
           {isAdmin && <button className="btn-tertiary btn--sm" onClick={() => go('session-create', { clubId })}>{t('clubs.newSessionBtn')}</button>}
         </div>
         {(activeSession ? otherSessions : sessions).length === 0 ? (
@@ -225,9 +242,9 @@ export default function BookClubDetail() {
       />
 
       <section className="db-section">
-        <div className="session-section-label">
+        <h2 className="session-section-label">
           {t('clubs.membersSection', { count: members?.length ?? 0 })}
-        </div>
+        </h2>
         <div className="pf-series-list">
           {(members || []).map((m) => {
             const isSelf = m.user_id === user?.id;
@@ -240,7 +257,7 @@ export default function BookClubDetail() {
                   {titleLabel(titlesByUserId[m.user_id], t) && (
                     <span className="reader-title reader-title--inline">{titleLabel(titlesByUserId[m.user_id], t)}</span>
                   )}
-                  {isSelf && <span className="lv-hl-muted">{t('clubs.you')}</span>}
+                  {isSelf && <span className="lv-hl-muted">{' '}{t('clubs.you')}</span>}
                 </div>
                 <span className={`club-card__badge${m.role === 'admin' ? ' club-card__badge--active' : ''}`}>
                   {m.role === 'admin' ? t('clubs.roleAdmin') : t('clubs.roleMember')}

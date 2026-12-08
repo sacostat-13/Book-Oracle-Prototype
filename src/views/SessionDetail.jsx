@@ -13,10 +13,12 @@ import BookCover from '../components/BookCover';
 import ProgressUpdateModal from '../components/ProgressUpdateModal';
 import SessionDiscussion from '../components/SessionDiscussion';
 import Modal from '../components/primitives/Modal';
-import { useT } from '../contexts/I18nContext';
+import { useT, useI18n } from '../contexts/I18nContext';
 import Avatar from '../components/Avatar';
 import BookMark from '../components/BookMark';
 import BookThumb from '../components/BookThumb';
+import Breadcrumb from '../components/Breadcrumb';
+import { parseIsoDate } from '../lib/util/dates';
 
 // ── Shared sub-components ─────────────────────────────────────────────────────
 
@@ -47,8 +49,8 @@ function MemberProgressRow({ member }) {
               </div>
               <div className="club-member-progress-label">
                 {member.pages_read > 0
-                  ? `${member.pages_read} / ${totalPages} pages${pct !== null ? ` · ${pct}%` : ''}${finished ? ' · ✓ Finished' : ''}`
-                  : `0 / ${totalPages} pages — not started`}
+                  ? [t('sessions.memberPages', { read: member.pages_read, total: totalPages }), pct !== null && `${pct}%`, finished && t('sessions.memberFinished')].filter(Boolean).join(', ')
+                  : t('sessions.memberNotStarted', { total: totalPages })}
               </div>
             </div>
           ) : (
@@ -117,9 +119,6 @@ function EditSessionModal({ session, book, onSave, onClose }) {
 
   return (
     <Modal onClose={onClose} dismissible={!saving} label={t('sessions.editTitle')}>
-      <div className="rating-modal__eyebrow">
-        {t('sessions.editEyebrow', { clubName: 'Admin' })}
-      </div>
       <h2 className="rating-modal__title">
         {t('sessions.editTitle')}
       </h2>
@@ -211,6 +210,7 @@ function EditSessionModal({ session, book, onSave, onClose }) {
 
 export default function SessionDetail() {
   const t = useT();
+  const { lang } = useI18n();
   const { state, updateReadingProgress, startReading, showToast, showShareMoment } = useData();
   const { go, route } = useRouter();
   const { user } = useAuth();
@@ -247,7 +247,12 @@ export default function SessionDetail() {
   if (!detail) {
     return (
       <>
-        <div className="breadcrumb"><a onClick={() => go('book-clubs')}>{t('clubs.createBreadcrumb')}</a></div>
+        <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'clubs', node: <button type="button" onClick={() => go('book-clubs')}>{t('clubs.createBreadcrumb')}</button> },
+        ]}
+      />
         <div className="empty-state">
           <div className="ornament"><BookMark animate /></div>
           <div className="empty-state-title">{t('sessions.sessionNotFound')}</div>
@@ -264,13 +269,17 @@ export default function SessionDetail() {
   const club = (state.clubs || []).find((c) => c.id === clubId);
 
   const now = new Date();
-  const start = new Date(session.starts_at);
-  const end = new Date(session.ends_at);
+  // Date columns, read as the reader's calendar days; the last day counts
+  // in full (until 23:59:59 local). As UTC midnights, a session opened at
+  // 18:00 the evening before in Costa Rica and closed before its last day.
+  const start = parseIsoDate(session.starts_at) || new Date(session.starts_at);
+  const endDay = parseIsoDate(session.ends_at) || new Date(session.ends_at);
+  const end = new Date(endDay.getFullYear(), endDay.getMonth(), endDay.getDate(), 23, 59, 59);
   const isActive = now >= start && now <= end;
   const isPast = now > end;
 
   const fmtDate = (d) =>
-    new Date(d).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+    (parseIsoDate(d) || new Date(d)).toLocaleDateString(lang, { month: 'long', day: 'numeric', year: 'numeric' });
 
   const myProgress = (progress || []).find((m) => m.user_id === user?.id);
   const iAmReading = myProgress?.is_reading;
@@ -331,11 +340,14 @@ export default function SessionDetail() {
 
   return (
     <>
-      <div className="breadcrumb">
-        <a onClick={() => go('book-clubs')}>Book Clubs</a>
-        {club && <> · <a onClick={() => go('book-club-detail', { clubId })}>{club.name}</a></>}
-        {' · '}{t('sessions.detailBreadcrumb')}
-      </div>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'clubs', node: <button type="button" onClick={() => go('book-clubs')}>{t('clubs.createBreadcrumb')}</button> },
+          club && { key: 'club', node: <button type="button" onClick={() => go('book-club-detail', { clubId })}>{club.name}</button> },
+          { key: 'here', node: t('sessions.detailBreadcrumb') },
+        ]}
+      />
 
       {/* Book header */}
       <div className="session-hero">
@@ -355,7 +367,7 @@ export default function SessionDetail() {
             </div>
           )}
           <div className="session-hero__meta">
-            {fmtDate(session.starts_at)} — {fmtDate(session.ends_at)}
+            {t('clubs.sessionDates', { start: fmtDate(session.starts_at), end: fmtDate(session.ends_at) })}
             {book.pages ? ` · ${book.pages} pages` : ''}
           </div>
           {/* v0.43: once the session has ended, offer the "session done"
@@ -375,7 +387,7 @@ export default function SessionDetail() {
                   : window.location.origin,
               })}
             >
-              ↗ {t('share.shareSessionDone')}
+              {t('share.shareSessionDone')}
             </button>
           )}
         </div>

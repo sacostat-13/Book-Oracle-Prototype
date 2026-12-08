@@ -509,7 +509,7 @@
     "timeline": "{count} meses",
     "viewBooks": "{count} libros",
     "copyPlan": "Copiar este pasaje",
-    "planCopied": "Pasaje copiado a tu cuenta ✓",
+    "planCopied": "Pasaje copiado a tu cuenta",
     "yourPlan": "Tu pasaje",
     "readingPlanBreadcrumb": "Pasaje",
     "openSeriesFrom": "Abrir saga",
@@ -596,7 +596,7 @@
     "privateBadge": "Privada",
     "bookCount": "{count} libros",
     "openList": "Abrir",
-    "shareList": "⬡ Copiar enlace",
+    "shareList": "Copiar enlace",
     "linkCopied": "Copiado",
     "makePublic": "Hacer pública",
     "makePrivate": "Hacer privada",
@@ -1365,7 +1365,7 @@
     "creating": "Creando…",
     "createButton": "Crear club",
     "detailAdminBadge": "Sos administradora",
-    "copyJoinLink": "⬡ Copiar enlace de unión",
+    "copyJoinLink": "Copiar enlace de unión",
     "linkCopied": "Copiado",
     "newSession": "Nueva sesión",
     "regenerateLink": "Nuevo enlace",
@@ -1379,7 +1379,7 @@
     "noSessionsAdmin": "Todavía no hay sesiones. Creá una para empezar.",
     "noSessions": "Todavía no hay sesiones.",
     "newSessionBtn": "Nueva sesión",
-    "membersSection": "Miembros · {count}",
+    "membersSection": "Miembros ({count})",
     "anonymousReader": "Lectora anónima",
     "you": "(vos)",
     "makeAdmin": "Hacer admin",
@@ -1463,7 +1463,8 @@
       "filtersTitle": "Filtrar clubes",
       "clearFilters": "Limpiar todo",
       "filtersDone": "Listo"
-    }
+    },
+    "sessionDates": "Del {start} al {end}"
   },
   "sessions": {
     "breadcrumbNew": "Nueva Sesión",
@@ -1499,7 +1500,7 @@
     "notStarted": "0 / {total} páginas — sin empezar",
     "pagesRead": "{read} / {total} páginas",
     "pagesReadPct": "{read} / {total} páginas · {pct}%",
-    "pagesFinished": "{read} / {total} páginas · ✓ Terminado",
+    "pagesFinished": "{read} de {total} páginas, terminado",
     "pagesNoTotal": "{count} páginas leídas",
     "pagesNoTotalYet": "Leyendo — aún sin recuento de páginas",
     "editSession": "Editar sesión",
@@ -1517,7 +1518,10 @@
     "backToClubs": "Volver a clubs",
     "loadingSession": "Cargando sesión…",
     "saveBookError": "No se pudo guardar el libro — intentá de nuevo",
-    "createPageTitle": "Nueva <span class=\"accent\">sesión</span>"
+    "createPageTitle": "Nueva <span class=\"accent\">sesión</span>",
+    "memberPages": "{read} de {total} páginas",
+    "memberFinished": "terminado",
+    "memberNotStarted": "Sin empezar, {total} páginas"
   },
   "discussion": {
     "questionsLabel": "Preguntas de debate",
@@ -1911,7 +1915,7 @@
     "emptyList": "Todavía no hay libros en esta antología.",
     "makePublic": "Hacer pública",
     "makePrivate": "Hacer privada",
-    "shareLink": "⬡ Copiar enlace",
+    "shareLink": "Copiar enlace",
     "deleteList": "Eliminar antología",
     "deleteConfirm": "¿Eliminar esta antología? No se puede deshacer.",
     "reorder": "Arrastrá para reordenar",

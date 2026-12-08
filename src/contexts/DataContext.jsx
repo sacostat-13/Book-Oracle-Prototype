@@ -1763,7 +1763,9 @@ export function DataProvider({ children }) {
         return null;
       }
 
-      const today = new Date().toISOString().slice(0, 10);
+      // The reader's calendar day (was the UTC day: after 18:00 in Costa Rica
+      // a book finished tonight was stamped tomorrow).
+      const today = localDayKey(new Date());
       // v0.65: honour a date the reader actually chose.
       //
       // RatingModal has offered a "Finished on" field since v0.63 and BookCard

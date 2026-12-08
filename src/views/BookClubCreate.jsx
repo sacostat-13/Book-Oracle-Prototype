@@ -12,6 +12,7 @@ import { MOODS, moodTitleKey } from '../data/moods';
 import { useProLimits } from '../hooks/useProLimits';
 import ProGate from '../components/ProGate';
 import ChipToggleGroup from '../components/primitives/ChipToggleGroup';
+import Breadcrumb from '../components/Breadcrumb';
 
 export default function BookClubCreate() {
   const { createClub, state } = useData();
@@ -54,11 +55,14 @@ export default function BookClubCreate() {
 
   return (
     <>
-      <div className="breadcrumb">
-        <a onClick={() => go('book-clubs')}>{t('clubs.createBreadcrumb')}</a> · {t('clubs.createNewBreadcrumb')}
-      </div>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'clubs', node: <button type="button" onClick={() => go('book-clubs')}>{t('clubs.createBreadcrumb')}</button> },
+          { key: 'here', node: t('clubs.createNewBreadcrumb') },
+        ]}
+      />
       <div className="page-head">
-        <div className="page-head__eyebrow">{t('clubs.createEyebrow')}</div>
         <h1 className="page-head__title">{tNode('clubs.createPageTitle')}</h1>
         <p className="club-form__desc">
           {t('clubs.createSubtitle')}
