@@ -10,7 +10,7 @@ import OracleMissButton from '../components/OracleMissButton';
 import { fetchMissHint } from '../lib/oracle/oracleReadings'; // v0.72.2
 import { useOracleQuota } from '../contexts/OracleQuotaContext';
 import { OracleQuotaBadge, OracleQuotaWall } from '../components/OracleQuotaBadge';
-import { useT, useI18n, langDirective } from '../contexts/I18nContext';
+import { useT, useTNode, useI18n, langDirective } from '../contexts/I18nContext';
 import BookCard from '../components/BookCard';
 import GenreSelect from '../components/GenreSelect';
 import { buildTasteProfile } from '../lib/scoring/tasteProfile';
@@ -19,7 +19,8 @@ import { computeLocalMatch } from '../lib/scoring/localMatch';
 import { drawWeight } from '../lib/scoring/drawWeight';
 import { buildExcludeHint, buildShelfSignature, filterAlreadyKnown, REASON_INSTRUCTIONS, REPRESENTATION_INSTRUCTIONS } from '../lib/oracle/oraclePrompt';
 import { saveDraw, loadDraw } from '../lib/oracle/oracleDrawCache';
-import BookMark from '../components/BookMark';
+import Breadcrumb from '../components/Breadcrumb';
+import EmptyState from '../components/EmptyState';
 
 // v0.15 phase 2.6: copy pass — "categories" → "genres" throughout.
 // The Temperament dropdown now draws from Oracle genres (genresByBookId)
@@ -43,6 +44,7 @@ export default function OracleCategories({ onOpenBook }) {
   const { state, setOracleMode, showToast, vault, loadVault } = useData();
   const { go } = useRouter();
   const t = useT();
+  const tNode = useTNode();
   const { lang } = useI18n();
   const { quota, handleQuotaError, onCallSucceeded, confirmOracleCall } = useOracleQuota();
   const [genre, setGenre] = useState('all');
@@ -338,15 +340,15 @@ Return ONLY valid JSON in this format:
         const wishPool = usable(state.wishlist.filter(bookMatchesGenre));
 
         if (vaultPool.length > 0) {
-          showToast("Couldn't reach the AI. Drawing from the Vault instead.", true);
+          showToast(t('oracle.aiFallbackVault'), true);
           drawFrom(vaultPool);
         } else if (wishPool.length > 0) {
-          showToast("Couldn't reach the AI. Falling back to your wishlist.", true);
+          showToast(t('oracle.aiFallbackWishlist'), true);
           drawFrom(wishPool);
         } else {
           const anyVault = usable(v);
           showToast(
-            "Couldn't reach the AI, and nothing local matches that genre. Drawing from the Vault instead.",
+            t('oracle.aiFallbackVaultNoMatch'),
             true
           );
           drawFrom(anyVault.length > 0 ? anyVault : usable(state.wishlist));
@@ -369,45 +371,46 @@ Return ONLY valid JSON in this format:
 
   return (
     <>
-      <div className="breadcrumb">
-        <a onClick={() => go('dashboard')}>Dashboard</a> · <a onClick={() => go('oracle')}>Oracle</a> · By Genres
-      </div>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'home', node: <button type="button" onClick={() => go('dashboard')}>{t('nav.dashboard')}</button> },
+          { key: 'oracle', node: <button type="button" onClick={() => go('oracle')}>{t('oracle.forkEyebrow')}</button> },
+          { key: 'here', node: t('oracle.categoriesEyebrow') },
+        ]}
+      />
       <div className="page-head">
-        <div className="page-head__eyebrow">By genres</div>
-        <h1 className="page-head__title">Choose a <span className="accent">temperament</span></h1>
+        <h1 className="page-head__title">{tNode('oracle.categoriesPageTitle')}</h1>
         <p className="page-head__lead">
-          Three books drawn fresh, {sourceDesc}.
+          {t('oracle.categoriesSubtitle', { source: sourceDesc })}
         </p>
       </div>
 
       <div className="source-tabs">
-        <span className="source-tabs__label">Source:</span>
+        <span className="source-tabs__label">{t('oracle.sourceLabel')}</span>
         <button className={`source-tab${mode === 'wishlist' ? ' active' : ''}`} onClick={() => setMode('wishlist')}>
           <div className="source-tab__head">
-            <span className="source-tab__glyph"><BookMark /></span>
-            <span className="source-tab__title">My wishlist</span>
+            <span className="source-tab__title">{t('oracle.sourceMyWishlist')}</span>
           </div>
-          <div className="source-tab__sub">{state.wishlist.length} books</div>
+          <div className="source-tab__sub">{t('shelf.count', { count: state.wishlist.length })}</div>
         </button>
         <button className={`source-tab${mode === 'vault' ? ' active' : ''}`} onClick={() => setMode('vault')}>
           <div className="source-tab__head">
-            <span className="source-tab__glyph">☩</span>
-            <span className="source-tab__title">The Vault</span>
+            <span className="source-tab__title">{t('oracle.sourceVaultTitle')}</span>
           </div>
-          <div className="source-tab__sub">{vault ? `${vault.length} curated` : 'curated catalog'}</div>
+          <div className="source-tab__sub">{vault ? t('oracle.vaultCount', { count: vault.length }) : t('oracle.vaultSub')}</div>
         </button>
         <button className={`source-tab${mode === 'ai' ? ' active' : ''}`} onClick={() => setMode('ai')}>
           <div className="source-tab__head">
-            <span className="source-tab__glyph">✦</span>
-            <span className="source-tab__title">AI recommends</span>
+            <span className="source-tab__title">{t('oracle.sourceAITitle')}</span>
           </div>
-          <div className="source-tab__sub">may go beyond catalogs</div>
+          <div className="source-tab__sub">{t('oracle.sourceAISubCatalog')}</div>
         </button>
       </div>
 
       <section className="controls">
         <div className="field">
-          <label>Temperament</label>
+          <label>{t('oracle.temperament')}</label>
           {/* v0.63: was a native <select>. With the taxonomy at 136 entries the
               browser drew its option list pinned to the top of the window,
               detached from the field — an OS-level popup no CSS here could
@@ -418,7 +421,7 @@ Return ONLY valid JSON in this format:
             value={genre}
             onChange={setGenre}
             options={sourceGenres}
-            allLabel={`— All books ${sourceDesc} —`}
+            allLabel={t('oracle.allBooksSource', { source: sourceDesc })}
             placeholder={t('oracle.categoriesSearchGenres')}
             /* Headings, not selectable rows: the Oracle draws for one genre,
                and "draw me a Horror & the Uncanny" is not a question it can
@@ -436,19 +439,17 @@ Return ONLY valid JSON in this format:
         )}
       </section>
 
-      <section className="oracle-results-grid">
+      <ul className="oracle-results">
         {loading ? (
           <BookLoader
-            text="The oracle is divining…"
+            text={t('oracle.similarDivining')}
             spread
             genres={genre !== 'all' ? [sourceGenres.find((g) => g.norm === genre)?.name] : null}
           />
         ) : draw.length === 0 ? (
-          <div className="empty-state">
-            <div className="ornament"><BookMark animate /></div>
-            <div className="empty-state-title">Awaiting your choice</div>
-            <div className="empty-state-text">Select a temperament above and draw three books.</div>
-          </div>
+          <li className="oracle-results__empty">
+            <EmptyState title={t('oracle.awaitTitle')} body={t('oracle.awaitText')} />
+          </li>
         ) : (
           draw.map((b, i) => (
             <BookCard
@@ -459,7 +460,7 @@ Return ONLY valid JSON in this format:
             />
           ))
         )}
-      </section>
+      </ul>
       {!loading && draw.length > 0 && (
         <OracleMissButton surface="categories" books={draw} />
       )}

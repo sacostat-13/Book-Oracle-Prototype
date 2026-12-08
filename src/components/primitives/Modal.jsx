@@ -51,7 +51,7 @@ const cx = (...c) => c.filter(Boolean).join(' ');
  *        sections: no padding; a head / body / foot stack where only the body scrolls
  *                  (children use .modal-head/.modal-body/.modal-foot or .modal__head/__body/__actions).
  *        fullscreen: no panel chrome at all (camera scanner).
- * @param {boolean|'sm'} [props.brackets=true]  decorative corner brackets
+ * @param {boolean|'sm'} [props.brackets=false]  decorative corner brackets (v0.78: opt-in; design.md keeps ornament off working surfaces)
  * @param {string}   [props.className]        extra class on the panel
  * @param {string}   [props.overlayClassName] extra class on the backdrop
  * @param {React.ReactNode} props.children
@@ -63,7 +63,7 @@ export default function Modal({
   labelledBy,
   size = 'md',
   layout = 'card',
-  brackets = true,
+  brackets = false,
   className,
   overlayClassName,
   children,

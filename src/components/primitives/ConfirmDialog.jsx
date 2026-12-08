@@ -69,7 +69,7 @@ function ConfirmDialog({ title, message, confirmLabel, cancelLabel, danger = fal
   const t = useT();
   const headingId = useId();
   return (
-    <Modal onClose={() => onAnswer(false)} labelledBy={headingId} size="sm" brackets="sm">
+    <Modal onClose={() => onAnswer(false)} labelledBy={headingId} size="sm">
       {title ? (
         <>
           <h2 className="rating-modal__title" id={headingId}>{title}</h2>

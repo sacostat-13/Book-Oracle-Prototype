@@ -7,6 +7,7 @@ import { displayAuthor } from '../lib/book/bookHelpers';
 import { resolveGenreNames } from '../lib/genres/genreDisplay';
 import BookCover from './BookCover';
 import RatingModal from './RatingModal';
+import RowMenu from './shelf/RowMenu';
 
 // The Oracle's recommendation card.
 //
@@ -53,98 +54,58 @@ export default function BookCard({ book, reason, onClick }) {
     }
   }
 
+  // v0.78 (design.md, Phase 4): a result row, not a card. The Oracle's reason
+  // sits right under the title in its own voice (italic serif) — it is why
+  // this book is on the list. One visible action; the rest in the row menu.
+  const words = [
+    genreLabels.slice(0, 2).join(', '),
+    book.pp && t('shelf.pages', { count: book.pp }),
+    book.c && `${t('shelfFilters.complexity')}: ${t(`bookPage.proseLevels.${book.c}`)}`,
+  ].filter(Boolean);
+  const menu = settled ? [] : [
+    !inWish && { label: t('bookPage.addToWishlist'), onSelect: () => addToWishlist(book) },
+    { label: t('bookPage.alreadyRead'), onSelect: () => setRating(true) },
+  ].filter(Boolean);
+  const open = (e) => {
+    if (!onClick) return;
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) return;
+    e?.preventDefault();
+    onClick(e);
+  };
+
   return (
-    <div className="book-card">
-      <div className="book-card__row">
-        <div className="book-card__cover">
-          <BookCover title={book.t} author={book.a} coverUrl={book.coverUrl} />
-        </div>
-        <div className="book-card__body">
-          <div className="book-card__head">
-            <h3 className="book-card__title">{book.t}</h3>
-            <div className="book-card__badges">
-              {typeof book.match === 'number' && (
-                <span className="match-badge">{book.match}% {t('bookPage.match')}</span>
-              )}
-              {isVerified && (
-                <span className="bp-pill bp-pill--ro-gold" title="Curated · verified by our editors">
-                  ☩ {t('bookPage.verified')}
-                </span>
-              )}
-            </div>
-          </div>
-          <div className="book-card__author">{displayAuthor(book)}</div>
-
-          {/* Actions up front — the whole point of a recommendation card is
-              what you can do with it. Order is by how often it is the answer:
-              queue it, want it later, already read it, tell me more. */}
-          <div className="book-card__actions">
-            {settled ? (
-              <span className="book-card__state">{t('bookPage.inLibrary')}</span>
-            ) : (
-              <>
-                <button
-                  className={inNext ? 'btn-secondary' : 'btn-primary'}
-                  disabled={inNext || busy}
-                  onClick={() => addToReadNext(book)}
-                >
-                  {inNext ? t('bookPage.inNext') : t('bookPage.addToNext')}
-                </button>
-                <button
-                  className="btn-secondary"
-                  disabled={inWish || busy}
-                  onClick={() => addToWishlist(book)}
-                >
-                  {inWish ? t('bookPage.inWishlist') : t('bookPage.addToWishlist')}
-                </button>
-                <button
-                  className="btn-secondary"
-                  disabled={busy}
-                  onClick={() => setRating(true)}
-                >
-                  {t('bookPage.alreadyRead')}
-                </button>
-              </>
-            )}
-            {onClick && (
-              // A real anchor, so cmd/middle-click opens the book in a new tab
-              // instead of doing nothing. onClick still drives the in-app
-              // navigation the parent view wants (breadcrumb + snapshot).
-              <RouteLink
-                className="btn-tertiary book-card__more"
-                to="book-page"
-                params={{ bookKey: k }}
-                onClick={(e) => {
-                  // Let cmd/ctrl/shift/alt/middle clicks through to the href.
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                  e.preventDefault();
-                  onClick(e);
-                }}
-              >
-                {t('bookPage.seeMore')}
-              </RouteLink>
-            )}
-          </div>
-
-          {genreLabels.length > 0 && (
-            <div className="bp-meta">
-              {genreLabels.map((label) => (
-                <span key={label} className="chip">{label}</span>
-              ))}
-            </div>
-          )}
-          <div className="bp-meta">
-            {book.c && <span className="bp-pill">prose {'●'.repeat(book.c)}{'○'.repeat(5 - book.c)}</span>}
-            {book.p && <span className="bp-pill">depth {'●'.repeat(book.p)}{'○'.repeat(5 - book.p)}</span>}
-          </div>
-          {book.d && <p className="bp-description">{book.d}</p>}
-          {/* "The Oracle speaks" — the personalised why, in italic display type. */}
-          {reason && (
-            <p className="book-card__quote">— {reason}</p>
-          )}
-        </div>
+    <li className="book-card">
+      <div className="book-card__cover">
+        <BookCover title={book.t} author={book.a} coverUrl={book.coverUrl} />
       </div>
-
+      <div className="book-card__body">
+        <h3 className="book-card__title">
+          <RouteLink to="book-page" params={{ bookKey: k }} onClick={open}>{book.t}</RouteLink>
+        </h3>
+        <p className="book-card__author">
+          {displayAuthor(book)}
+          {typeof book.match === 'number' && <span className="book-card__match">{t('oracle.matchPct', { pct: book.match })}</span>}
+          {isVerified && <span className="book-card__match">{t('bookPage.verified')}</span>}
+        </p>
+        {reason && <p className="book-card__quote">{reason}</p>}
+        {words.length > 0 && <p className="book-card__meta">{words.join(', ')}</p>}
+        {book.d && <p className="book-card__desc">{book.d}</p>}
+      </div>
+      <div className="book-card__actions">
+        {settled ? (
+          <span className="book-card__state">{t('bookPage.inLibrary')}</span>
+        ) : (
+          <button
+            type="button"
+            className={inNext ? 'btn-secondary btn--sm' : 'btn-primary btn--sm'}
+            disabled={inNext || busy}
+            onClick={() => addToReadNext(book)}
+          >
+            {inNext ? t('bookPage.inNext') : t('bookPage.addToNext')}
+          </button>
+        )}
+        {menu.length > 0 && <RowMenu label={t('shelf.moreActions', { title: book.t })} items={menu} />}
+      </div>
       {/* v0.63.3. Marking a recommendation read goes through the same rating
           flow as finishing a book anywhere else, rather than filing it
           unrated. A book that lands in the library with no stars tells
@@ -160,6 +121,6 @@ export default function BookCard({ book, reason, onClick }) {
           onSkip={() => { handleRead(); }}
         />
       )}
-    </div>
+    </li>
   );
 }
