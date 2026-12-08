@@ -1053,7 +1053,10 @@ body.theme-parchment .lps-root {
 // ══ Act IV — The Companions ══════════════════════════════════════════════════
 .lps-companions {
   position: relative;
-  z-index: 2;
+  // Above .lps-thread (3): the thread is anchored to these cards and must pass
+  // BEHIND them, showing only in the gaps. At 2 the whole section, cards
+  // included, sat under it. The section has no background, so nothing else hides.
+  z-index: 4;
   max-width: 1200px;
   margin: 0 auto;
   padding: 10vh 6vw;
@@ -1116,7 +1119,10 @@ body.theme-parchment .lps-root {
 // ══ Act V — The Offering ═════════════════════════════════════════════════════
 .lps-offering {
   position: relative;
-  z-index: 2;
+  // Above .lps-thread (3): the thread is anchored to these cards and must pass
+  // BEHIND them, showing only in the gaps. At 2 the whole section, cards
+  // included, sat under it. The section has no background, so nothing else hides.
+  z-index: 4;
   padding: 12vh 6vw;
   max-width: 1000px;
   margin: 0 auto;

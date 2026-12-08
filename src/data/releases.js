@@ -31,6 +31,7 @@ export const RELEASES = [{
       'The app downloads about a quarter less on first load.',
       'Small labels across the app are easier to read, and disabled buttons now look disabled.',
       'Your passage on the Dashboard shows how many months it covers, instead of "undefined months".',
+      'On the home page, the gold thread runs behind the companion and plan cards again, not across them.',
     ],
     bodyEs: [
       'Pasar de una página a otra es más rápido: la página nueva aparece arriba de una, en lugar de que la anterior se desplace primero.',
@@ -39,6 +40,7 @@ export const RELEASES = [{
       'La app descarga cerca de un cuarto menos en la primera carga.',
       'Las etiquetas pequeñas de toda la app se leen mejor, y los botones desactivados ahora se ven desactivados.',
       'Tu pasaje en el Panel muestra cuántos meses abarca, en lugar de "undefined months".',
+      'En la página de inicio, el hilo dorado vuelve a pasar por detrás de las tarjetas de compañeros y de planes, no por encima.',
     ],
   },
   {

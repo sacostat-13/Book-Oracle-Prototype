@@ -41,6 +41,8 @@ Measured on a throttled connection (150 ms latency) with a 300-book library, tim
 ## Fixes
 - The Dashboard's Passages line read "4 books · undefined months": it read `plan.timeline`, which no plan has. It now derives months from the books' `month` values, as PlanView does, using `plans.summaryMonths`/`summaryBooks`. `dashboard.planMeta` is removed.
 
+- Landing: the gold thread drew over the companion tiles and the Offering cards. `.lps-companions` and `.lps-offering` were stacking contexts at `z-index: 2`, under `.lps-thread` (3), so their cards could never rise above it. Both sections are now at 4, like `.lps-claim`. They have no background, so the thread still shows in the gaps between cards.
+
 ## Files
 `src/lib/router/pages.js` (new), `src/components/NavProgress.jsx` (new), `src/styles/components/_nav-progress.scss` (new), `src/hooks/useRenderBudget.js` (new), `src/data/version.js` (new), `src/contexts/RouterContext.jsx`, `src/App.jsx`, `src/components/Nav.jsx`, `src/components/BookLoader.jsx`, `src/components/ImportProgressToast.jsx`, `src/views/Library.jsx`, `src/views/Dashboard.jsx`, `src/contexts/DataContext.jsx`, `vite.config.js`, styles across components/pages, i18n.
 
