@@ -29,6 +29,8 @@ import AddBooksChooser from '../components/AddBooksChooser';
 import BookMark from '../components/BookMark';
 import StarRating from '../components/primitives/StarRating';
 import CoverThumb from '../components/CoverThumb';
+import Folio, { readingProgress } from '../components/Folio';
+import { ReadingLog, LogRow } from '../components/ReadingLog';
 
 const FEED_PAGE_SIZE = 5;
 
@@ -153,35 +155,6 @@ function WidgetShell({ label, className, actions, children }) {
 // The book in hand leads the page. Progress is set as a folio, the page number a
 // printed book carries ("p. 112 of 288"), over a hairline rule that fills.
 
-function readingProgress(b, editions) {
-  const ed = editions?.[b.bookId];
-  const audio = isAudioEdition(ed);
-  const total = audio ? effectiveMinutes(ed) : effectivePages(b, ed);
-  const done = audio ? Number(b.progressMinutes) || 0 : Number(b.pagesRead) || 0;
-  const pct = total ? Math.min(100, Math.round((done / total) * 100)) : null;
-  return { audio, done, total, pct };
-}
-
-function Folio({ progress, t }) {
-  const { audio, done, total, pct } = progress;
-  if (pct === null) return null;
-  return (
-    <div className="db-folio">
-      <div className="db-folio__line">
-        <span className="db-folio__text">
-          {audio
-            ? t('dashboard.crProgressAudio', { read: formatMinutes(done), total: formatMinutes(total) })
-            : t('dashboard.crProgress', { read: done, total })}
-        </span>
-        <span className="db-folio__pct">{pct}%</span>
-      </div>
-      <div className="db-folio__rule" aria-hidden="true">
-        <span className="db-folio__fill" style={{ '--folio': pct / 100 }} />
-      </div>
-    </div>
-  );
-}
-
 // Only the lead book (the most recently started) sits on the desk beside the
 // Spark, so the two cards keep one height however many books are open. The
 // rest go to "Also reading", a full-width list right under the desk.
@@ -198,7 +171,7 @@ function CurrentlyReadingWidget({ book: b, editions, onOpenBook, t }) {
             <button type="button" className="db-book__title-link" onClick={open}>{b.t}</button>
           </h3>
           {b.a && <p className="db-book__author">{b.a}</p>}
-          <Folio progress={readingProgress(b, editions)} t={t} />
+          <Folio progress={readingProgress(b, editions)} />
           {started && (
             <p className="db-book__since">{t('dashboard.crStarted', { when: lowerFirst(relativeDay(started, t)) })}</p>
           )}
@@ -226,7 +199,7 @@ function AlsoReadingWidget({ books, editions, onOpenBook, t }) {
                   <button type="button" className="db-book__title-link" onClick={open}>{b.t}</button>
                 </h3>
                 {b.a && <p className="db-also__author">{b.a}</p>}
-                <Folio progress={readingProgress(b, editions)} t={t} />
+                <Folio progress={readingProgress(b, editions)} size="sm" />
               </div>
             </li>
           );
@@ -822,40 +795,12 @@ function QuickActionsWidget({ go, t }) {
 // (Letterboxd's diary, the StoryGraph journal): the date in its own column,
 // written once per day, then the book, then the rating. Columns use the width;
 // the order never wraps sideways.
-// Today and yesterday in words; after that the date itself, as a diary would
-// write it ("23 nov", with the year once it is not this year). Relative labels
-// repeat ("2w ago" on two different days), which a log cannot afford.
-function logDate(dateStr, t, lang) {
-  const d = new Date(dateStr);
-  const diff = Math.floor((Date.now() - d) / 86400000);
-  if (diff === 0) return t('dashboard.today');
-  if (diff === 1) return t('dashboard.yesterday');
-  const opts = { month: 'short', day: 'numeric' };
-  if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
-  return d.toLocaleDateString(lang, opts);
-}
-
-function LogRow({ date, prevDate, thumb, meta, onClick, t, lang, children }) {
-  const newDay = dayKey(date) !== (prevDate ? dayKey(prevDate) : null);
-  return (
-    <li
-      className={`db-log__row${newDay ? ' db-log__row--day' : ''}${onClick ? ' db-log__row--link' : ''}`}
-      onClick={onClick}
-    >
-      <span className="db-log__date">{newDay ? logDate(date, t, lang) : ''}</span>
-      <span className="db-log__thumb">{thumb}</span>
-      <div className="db-log__text">{children}</div>
-      <span className="db-log__meta">{meta}</span>
-    </li>
-  );
-}
-
 function BookLine({ verb, b, t }) {
   return (
-    <p className="db-log__line">
-      <span className="db-log__verb">{verb}</span>{' '}
-      <cite className="db-log__title">{b.t}</cite>
-      {b.a && <span className="db-log__author"> {t('dashboard.feedBy')} {b.a}</span>}
+    <p className="reading-log__line">
+      <span className="reading-log__verb">{verb}</span>{' '}
+      <cite className="reading-log__title">{b.t}</cite>
+      {b.a && <span className="reading-log__author"> {t('dashboard.feedBy')} {b.a}</span>}
     </p>
   );
 }
@@ -870,11 +815,11 @@ function feedRowProps(ev, { onOpenBook, go, t }) {
       meta: null,
       body: (
         <>
-          <p className="db-log__line">
-            <span className="db-log__verb">{t('dashboard.feedPlanCreated')}</span>{' '}
-            <span className="db-log__name">{plan.title || t('dashboard.untitledPlan')}</span>
+          <p className="reading-log__line">
+            <span className="reading-log__verb">{t('dashboard.feedPlanCreated')}</span>{' '}
+            <span className="reading-log__name">{plan.title || t('dashboard.untitledPlan')}</span>
           </p>
-          <p className="db-log__sub">
+          <p className="reading-log__sub">
             {t('dashboard.planMeta', { count: (plan.books || []).length, months: plan.timeline })}
           </p>
         </>
@@ -889,14 +834,14 @@ function feedRowProps(ev, { onOpenBook, go, t }) {
       meta: null,
       body: (
         <>
-          <p className="db-log__line">
-            <span className="db-log__verb">{t('dashboard.feedAddedMany', { count: books.length })}</span>
+          <p className="reading-log__line">
+            <span className="reading-log__verb">{t('dashboard.feedAddedMany', { count: books.length })}</span>
           </p>
-          <div className="db-log__covers">
+          <div className="reading-log__covers">
             {books.slice(0, 8).map((b, i) => (
               <CoverThumb key={i} book={b} width={30} height={45} onClick={(e) => { e.stopPropagation(); onOpenBook?.(b); }} />
             ))}
-            {books.length > 8 && <span className="db-log__more">+{books.length - 8}</span>}
+            {books.length > 8 && <span className="reading-log__more">+{books.length - 8}</span>}
           </div>
         </>
       ),
@@ -910,7 +855,7 @@ function feedRowProps(ev, { onOpenBook, go, t }) {
     onClick: () => onOpenBook?.(b),
     thumb: <CoverThumb book={b} width={30} height={45} />,
     meta: ev.type === 'finished'
-      ? (b.rating ? <StarRating className="db-log__stars" value={b.rating} showEmpty /> : b.g ? <span className="db-log__tag">{b.g}</span> : null)
+      ? (b.rating ? <StarRating className="reading-log__stars" value={b.rating} showEmpty /> : b.g ? <span className="reading-log__tag">{b.g}</span> : null)
       : null,
     body: <BookLine verb={verb} b={b} t={t} />,
   };
@@ -933,7 +878,7 @@ function FeedWidget({ state, onOpenBook, go, t, lang, title }) {
         </div>
       ) : (
         <>
-          <ol className="db-log">
+          <ReadingLog>
             {visible.map((ev, i) => {
               const row = feedRowProps(ev, { onOpenBook, go, t });
               return (
@@ -943,7 +888,7 @@ function FeedWidget({ state, onOpenBook, go, t, lang, title }) {
                 </LogRow>
               );
             })}
-          </ol>
+          </ReadingLog>
           {hasMore && (
             <button className="db-link feed-load-more"
               onClick={() => setVisibleCount((c) => c + FEED_PAGE_SIZE)}>
@@ -1092,7 +1037,7 @@ function FriendsFeedWidget({ userId, hasFriends, go, t, lang, scope = 'both' }) 
       ) : events.length === 0 ? (
         <p className="db-ff-empty-text">{t('dashboard.friendsFeedEmpty')}</p>
       ) : (
-        <ol className="db-log">
+        <ReadingLog>
           {events.map((ev, i) => {
             // getFollowingFeedEvents names the person `reader`; this widget read
             // `friend`, so every row showed "?" with an empty avatar.
@@ -1106,19 +1051,19 @@ function FriendsFeedWidget({ userId, hasFriends, go, t, lang, scope = 'both' }) 
                 onClick={openBook}
                 thumb={ev.book ? <CoverThumb book={ev.book} width={30} height={45} /> : null}
                 meta={ev.type === 'finished' && ev.book?.rating
-                  ? <StarRating className="db-log__stars" value={ev.book.rating} showEmpty /> : null}>
-                <p className="db-log__line">
-                  <button type="button" className="db-log__person" onClick={openFriend}>
+                  ? <StarRating className="reading-log__stars" value={ev.book.rating} showEmpty /> : null}>
+                <p className="reading-log__line">
+                  <button type="button" className="reading-log__person" onClick={openFriend}>
                     <FriendAvatar friend={person} size={22} />
-                    <span className="db-log__name">{friendLabel}</span>
+                    <span className="reading-log__name">{friendLabel}</span>
                   </button>{' '}
-                  <span className="db-log__verb">{verb}</span>{' '}
-                  <cite className="db-log__title">{ev.book?.t}</cite>
+                  <span className="reading-log__verb">{verb}</span>{' '}
+                  <cite className="reading-log__title">{ev.book?.t}</cite>
                 </p>
               </LogRow>
             );
           })}
-        </ol>
+        </ReadingLog>
       )}
     </WidgetShell>
   );

@@ -394,16 +394,7 @@
 // Library / Wishlist row list + view toggle + page-head eyebrow.
 // Reuses existing tokens only — no new colors, radii, or fonts introduced.
 
-// Eyebrow line above page-head__title ("Dashboard · Library")
-.page-head__eyebrow {
-  @include tokens.ro-type(overline);
-  font-size: 11px;
-  color: var(--ro-muted);
-
-  span {
-    color: var(--ro-gold);
-  }
-}
+// .page-head__eyebrow lives in _global.scss with the rest of the page header.
 
 // Toolbar filter cluster (search + two selects) — sits to the left of lv-chips
 .lv-toolbar__filters {

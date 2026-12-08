@@ -22,20 +22,7 @@
   border-radius: var(--ro-radius-lg);
 }
 
-// The quiet label: body face, a step smaller, muted, sentence case.
-%label {
-  font-family: var(--ro-font-body);
-  font-size: 14px;
-  line-height: 1.35;
-  color: var(--ro-muted);
-}
-
-%focus-ring {
-  &:focus-visible {
-    outline: 2px solid var(--ro-gold);
-    outline-offset: 3px;
-  }
-}
+// Labels and focus rings: tokens.ro-label / tokens.ro-focus-ring (shared).
 
 // A filled rule that grows with transform, never width.
 %rule-fill {
@@ -52,7 +39,7 @@
 
 // Text-styled action: names where it goes, no arrow.
 .db-link {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   align-self: flex-start;
   padding: 4px 0;
   border: 0;
@@ -193,7 +180,7 @@
 }
 
 .db-hero__level {
-  @extend %label;
+  @include tokens.ro-label;
   margin: var(--ro-space-2) 0 0;
   font-size: 16px;
 }
@@ -209,7 +196,7 @@
 }
 
 .db-ledger__item {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -254,7 +241,7 @@
 }
 
 .db-ledger__label {
-  @extend %label;
+  @include tokens.ro-label;
   transition: color .15s;
 }
 
@@ -264,7 +251,7 @@
 }
 
 .db-hero__settings {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   width: 40px;
   height: 40px;
   border-radius: var(--ro-radius-md);
@@ -335,7 +322,7 @@
 }
 
 .db-book__title-link {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   padding: 0;
   border: 0;
   background: none;
@@ -356,53 +343,13 @@
   color: var(--ro-text-2);
 }
 
-// The folio: progress as a page number.
-.db-folio {
-  width: 100%;
-  margin-top: var(--ro-space-5);
-}
-
-.db-folio__line {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--ro-space-3);
-}
-
-.db-folio__text {
-  font-family: var(--ro-font-body);
-  font-variant-numeric: oldstyle-nums proportional-nums;
-  font-size: 18px;
-  color: var(--ro-text);
-}
-
-.db-folio__pct {
-  @extend %label;
-  font-variant-numeric: tabular-nums;
-}
-
-.db-folio__rule {
-  position: relative;
-  height: 2px;
-  margin-top: var(--ro-space-2);
-  border-radius: var(--ro-radius-pill);
-  background: var(--ro-ring-track);
-  overflow: hidden;
-}
-
-.db-folio__fill {
-  @extend %rule-fill;
-  background: var(--ro-gold);
-  transform: scaleX(var(--folio, 0));
-}
-
 .db-book__since {
-  @extend %label;
+  @include tokens.ro-label;
   margin: var(--ro-space-2) 0 0;
 }
 
 .db-book__open {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   margin-top: auto;
 }
 
@@ -436,14 +383,6 @@
 
   > .cover-thumb {
     flex-shrink: 0;
-  }
-
-  .db-folio {
-    margin-top: var(--ro-space-2);
-  }
-
-  .db-folio__text {
-    font-size: 16px;
   }
 }
 
@@ -501,7 +440,7 @@
 }
 
 .db-spark__draw {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
 }
 
 .db-spark__result {
@@ -530,7 +469,7 @@
 }
 
 .db-spark__result-link {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   padding: 0;
   border: 0;
   background: none;
@@ -567,7 +506,7 @@
 }
 
 .db-spark__loading-label {
-  @extend %label;
+  @include tokens.ro-label;
 }
 
 .db-spark__empty {
@@ -606,7 +545,7 @@
 }
 
 .db-links__item {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   width: 100%;
   height: 100%;
   display: flex;
@@ -632,7 +571,7 @@
 }
 
 .db-links__sub {
-  @extend %label;
+  @include tokens.ro-label;
 }
 
 // ── Add books chooser — v0.71 ─────────────────────────────────────────────────
@@ -668,7 +607,7 @@
 }
 
 .db-add__intro {
-  @extend %label;
+  @include tokens.ro-label;
   margin-top: var(--ro-space-2);
 }
 
@@ -680,7 +619,7 @@
 }
 
 .db-add__option {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -713,7 +652,7 @@
 }
 
 .db-add__sub {
-  @extend %label;
+  @include tokens.ro-label;
   font-size: 13px;
 }
 
@@ -742,7 +681,7 @@
 }
 
 .db-stats__label {
-  @extend %label;
+  @include tokens.ro-label;
   font-size: 15px;
 }
 
@@ -798,7 +737,7 @@
 }
 
 .db-goal__edit {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -874,7 +813,7 @@
 }
 
 .db-goal__genres-label {
-  @extend %label;
+  @include tokens.ro-label;
   margin-bottom: var(--ro-space-1);
 }
 
@@ -928,7 +867,7 @@
 // v0.59: explains a low year-count when the library is full of undated
 // imports. Without it, "0 of 30" after a 500-book import reads as a bug.
 .db-goal__undated {
-  @extend %label;
+  @include tokens.ro-label;
   font-size: 13px;
   margin-top: var(--ro-space-2);
 }
@@ -942,7 +881,7 @@
 }
 
 .db-series-row {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   display: flex;
   align-items: center;
   gap: var(--ro-space-4);
@@ -1000,7 +939,7 @@
 }
 
 .db-series-meta {
-  @extend %label;
+  @include tokens.ro-label;
 }
 
 // ── Reading streak ────────────────────────────────────────────────────────────
@@ -1031,7 +970,7 @@
 }
 
 .db-streak__unit {
-  @extend %label;
+  @include tokens.ro-label;
   margin-top: var(--ro-space-1);
 }
 
@@ -1043,7 +982,7 @@
 }
 
 .db-streak__sub {
-  @extend %label;
+  @include tokens.ro-label;
   margin-top: var(--ro-space-2);
 }
 
@@ -1058,7 +997,7 @@
 
 .db-plan-row,
 .db-club-row {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   display: flex;
   align-items: center;
   gap: var(--ro-space-4);
@@ -1083,7 +1022,7 @@
 }
 
 .db-plan-current-label {
-  @extend %label;
+  @include tokens.ro-label;
   color: var(--ro-gold-text);
   margin-bottom: 2px;
 }
@@ -1102,7 +1041,7 @@
 
 .db-plan-meta,
 .db-club-meta {
-  @extend %label;
+  @include tokens.ro-label;
   margin-top: 2px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1179,19 +1118,19 @@
 }
 
 .db-club-avatars__more {
-  @extend %label;
+  @include tokens.ro-label;
   font-size: 13px;
   white-space: nowrap;
 }
 
 // ── Kindred reading (friends feed) ────────────────────────────────────────────
 .db-ff-time {
-  @extend %label;
+  @include tokens.ro-label;
   font-size: 13px;
 }
 
 .db-ff-refresh {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   background: none;
   border: 1px solid var(--ro-border-strong);
   border-radius: var(--ro-radius-sm);
@@ -1249,181 +1188,6 @@
   font-weight: 600;
   line-height: 1;
   color: var(--ro-text-2);
-}
-
-// ── Reading log (My activity, Kindred reading) ────────────────────────────────
-// A diary, read top to bottom: date column (written once per day), cover, the
-// line, the rating. Rules separate days, not every row.
-.db-log {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--ro-border);
-}
-
-.db-log__row {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
-  grid-template-areas:
-    "date date date"
-    "thumb text meta";
-  column-gap: var(--ro-space-4);
-  align-items: center;
-  padding: var(--ro-space-2) 0;
-
-  @include tokens.ro-up(tablet) {
-    grid-template-columns: 9rem 30px minmax(0, 1fr) auto;
-    grid-template-areas: "date thumb text meta";
-  }
-
-  &--day {
-    border-top: 1px solid var(--ro-border);
-    padding-top: var(--ro-space-4);
-  }
-
-  &:last-child {
-    padding-bottom: var(--ro-space-4);
-  }
-
-  &--link {
-    cursor: pointer;
-
-    &:hover .db-log__title,
-    &:hover .db-log__name {
-      color: var(--ro-gold-text);
-    }
-  }
-}
-
-.db-log__date {
-  grid-area: date;
-  align-self: start;
-  font-family: var(--ro-font-body);
-  font-weight: 600;
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--ro-muted);
-
-  // On phones the date is a small heading above its day; rows after the first
-  // in a day carry no date and take no space.
-  &:empty {
-    display: none;
-  }
-
-  @include tokens.ro-down(tablet) {
-    margin-bottom: var(--ro-space-2);
-  }
-
-  @include tokens.ro-up(tablet) {
-    padding-top: 2px;
-
-    &:empty {
-      display: block;
-    }
-  }
-}
-
-.db-log__thumb {
-  grid-area: thumb;
-  align-self: start;
-  min-height: 1px;
-
-  .cover-thumb {
-    display: block;
-  }
-}
-
-.db-log__text {
-  grid-area: text;
-  min-width: 0;
-}
-
-.db-log__line {
-  margin: 0;
-  font-family: var(--ro-font-body);
-  font-size: 16px;
-  line-height: 1.4;
-  color: var(--ro-text-2);
-}
-
-.db-log__verb,
-.db-log__author {
-  color: var(--ro-muted);
-}
-
-.db-log__title {
-  font-style: italic; // a book title
-  color: var(--ro-text);
-  transition: color .15s;
-}
-
-.db-log__name {
-  color: var(--ro-text);
-  transition: color .15s;
-}
-
-.db-log__person {
-  @extend %focus-ring;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  vertical-align: bottom;
-
-  &:hover .db-log__name {
-    color: var(--ro-gold-text);
-  }
-}
-
-.db-log__sub {
-  @extend %label;
-  margin: 2px 0 0;
-}
-
-.db-log__meta {
-  grid-area: meta;
-  justify-self: end;
-}
-
-.db-log__stars {
-  display: inline-flex;
-  gap: 1px;
-  color: var(--ro-gold-text);
-  font-size: 12px;
-
-  span {
-    opacity: .2;
-  }
-}
-
-.db-log__tag {
-  @extend %label;
-  font-size: 13px;
-}
-
-.db-log__covers {
-  display: flex;
-  gap: var(--ro-space-2);
-  margin-top: var(--ro-space-2);
-  flex-wrap: wrap;
-}
-
-.db-log__more {
-  width: 30px;
-  height: 45px;
-  border-radius: 3px;
-  background: var(--ro-surface-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--ro-font-body);
-  font-size: 13px;
-  color: var(--ro-muted);
 }
 
 // ── My activity ───────────────────────────────────────────────────────────────
@@ -1552,7 +1316,7 @@
 }
 
 .db-settings__sub {
-  @extend %label;
+  @include tokens.ro-label;
 }
 
 .db-settings__list {
@@ -1576,7 +1340,7 @@
 }
 
 .db-settings__toggle {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   width: 28px;
   height: 28px;
   border-radius: var(--ro-radius-sm);
@@ -1610,7 +1374,7 @@
 }
 
 .db-settings__move {
-  @extend %focus-ring;
+  @include tokens.ro-focus-ring;
   width: 28px;
   height: 28px;
   border-radius: var(--ro-radius-sm);
@@ -1672,57 +1436,4 @@
   display: flex;
   gap: var(--ro-space-2);
   flex-wrap: wrap;
-}
-
-// ── Shared with other pages ───────────────────────────────────────────────────
-// ReaderProfile (db-cr-*) and the club session forms (db-stats-grid) borrowed
-// these Dashboard classes. Kept as they were until those pages get their own
-// pass; the Dashboard itself no longer uses them.
-.db-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-
-  @include tokens.ro-down(mobile) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.db-cr-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-
-  @include tokens.ro-down(mobile) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.db-cr-card {
-  @extend %widget-surface;
-  padding: 16px;
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  cursor: pointer;
-}
-
-.db-cr-body {
-  min-width: 0;
-}
-
-.db-cr-title {
-  font-family: var(--ro-font-display);
-  font-style: italic;
-  font-size: 21px;
-  line-height: 1.1;
-  color: var(--ro-text);
-}
-
-.db-cr-author {
-  font-family: var(--ro-font-body);
-  font-size: 14px;
-  line-height: 1.2;
-  color: var(--ro-text-2);
-  margin-top: 4px;
 }

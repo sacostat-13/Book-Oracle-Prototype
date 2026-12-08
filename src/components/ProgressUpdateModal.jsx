@@ -422,7 +422,7 @@ export default function ProgressUpdateModal({ book, onSave, onClose }) {
             count, where this used to render stuck at zero. */}
         {pct != null ? (
           <div className="db-ai__track">
-            <div className="db-ai__fill" style={{ '--ai-pct': `${pct}%` }} />
+            <div className="db-ai__fill" style={{ '--ai-pct': pct / 100 }} />
           </div>
         ) : null}
 

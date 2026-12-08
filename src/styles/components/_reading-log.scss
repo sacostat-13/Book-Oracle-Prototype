@@ -1,0 +1,178 @@
+@use "../tokens";
+
+// components/_reading-log.scss — The Books Oracle
+// The reading log (components/ReadingLog.jsx).
+
+// A diary, read top to bottom: date column (written once per day), cover, the
+// line, the rating. Rules separate days, not every row.
+.reading-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--ro-border);
+}
+
+.reading-log__row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "date date date"
+    "thumb text meta";
+  column-gap: var(--ro-space-4);
+  align-items: center;
+  padding: var(--ro-space-2) 0;
+
+  @include tokens.ro-up(tablet) {
+    grid-template-columns: 9rem 30px minmax(0, 1fr) auto;
+    grid-template-areas: "date thumb text meta";
+  }
+
+  &--day {
+    border-top: 1px solid var(--ro-border);
+    padding-top: var(--ro-space-4);
+  }
+
+  &:last-child {
+    padding-bottom: var(--ro-space-4);
+  }
+
+  &--link {
+    cursor: pointer;
+
+    &:hover .reading-log__title,
+    &:hover .reading-log__name {
+      color: var(--ro-gold-text);
+    }
+  }
+}
+
+.reading-log__date {
+  grid-area: date;
+  align-self: start;
+  font-family: var(--ro-font-body);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ro-muted);
+
+  // On phones the date is a small heading above its day; rows after the first
+  // in a day carry no date and take no space.
+  &:empty {
+    display: none;
+  }
+
+  @include tokens.ro-down(tablet) {
+    margin-bottom: var(--ro-space-2);
+  }
+
+  @include tokens.ro-up(tablet) {
+    padding-top: 2px;
+
+    &:empty {
+      display: block;
+    }
+  }
+}
+
+.reading-log__thumb {
+  grid-area: thumb;
+  align-self: start;
+  min-height: 1px;
+
+  .cover-thumb {
+    display: block;
+  }
+}
+
+.reading-log__text {
+  grid-area: text;
+  min-width: 0;
+}
+
+.reading-log__line {
+  margin: 0;
+  font-family: var(--ro-font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ro-text-2);
+}
+
+.reading-log__verb,
+.reading-log__author {
+  color: var(--ro-muted);
+}
+
+.reading-log__title {
+  font-style: italic; // a book title
+  color: var(--ro-text);
+  transition: color .15s;
+}
+
+.reading-log__name {
+  color: var(--ro-text);
+  transition: color .15s;
+}
+
+.reading-log__person {
+  @include tokens.ro-focus-ring;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  vertical-align: bottom;
+
+  &:hover .reading-log__name {
+    color: var(--ro-gold-text);
+  }
+}
+
+.reading-log__sub {
+  @include tokens.ro-label;
+  margin: 2px 0 0;
+}
+
+.reading-log__meta {
+  grid-area: meta;
+  justify-self: end;
+}
+
+.reading-log__stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--ro-gold-text);
+  font-size: 12px;
+
+  span {
+    opacity: .2;
+  }
+}
+
+.reading-log__tag {
+  @include tokens.ro-label;
+  font-size: 13px;
+}
+
+.reading-log__covers {
+  display: flex;
+  gap: var(--ro-space-2);
+  margin-top: var(--ro-space-2);
+  flex-wrap: wrap;
+}
+
+.reading-log__more {
+  width: 30px;
+  height: 45px;
+  border-radius: 3px;
+  background: var(--ro-surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ro-font-body);
+  font-size: 13px;
+  color: var(--ro-muted);
+}

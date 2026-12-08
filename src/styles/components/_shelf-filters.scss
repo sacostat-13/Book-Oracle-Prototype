@@ -22,7 +22,7 @@
 // that looks emptier than it is.
 .sf-toggle__count {
   margin-left: 4px;
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   color: var(--ro-gold);
 }
 
@@ -64,9 +64,8 @@
 }
 
 .sf-field__scale {
-  font-family: var(--ro-font-mono);
-  font-size: 10px;
-  letter-spacing: .08em;
+  font-family: var(--ro-font-body);
+  font-size: 13px;
   color: var(--ro-dim);
 }
 
@@ -83,7 +82,7 @@
   // to hit apart on a phone.
   min-height: 32px;
   padding: 0 10px;
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-size: 13px;
   color: var(--ro-muted);
   background: transparent;
@@ -185,7 +184,7 @@
 }
 
 .sf-unrated__count {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   color: var(--ro-dim);
 }
 

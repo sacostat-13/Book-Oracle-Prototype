@@ -19,15 +19,14 @@
 //     action={{ label: t('lists.emptyCta'), onClick: () => setCreating(true) }}
 //   />
 //
-// The ornament defaults to the animated open book (BookMark). Pass another
-// node or glyph to override, or `ornament={null}` for none.
+// Redesign (Phase 0): no ornament by default. One heading, one sentence on
+// what the space is for, one action. Pass `ornament` explicitly for the rare
+// page that wants the animated open book back.
 //
 // `action.onClick` may be omitted if `action.href` is given (rare); `children`
 // renders below the action for the odd case that needs extra controls.
 
-import BookMark from './BookMark';
-
-export default function EmptyState({ ornament = <BookMark animate />, title, body, action, children }) {
+export default function EmptyState({ ornament = null, title, body, action, children }) {
   // Crisp (un-faded) whenever there's something to act on — a primary action
   // or a caller-supplied button group in `children`. A purely informational
   // empty state (no action, no children) keeps the quiet, dimmed treatment.
@@ -35,11 +34,11 @@ export default function EmptyState({ ornament = <BookMark animate />, title, bod
   return (
     <div className={`empty-state${actionable ? ' is-actionable' : ''}`}>
       {ornament && <div className="ornament" aria-hidden="true">{ornament}</div>}
-      {title && <div className="empty-state-title">{title}</div>}
+      {title && <h2 className="empty-state-title">{title}</h2>}
       {body && <div className="empty-state-text">{body}</div>}
       {action && (
         <div className="empty-state-action">
-          <button className="btn btn-primary" onClick={action.onClick}>
+          <button className="btn-primary" onClick={action.onClick}>
             {action.label}
           </button>
         </div>

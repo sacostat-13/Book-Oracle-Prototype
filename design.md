@@ -93,6 +93,21 @@ The app is an *Operate* surface: the reader came to do something. The world lend
 - **Every control has a visible `:focus-visible` ring** (2px gold outline, 3px offset). Disabled means opacity plus `cursor: not-allowed` plus a muted colour.
 - **Dates and numbers use the app language** (`toLocaleDateString(lang)`, `toLocaleString(lang)`), never the browser default.
 
+### Shared building blocks
+
+| Need | Use | Where |
+|---|---|---|
+| A quiet label | `@include tokens.ro-label($size)` | `_tokens.scss` |
+| A focus ring | `@include tokens.ro-focus-ring` | `_tokens.scss` |
+| Reading progress | `<Folio progress={readingProgress(book, editions)} />` | `components/Folio.jsx` |
+| Dated activity | `<ReadingLog>` + `<LogRow>` | `components/ReadingLog.jsx` |
+| A book with no cover | `<CoverThumb>` (typeset cover: title on a tinted cloth; initial below 56px) | `components/CoverThumb.jsx` |
+| An empty space | `<EmptyState title body action />` (no ornament by default) | `components/EmptyState.jsx` |
+| A page header | `.page-head` with `__title` and `__lead`; `__eyebrow` only for a real breadcrumb | `_global.scss` |
+| A progress bar | `.progress__fill` with `--val` (a percentage), revealed by `clip-path` | `components/_progress.scss` |
+
+The type ramp's `label` and `overline` roles are the same quiet body-face label, and the `button` role is roman.
+
 ## Layout and responsive
 
 - The breakpoint map is `$ro-bp` (five tiers, including `tablet: 768` and `midnav: 1180`) with the mixins `ro-up` / `ro-down` / `ro-between`. Use them. No new hardcoded `@media` widths.
@@ -136,8 +151,6 @@ These were measured in the September 2026 originality audit (v2). An audit shoul
 - 19 hardcoded `@media` widths vs 4 uses of the breakpoint mixins
 - 8 different `letter-spacing` values for tracked text
 - Mono overlines and tracked-caps labels outside the Dashboard (`%eyebrow`-style labels in `_book-pages.scss`, `_social.scss`, `_clubs.scss`, `_misc.scss`, `.pf-overline`, footer column heads)
-- `.btn-accent` and the nav Oracle button are italic, against "buttons are roman". Change globally, not per page.
-- The footer wordmark ("The *Books* Oracle", italic accent word) doesn't match the brand-kit wordmark
 - Special Elite's last use
 
 ---
