@@ -258,7 +258,9 @@
     "statsPages": "Pages read",
     "statsListened": "Listened",
     "sparkError": "Something went wrong.",
-    "sparkRetry": "Try again"
+    "sparkRetry": "Try again",
+    "goalWidgetSoFar": "read in {year} so far",
+    "goalWidgetIntro": "Set a number for the year and this card tracks whether you're ahead of it or behind."
   },
   "currentlyReading": {
     "breadcrumb": "Dashboard",

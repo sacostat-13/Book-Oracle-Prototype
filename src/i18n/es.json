@@ -258,7 +258,9 @@
     "statsPages": "Páginas leídas",
     "statsListened": "Escuchado",
     "sparkError": "Algo salió mal.",
-    "sparkRetry": "Probá de nuevo"
+    "sparkRetry": "Probá de nuevo",
+    "goalWidgetSoFar": "leídos en {year} hasta ahora",
+    "goalWidgetIntro": "Poné un número para el año y esta tarjeta te muestra si vas adelante o atrás."
   },
   "currentlyReading": {
     "breadcrumb": "Inicio",

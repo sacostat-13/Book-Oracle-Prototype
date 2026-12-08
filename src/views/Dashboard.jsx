@@ -50,11 +50,10 @@ export const DEFAULT_DASHBOARD_LAYOUT = [
 // Widgets that read well side by side. Consecutive compact widgets share one
 // responsive row (.db-row); everything else takes the full width. A compact
 // widget that renders nothing simply leaves the row, and auto-fit closes the gap.
-// The two feeds are compact too, so they sit side by side instead of running
-// as one narrow column down a wide page.
+// The feeds take the full width and lay their entries out in two columns, so a
+// short feed never sits beside a long one with a blank column under it.
 const COMPACT_WIDGETS = new Set([
   'currently-reading', 'oracle-spark', 'reading-stats', 'reading-goal', 'series-progress', 'streak',
-  'friends-feed', 'feed',
 ]);
 
 function groupLayout(visible) {
@@ -504,9 +503,18 @@ function ReadingGoalWidget({ library, genresByBookId, readingGoalCount, setReadi
             <button className="btn-tertiary btn--sm" onClick={() => setEditing(false)}>{t('common.cancel')}</button>
           </div>
         ) : !target ? (
-          <button className="btn-tertiary" onClick={() => { setInput(''); setEditing(true); }}>
-            {t('dashboard.goalWidgetSet')}
-          </button>
+          // No goal yet: still show the year's count, so the card says
+          // something true before it asks for anything.
+          <>
+            <div className="db-goal__count">
+              <span className="db-goal__done">{done}</span>{' '}
+              <span className="db-goal__target">{t('dashboard.goalWidgetSoFar', { year })}</span>
+            </div>
+            <p className="db-goal__intro">{t('dashboard.goalWidgetIntro')}</p>
+            <button className="btn-tertiary btn--sm db-goal__set" onClick={() => { setInput(''); setEditing(true); }}>
+              {t('dashboard.goalWidgetSet')}
+            </button>
+          </>
         ) : (
           <>
             <div className="db-goal__head">

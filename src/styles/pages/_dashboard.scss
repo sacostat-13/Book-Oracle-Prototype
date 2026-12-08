@@ -86,11 +86,34 @@
   gap: var(--ro-space-12);
 }
 
+// One grid for every row: two equal columns from tablet up, one below. Every
+// row shares the same edges and the same centre gutter, so cards line up down
+// the page instead of switching between two- and three-column rows.
 .db-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ro-space-12) var(--ro-space-6);
-  align-items: start;
+  align-items: stretch;
+
+  @include tokens.ro-up(tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    // A widget left alone on its row (odd count, or a neighbour that had
+    // nothing to show) takes the full width instead of leaving a hole.
+    > .db-section:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  // Cards in a row share one height: the surface under each heading fills the
+  // section, and an action at the end of a card sits on the bottom edge.
+  > .db-section > :last-child {
+    flex: 1;
+  }
+}
+
+.db-book-list > .db-book:only-child {
+  flex: 1;
 }
 
 .db-section {
@@ -116,6 +139,10 @@
   flex-direction: column;
   gap: var(--ro-space-4);
   padding: var(--ro-space-6);
+
+  > .db-link:last-child {
+    margin-top: auto;
+  }
 }
 
 // ── Greeting and shelf ledger ─────────────────────────────────────────────────
@@ -265,6 +292,7 @@
 .db-book {
   @extend %widget-surface;
   display: flex;
+  align-self: stretch;
   gap: var(--ro-space-6);
   align-items: flex-start;
   padding: var(--ro-space-6);
@@ -276,6 +304,7 @@
 
 .db-book__body {
   flex: 1;
+  align-self: stretch;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -360,12 +389,18 @@
 
 .db-book__open {
   @extend %focus-ring;
-  margin-top: var(--ro-space-4);
+  margin-top: auto;
+}
+
+.db-book__since {
+  margin-bottom: var(--ro-space-4);
 }
 
 // ── The desk: Oracle Spark ────────────────────────────────────────────────────
 .db-spark {
   @extend %widget-surface;
+  display: flex;
+  flex-direction: column;
   padding: var(--ro-space-6);
 }
 
@@ -385,7 +420,8 @@
 }
 
 .db-spark__actions {
-  margin-top: var(--ro-space-5);
+  margin-top: auto;
+  padding-top: var(--ro-space-5);
   display: flex;
   gap: var(--ro-space-3);
   align-items: center;
@@ -482,8 +518,15 @@
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--ro-space-6);
   border-top: 1px solid var(--ro-border);
+
+  // Same two columns and gutter as the widget rows, so the list lines up with
+  // the cards above and below it.
+  @include tokens.ro-up(tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .db-links li {
@@ -643,7 +686,23 @@
 // ── Reading goal ──────────────────────────────────────────────────────────────
 .db-goal {
   @extend %widget-surface;
+  display: flex;
+  flex-direction: column;
   padding: var(--ro-space-6);
+}
+
+.db-goal__intro {
+  margin: var(--ro-space-3) 0 var(--ro-space-5);
+  font-family: var(--ro-font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ro-text-2);
+  max-width: 40ch;
+}
+
+.db-goal__set {
+  align-self: flex-start;
+  margin-top: auto;
 }
 
 .db-goal__head {
@@ -1092,8 +1151,7 @@
 }
 
 .db-ff-empty {
-  @extend %widget-surface;
-  padding: var(--ro-space-6);
+  padding: var(--ro-space-1) 0 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1108,8 +1166,13 @@
 }
 
 .db-ff-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--ro-space-6);
+
+  @include tokens.ro-up(tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .db-ff-row {
@@ -1223,8 +1286,23 @@
 }
 
 .feed {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--ro-space-6);
+
+  @include tokens.ro-up(tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .feed-load-more {
+      grid-column: 1 / -1;
+    }
+
+    // Each entry carries its own date label, so in two columns the first
+    // label of the second column needs no extra top space either.
+    .feed-item:nth-child(2) .feed-date-label {
+      margin-top: 0;
+    }
+  }
 }
 
 .feed-date-label {
