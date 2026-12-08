@@ -120,6 +120,20 @@
   min-width: 0;
 }
 
+.db-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ro-space-4);
+  flex-wrap: wrap;
+}
+
+.db-section__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ro-space-3);
+}
+
 .db-widget-title {
   margin: 0;
   font-family: var(--ro-font-display);
@@ -1171,13 +1185,6 @@
 }
 
 // ── Kindred reading (friends feed) ────────────────────────────────────────────
-.db-ff-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: var(--ro-space-3);
-}
-
 .db-ff-time {
   @extend %label;
   font-size: 13px;
@@ -1223,34 +1230,7 @@
   color: var(--ro-text-2);
 }
 
-.db-ff-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: var(--ro-space-6);
-
-  @include tokens.ro-up(tablet) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.db-ff-row {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--ro-space-3);
-  padding: var(--ro-space-3) 0;
-  border-bottom: 1px solid var(--ro-border);
-
-  &:last-child {
-    border-bottom: 0;
-  }
-}
-
-.db-ff-avatar-wrap {
-  flex-shrink: 0;
-  margin-top: 2px;
-  cursor: pointer;
-}
-
+// Reader avatar in Kindred rows (FriendAvatar in Dashboard.jsx).
 .db-ff-avatar {
   width: var(--ff-sz, 30px);
   height: var(--ff-sz, 30px);
@@ -1261,69 +1241,189 @@
 }
 
 .db-ff-avatar--fallback {
-  @extend .db-ff-avatar;
   background: var(--ro-surface-2);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--ro-font-display);
+  font-family: var(--ro-font-body);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ro-text-2);
+}
+
+// ── Reading log (My activity, Kindred reading) ────────────────────────────────
+// A diary, read top to bottom: date column (written once per day), cover, the
+// line, the rating. Rules separate days, not every row.
+.db-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--ro-border);
+}
+
+.db-log__row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "date date date"
+    "thumb text meta";
+  column-gap: var(--ro-space-4);
+  align-items: center;
+  padding: var(--ro-space-2) 0;
+
+  @include tokens.ro-up(tablet) {
+    grid-template-columns: 9rem 30px minmax(0, 1fr) auto;
+    grid-template-areas: "date thumb text meta";
+  }
+
+  &--day {
+    border-top: 1px solid var(--ro-border);
+    padding-top: var(--ro-space-4);
+  }
+
+  &:last-child {
+    padding-bottom: var(--ro-space-4);
+  }
+
+  &--link {
+    cursor: pointer;
+
+    &:hover .db-log__title,
+    &:hover .db-log__name {
+      color: var(--ro-gold-text);
+    }
+  }
+}
+
+.db-log__date {
+  grid-area: date;
+  align-self: start;
+  font-family: var(--ro-font-body);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.4;
   color: var(--ro-muted);
+
+  // On phones the date is a small heading above its day; rows after the first
+  // in a day carry no date and take no space.
+  &:empty {
+    display: none;
+  }
+
+  @include tokens.ro-down(tablet) {
+    margin-bottom: var(--ro-space-2);
+  }
+
+  @include tokens.ro-up(tablet) {
+    padding-top: 2px;
+
+    &:empty {
+      display: block;
+    }
+  }
 }
 
-.db-ff-book-cover {
-  width: 36px;
-  height: 54px;
-  object-fit: cover;
-  border-radius: 3px;
-  flex-shrink: 0;
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--ro-bg-deep) 60%, transparent);
+.db-log__thumb {
+  grid-area: thumb;
+  align-self: start;
+  min-height: 1px;
+
+  .cover-thumb {
+    display: block;
+  }
 }
 
-.db-ff-body {
-  flex: 1;
+.db-log__text {
+  grid-area: text;
   min-width: 0;
 }
 
-.db-ff-text {
+.db-log__line {
+  margin: 0;
   font-family: var(--ro-font-body);
   font-size: 16px;
   line-height: 1.4;
+  color: var(--ro-text-2);
 }
 
-.db-ff-name {
-  font-weight: 600;
-  color: var(--ro-text);
-  cursor: pointer;
-}
-
-.db-ff-verb {
+.db-log__verb,
+.db-log__author {
   color: var(--ro-muted);
 }
 
-.db-ff-title {
+.db-log__title {
   font-style: italic; // a book title
   color: var(--ro-text);
+  transition: color .15s;
 }
 
-.db-ff-meta {
-  display: flex;
+.db-log__name {
+  color: var(--ro-text);
+  transition: color .15s;
+}
+
+.db-log__person {
+  @extend %focus-ring;
+  display: inline-flex;
   align-items: center;
-  gap: var(--ro-space-2);
-  margin-top: 2px;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  vertical-align: bottom;
+
+  &:hover .db-log__name {
+    color: var(--ro-gold-text);
+  }
 }
 
-.db-ff-stars {
+.db-log__sub {
+  @extend %label;
+  margin: 2px 0 0;
+}
+
+.db-log__meta {
+  grid-area: meta;
+  justify-self: end;
+}
+
+.db-log__stars {
+  display: inline-flex;
+  gap: 1px;
   color: var(--ro-gold-text);
-  font-size: 11px;
+  font-size: 12px;
 
   span {
     opacity: .2;
   }
 }
 
-.db-ff-time-label {
+.db-log__tag {
   @extend %label;
   font-size: 13px;
+}
+
+.db-log__covers {
+  display: flex;
+  gap: var(--ro-space-2);
+  margin-top: var(--ro-space-2);
+  flex-wrap: wrap;
+}
+
+.db-log__more {
+  width: 30px;
+  height: 45px;
+  border-radius: 3px;
+  background: var(--ro-surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ro-font-body);
+  font-size: 13px;
+  color: var(--ro-muted);
 }
 
 // ── My activity ───────────────────────────────────────────────────────────────
@@ -1341,134 +1441,6 @@
   font-family: var(--ro-font-body);
   font-style: italic;
   color: var(--ro-muted);
-}
-
-.feed {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: var(--ro-space-6);
-
-  @include tokens.ro-up(tablet) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    .feed-load-more {
-      grid-column: 1 / -1;
-    }
-
-    // Each entry carries its own date label, so in two columns the first
-    // label of the second column needs no extra top space either.
-    .feed-item:nth-child(2) .feed-date-label {
-      margin-top: 0;
-    }
-  }
-}
-
-.feed-date-label {
-  margin: var(--ro-space-5) 0 var(--ro-space-1);
-  font-family: var(--ro-font-body);
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--ro-muted);
-}
-
-.feed-item:first-child .feed-date-label {
-  margin-top: 0;
-}
-
-.feed-row {
-  display: flex;
-  align-items: center;
-  gap: var(--ro-space-4);
-  padding: var(--ro-space-2) 0;
-  min-width: 0;
-
-  > .cover-thumb {
-    flex-shrink: 0;
-  }
-
-  &--clickable {
-    cursor: pointer;
-
-    &:hover .feed-title,
-    &:hover .feed-plan {
-      color: var(--ro-gold-text);
-    }
-  }
-}
-
-.feed-row__body {
-  flex: 1;
-  min-width: 0;
-}
-
-.feed-row__text {
-  margin: 0;
-  font-family: var(--ro-font-body);
-  font-size: 16px;
-  line-height: 1.4;
-  color: var(--ro-text-2);
-}
-
-.feed-verb {
-  color: var(--ro-muted);
-}
-
-.feed-title {
-  font-style: italic; // a book title
-  color: var(--ro-text);
-  transition: color .15s;
-}
-
-.feed-plan {
-  color: var(--ro-text);
-  transition: color .15s;
-}
-
-.feed-author {
-  color: var(--ro-muted);
-}
-
-.feed-sub {
-  @extend %label;
-  margin: 2px 0 0;
-}
-
-.feed-tag {
-  @extend %label;
-  font-size: 13px;
-}
-
-.feed-stars {
-  display: inline-flex;
-  gap: 1px;
-  margin-top: 2px;
-  color: var(--ro-gold-text);
-  font-size: 11px;
-
-  span {
-    opacity: .2;
-  }
-}
-
-.feed-bulk {
-  display: flex;
-  gap: var(--ro-space-2);
-  margin-top: var(--ro-space-2);
-  flex-wrap: wrap;
-}
-
-.feed-bulk__more {
-  width: 36px;
-  height: 54px;
-  border-radius: 3px;
-  background: var(--ro-surface-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--ro-font-body);
-  font-size: 13px;
-  color: var(--ro-muted);
-  flex-shrink: 0;
 }
 
 .feed-load-more {

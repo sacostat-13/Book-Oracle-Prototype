@@ -137,10 +137,13 @@ function WidgetTitle({ label }) {
 }
 
 // ─── Widget shell ─────────────────────────────────────────────────────────────
-function WidgetShell({ label, className, children }) {
+// `actions` sit on the heading's line, at the right (Kindred's refresh).
+function WidgetShell({ label, className, actions, children }) {
   return (
     <section className={`db-section${className ? ' ' + className : ''}`}>
-      {label && <WidgetTitle label={label} />}
+      {label && (actions
+        ? <div className="db-section__head"><WidgetTitle label={label} /><div className="db-section__actions">{actions}</div></div>
+        : <WidgetTitle label={label} />)}
       {children}
     </section>
   );
@@ -814,94 +817,106 @@ function QuickActionsWidget({ go, t }) {
   );
 }
 
-// ─── Activity Feed ─────────────────────────────────────────────────────────────
-// One line per event, the cover beside it. No coloured stripe and no icon coin:
-// the verb says what happened.
-function FeedDateLabel({ date, prev, t }) {
-  if (dayKey(date) === (prev ? dayKey(prev) : null)) return null;
-  return <h3 className="feed-date-label">{relativeDay(date, t)}</h3>;
+// ─── Reading log (My activity, Kindred reading) ───────────────────────────────
+// One chronological column read top to bottom, laid out like a reading diary
+// (Letterboxd's diary, the StoryGraph journal): the date in its own column,
+// written once per day, then the book, then the rating. Columns use the width;
+// the order never wraps sideways.
+// Today and yesterday in words; after that the date itself, as a diary would
+// write it ("23 nov", with the year once it is not this year). Relative labels
+// repeat ("2w ago" on two different days), which a log cannot afford.
+function logDate(dateStr, t, lang) {
+  const d = new Date(dateStr);
+  const diff = Math.floor((Date.now() - d) / 86400000);
+  if (diff === 0) return t('dashboard.today');
+  if (diff === 1) return t('dashboard.yesterday');
+  const opts = { month: 'short', day: 'numeric' };
+  if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+  return d.toLocaleDateString(lang, opts);
 }
-function BookLine({ verb, b, t }) {
+
+function LogRow({ date, prevDate, thumb, meta, onClick, t, lang, children }) {
+  const newDay = dayKey(date) !== (prevDate ? dayKey(prevDate) : null);
   return (
-    <p className="feed-row__text">
-      <span className="feed-verb">{verb}</span>{' '}
-      <cite className="feed-title">{b.t}</cite>
-      {b.a && <span className="feed-author"> {t('dashboard.feedBy')} {b.a}</span>}
-    </p>
-  );
-}
-function FinishedEvent({ ev, onOpenBook, t }) {
-  const b = ev.book;
-  return (
-    <div className="feed-row feed-row--clickable" onClick={() => onOpenBook?.(b)}>
-      <CoverThumb book={b} width={36} height={54} />
-      <div className="feed-row__body">
-        <BookLine verb={t('dashboard.feedFinished')} b={b} t={t} />
-        {b.rating ? <StarRating className="feed-stars" value={b.rating} showEmpty />
-          : b.g ? <span className="feed-tag">{b.g}</span> : null}
-      </div>
-    </div>
-  );
-}
-function StartedEvent({ ev, onOpenBook, t }) {
-  const b = ev.book;
-  return (
-    <div className="feed-row feed-row--clickable" onClick={() => onOpenBook?.(b)}>
-      <CoverThumb book={b} width={36} height={54} />
-      <div className="feed-row__body">
-        <BookLine verb={t('dashboard.feedStarted')} b={b} t={t} />
-      </div>
-    </div>
-  );
-}
-function WishlistEvent({ ev, onOpenBook, t }) {
-  const { books } = ev;
-  if (books.length === 1) {
-    const b = books[0];
-    return (
-      <div className="feed-row feed-row--clickable" onClick={() => onOpenBook?.(b)}>
-        <CoverThumb book={b} width={36} height={54} />
-        <div className="feed-row__body">
-          <BookLine verb={t('dashboard.feedAddedOne')} b={b} t={t} />
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="feed-row feed-row--bulk">
-      <div className="feed-row__body">
-        <p className="feed-row__text">
-          <span className="feed-verb">{t('dashboard.feedAddedMany', { count: books.length })}</span>
-        </p>
-        <div className="feed-bulk">
-          {books.slice(0, 8).map((b, i) => (
-            <CoverThumb key={i} book={b} width={36} height={54} onClick={(e) => { e.stopPropagation(); onOpenBook?.(b); }} />
-          ))}
-          {books.length > 8 && <div className="feed-bulk__more">+{books.length - 8}</div>}
-        </div>
-      </div>
-    </div>
-  );
-}
-function PlanEvent({ ev, go, t }) {
-  const { plan } = ev;
-  return (
-    // v0.62.2: go('plan-view') needs the planId, or the URL never moves.
-    <div className="feed-row feed-row--clickable feed-row--plan" onClick={() => go('plan-view', { planId: plan._id })}>
-      <div className="feed-row__body">
-        <p className="feed-row__text">
-          <span className="feed-verb">{t('dashboard.feedPlanCreated')}</span>{' '}
-          <span className="feed-plan">{plan.title || t('dashboard.untitledPlan')}</span>
-        </p>
-        <p className="feed-sub">
-          {t('dashboard.planMeta', { count: (plan.books || []).length, months: plan.timeline })}
-        </p>
-      </div>
-    </div>
+    <li
+      className={`db-log__row${newDay ? ' db-log__row--day' : ''}${onClick ? ' db-log__row--link' : ''}`}
+      onClick={onClick}
+    >
+      <span className="db-log__date">{newDay ? logDate(date, t, lang) : ''}</span>
+      <span className="db-log__thumb">{thumb}</span>
+      <div className="db-log__text">{children}</div>
+      <span className="db-log__meta">{meta}</span>
+    </li>
   );
 }
 
-function FeedWidget({ state, onOpenBook, go, t, title }) {
+function BookLine({ verb, b, t }) {
+  return (
+    <p className="db-log__line">
+      <span className="db-log__verb">{verb}</span>{' '}
+      <cite className="db-log__title">{b.t}</cite>
+      {b.a && <span className="db-log__author"> {t('dashboard.feedBy')} {b.a}</span>}
+    </p>
+  );
+}
+
+function feedRowProps(ev, { onOpenBook, go, t }) {
+  if (ev.type === 'plan') {
+    const { plan } = ev;
+    return {
+      // v0.62.2: go('plan-view') needs the planId, or the URL never moves.
+      onClick: () => go('plan-view', { planId: plan._id }),
+      thumb: null,
+      meta: null,
+      body: (
+        <>
+          <p className="db-log__line">
+            <span className="db-log__verb">{t('dashboard.feedPlanCreated')}</span>{' '}
+            <span className="db-log__name">{plan.title || t('dashboard.untitledPlan')}</span>
+          </p>
+          <p className="db-log__sub">
+            {t('dashboard.planMeta', { count: (plan.books || []).length, months: plan.timeline })}
+          </p>
+        </>
+      ),
+    };
+  }
+  if (ev.type === 'wishlisted' && ev.books.length > 1) {
+    const { books } = ev;
+    return {
+      onClick: null,
+      thumb: null,
+      meta: null,
+      body: (
+        <>
+          <p className="db-log__line">
+            <span className="db-log__verb">{t('dashboard.feedAddedMany', { count: books.length })}</span>
+          </p>
+          <div className="db-log__covers">
+            {books.slice(0, 8).map((b, i) => (
+              <CoverThumb key={i} book={b} width={30} height={45} onClick={(e) => { e.stopPropagation(); onOpenBook?.(b); }} />
+            ))}
+            {books.length > 8 && <span className="db-log__more">+{books.length - 8}</span>}
+          </div>
+        </>
+      ),
+    };
+  }
+  const b = ev.type === 'wishlisted' ? ev.books[0] : ev.book;
+  const verb = ev.type === 'finished' ? t('dashboard.feedFinished')
+    : ev.type === 'started' ? t('dashboard.feedStarted')
+      : t('dashboard.feedAddedOne');
+  return {
+    onClick: () => onOpenBook?.(b),
+    thumb: <CoverThumb book={b} width={30} height={45} />,
+    meta: ev.type === 'finished'
+      ? (b.rating ? <StarRating className="db-log__stars" value={b.rating} showEmpty /> : b.g ? <span className="db-log__tag">{b.g}</span> : null)
+      : null,
+    body: <BookLine verb={verb} b={b} t={t} />,
+  };
+}
+
+function FeedWidget({ state, onOpenBook, go, t, lang, title }) {
   const [visibleCount, setVisibleCount] = useState(FEED_PAGE_SIZE);
   const events = useMemo(() => buildFeed(state), [state]);
   const visible = events.slice(0, visibleCount);
@@ -917,23 +932,25 @@ function FeedWidget({ state, onOpenBook, go, t, title }) {
           </p>
         </div>
       ) : (
-        <div className="feed">
-          {visible.map((ev, i) => (
-            <div key={ev.key} className="feed-item">
-              <FeedDateLabel date={ev.date} prev={visible[i - 1]?.date} t={t} />
-              {ev.type === 'finished' && <FinishedEvent ev={ev} onOpenBook={onOpenBook} t={t} />}
-              {ev.type === 'started' && <StartedEvent ev={ev} onOpenBook={onOpenBook} t={t} />}
-              {ev.type === 'wishlisted' && <WishlistEvent ev={ev} onOpenBook={onOpenBook} t={t} />}
-              {ev.type === 'plan' && <PlanEvent ev={ev} go={go} t={t} />}
-            </div>
-          ))}
+        <>
+          <ol className="db-log">
+            {visible.map((ev, i) => {
+              const row = feedRowProps(ev, { onOpenBook, go, t });
+              return (
+                <LogRow key={ev.key} date={ev.date} prevDate={visible[i - 1]?.date}
+                  thumb={row.thumb} meta={row.meta} onClick={row.onClick} t={t} lang={lang}>
+                  {row.body}
+                </LogRow>
+              );
+            })}
+          </ol>
           {hasMore && (
             <button className="db-link feed-load-more"
               onClick={() => setVisibleCount((c) => c + FEED_PAGE_SIZE)}>
               {t('dashboard.showMore', { count: Math.min(FEED_PAGE_SIZE, events.length - visibleCount) })}
             </button>
           )}
-        </div>
+        </>
       )}
     </WidgetShell>
   );
@@ -1057,8 +1074,8 @@ function FriendsFeedWidget({ userId, hasFriends, go, t, lang, scope = 'both' }) 
   }
 
   return (
-    <WidgetShell label={t('dashboard.widgetFriendsFeed')}>
-      <div className="db-ff-toolbar">
+    <WidgetShell label={t('dashboard.widgetFriendsFeed')} actions={(
+      <>
         {relTime && !loading && (
           <span className="db-ff-time">
             {t('dashboard.friendsFeedUpdated', { time: relTime })}
@@ -1067,56 +1084,41 @@ function FriendsFeedWidget({ userId, hasFriends, go, t, lang, scope = 'both' }) 
         <button className="db-ff-refresh" onClick={load} disabled={loading}>
           {loading ? t('common.loading') : t('dashboard.friendsFeedRefresh')}
         </button>
-      </div>
+      </>
+    )}>
 
       {loading && events.length === 0 ? (
         <RowListSkeleton count={3} />
       ) : events.length === 0 ? (
         <p className="db-ff-empty-text">{t('dashboard.friendsFeedEmpty')}</p>
       ) : (
-        <div className="db-ff-list">
-          {events.map((ev) => {
-            const friendLabel = ev.friend?.display_name || (ev.friend?.username ? `@${ev.friend.username}` : '?');
+        <ol className="db-log">
+          {events.map((ev, i) => {
+            // getFollowingFeedEvents names the person `reader`; this widget read
+            // `friend`, so every row showed "?" with an empty avatar.
+            const person = ev.reader || ev.friend;
+            const friendLabel = person?.display_name || (person?.username ? `@${person.username}` : '?');
             const verb = ev.type === 'finished' ? t('dashboard.friendsFeedFinished') : t('dashboard.friendsFeedStarted');
-            const daysAgo = Math.floor((Date.now() - new Date(ev.date)) / 86400000);
-            const timeLabel = daysAgo === 0 ? t('dashboard.today') : daysAgo === 1 ? t('dashboard.yesterday') : t('dashboard.daysAgo', { count: daysAgo });
+            const openFriend = (e) => { e.stopPropagation(); if (person?.username) go('friend-profile', { username: person.username }); };
+            const openBook = () => ev.book?.t && openBookTab(ev.book, 'dashboard');
             return (
-              <div key={ev.key} className="db-ff-row">
-                <div className="db-ff-avatar-wrap"
-                  onClick={() => ev.friend?.username && go('friend-profile', { username: ev.friend.username })}>
-                  <FriendAvatar friend={ev.friend} size={30} />
-                </div>
-                {ev.book?.coverUrl && (
-                  <img
-                    src={ev.book.coverUrl} alt={ev.book.t} className="db-ff-book-cover"
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => ev.book?.t && openBookTab(ev.book, 'dashboard')}
-                  />
-                )}
-                <div className="db-ff-body">
-                  <div className="db-ff-text">
-                    <span className="db-ff-name"
-                      onClick={() => ev.friend?.username && go('friend-profile', { username: ev.friend.username })}>
-                      {friendLabel}
-                    </span>{' '}
-                    <span className="db-ff-verb">{verb}</span>{' '}
-                    <span
-                      className="db-ff-title"
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => ev.book?.t && openBookTab(ev.book, 'dashboard')}
-                    >
-                      {ev.book?.t}
-                    </span>
-                  </div>
-                  <div className="db-ff-meta">
-                    <StarRating className="db-ff-stars" value={ev.book?.rating} showEmpty />
-                    <span className="db-ff-time-label">{timeLabel}</span>
-                  </div>
-                </div>
-              </div>
+              <LogRow key={ev.key} date={ev.date} prevDate={events[i - 1]?.date} t={t} lang={lang}
+                onClick={openBook}
+                thumb={ev.book ? <CoverThumb book={ev.book} width={30} height={45} /> : null}
+                meta={ev.type === 'finished' && ev.book?.rating
+                  ? <StarRating className="db-log__stars" value={ev.book.rating} showEmpty /> : null}>
+                <p className="db-log__line">
+                  <button type="button" className="db-log__person" onClick={openFriend}>
+                    <FriendAvatar friend={person} size={22} />
+                    <span className="db-log__name">{friendLabel}</span>
+                  </button>{' '}
+                  <span className="db-log__verb">{verb}</span>{' '}
+                  <cite className="db-log__title">{ev.book?.t}</cite>
+                </p>
+              </LogRow>
             );
           })}
-        </div>
+        </ol>
       )}
     </WidgetShell>
   );
@@ -1298,7 +1300,7 @@ export default function Dashboard({ onOpenBook }) {
       case 'plans': return <PlansWidget key={id} plans={state.plans || []} go={go} t={t} />;
       case 'clubs': return <ClubsWidget key={id} clubs={state.clubs || []} summary={clubsSummary} go={go} t={t} />;
       case 'friends-feed': return <FriendsFeedWidget key={id} userId={user?.id} hasFriends={friendCount > 0} go={go} t={t} lang={lang} scope={state.profile?.feedScope || 'both'} />;
-      case 'feed': return <FeedWidget key={id} state={state} onOpenBook={onOpenBook} go={go} t={t} title={t('dashboard.widgetMyFeed')} />;
+      case 'feed': return <FeedWidget key={id} state={state} onOpenBook={onOpenBook} go={go} t={t} lang={lang} title={t('dashboard.widgetMyFeed')} />;
       default: return null;
     }
   }
