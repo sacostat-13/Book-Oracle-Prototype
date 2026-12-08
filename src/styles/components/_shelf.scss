@@ -1,0 +1,580 @@
+@use "../tokens";
+
+// components/_shelf.scss — The Books Oracle
+// Shelf pages (Wishlist, Library, Read Next, Currently Reading), redesign
+// Phase 1. Components: components/shelf/Shelf.jsx, RowMenu.jsx.
+//
+// One job per page: find a book on your shelf and act on it. Rows are a list
+// inside one flat surface, divided by hairlines; each row shows one action and
+// keeps the rest in a menu.
+
+// ── Header ────────────────────────────────────────────────────────────────────
+.shelf-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ro-space-4) var(--ro-space-6);
+  flex-wrap: wrap;
+  margin-bottom: var(--ro-space-8);
+}
+
+.shelf-head__text {
+  min-width: 0;
+}
+
+.shelf-head__lead {
+  @include tokens.ro-label(17px);
+  margin: var(--ro-space-2) 0 0;
+  color: var(--ro-text-2);
+}
+
+.shelf-head__actions {
+  display: flex;
+  gap: var(--ro-space-3);
+  flex-wrap: wrap;
+}
+
+// The add-books chooser opened from the header sits between header and toolbar.
+.shelf-add {
+  margin-bottom: var(--ro-space-8);
+}
+
+// ── Toolbar: filters left, view and select right, one line ─────────────────────
+.shelf-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ro-space-3) var(--ro-space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--ro-space-8);
+
+  // ShelfFilters renders search, genre and "More filters" in .lv-toolbar__filters
+  // and the open panel below them; size them for one line here.
+  .lv-toolbar__filters {
+    gap: var(--ro-space-3);
+  }
+
+  .lv-search {
+    min-width: 220px;
+  }
+
+  .sf-toggle {
+    font-size: 14px;
+  }
+}
+
+.shelf-toolbar__filters {
+  flex: 1 1 520px;
+  min-width: 0;
+}
+
+.shelf-toolbar__view {
+  display: flex;
+  align-items: center;
+  gap: var(--ro-space-3);
+}
+
+.view-switch {
+  display: inline-flex;
+  border: 1px solid var(--ro-border-strong);
+  border-radius: var(--ro-radius-md);
+  overflow: hidden;
+}
+
+.view-switch__btn {
+  @include tokens.ro-focus-ring(-2px);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ro-space-2);
+  padding: var(--ro-space-2) var(--ro-space-3);
+  border: 0;
+  background: transparent;
+  font-family: var(--ro-font-body);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ro-text-2);
+  cursor: pointer;
+  transition: background-color .15s, color .15s;
+
+  & + & {
+    border-left: 1px solid var(--ro-border-strong);
+  }
+
+  &:hover:not(.is-active) {
+    color: var(--ro-gold-text);
+  }
+
+  &.is-active {
+    background: var(--ro-surface-2);
+    color: var(--ro-text);
+  }
+}
+
+// ── Sections ──────────────────────────────────────────────────────────────────
+.shelf-section {
+  & + & {
+    margin-top: var(--ro-space-12);
+  }
+}
+
+.shelf-section__head {
+  margin: 0 0 var(--ro-space-3);
+  font-family: var(--ro-font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--ro-text);
+}
+
+.shelf-section__count {
+  margin-left: var(--ro-space-2);
+  font-family: var(--ro-font-body);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ro-muted);
+}
+
+// ── Rows ──────────────────────────────────────────────────────────────────────
+.shelf-list {
+  margin: 0;
+  padding: 0 var(--ro-space-5);
+  list-style: none;
+  background: var(--ro-surface);
+  border-radius: var(--ro-radius-lg);
+
+  @include tokens.ro-down(mobile) {
+    padding: 0 var(--ro-space-4);
+  }
+}
+
+.shelf-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ro-space-4);
+  padding: var(--ro-space-4) 0;
+  min-width: 0;
+
+  & + & {
+    border-top: 1px solid var(--ro-border);
+  }
+
+  > .cover-thumb {
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+
+  &--selecting {
+    cursor: pointer;
+  }
+
+  &.is-selected {
+    background: color-mix(in srgb, var(--ro-gold) 8%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ro-gold) 35%, transparent);
+    border-radius: var(--ro-radius-sm);
+  }
+}
+
+.shelf-row__check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--ro-radius-sm);
+  border: 1px solid var(--ro-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ro-gold-on);
+
+  .is-selected & {
+    background: var(--ro-gold);
+    border-color: var(--ro-gold);
+  }
+}
+
+// The real checkbox carries the semantics; the drawn box above shows the state.
+.shelf-row__checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.shelf-row__lead {
+  flex-shrink: 0;
+  width: 28px;
+  font-family: var(--ro-font-display);
+  font-size: 26px;
+  line-height: 1;
+  font-variant-numeric: oldstyle-nums;
+  color: var(--ro-muted);
+  text-align: right;
+}
+
+.shelf-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.shelf-row__title {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-style: italic; // a book title
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.15;
+}
+
+.shelf-row__title-link {
+  @include tokens.ro-focus-ring(2px);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ro-text);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--ro-gold-text);
+  }
+}
+
+.shelf-row__author {
+  margin: 2px 0 0;
+  font-family: var(--ro-font-body);
+  font-size: 16px;
+  color: var(--ro-text-2);
+}
+
+.shelf-row__meta {
+  @include tokens.ro-label;
+  margin: var(--ro-space-1) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--ro-space-4);
+}
+
+.shelf-row__tag {
+  color: var(--ro-gold-text);
+  font-weight: 600;
+}
+
+.shelf-row__actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ro-space-2);
+}
+
+// Phones: the action moves under the text so the title and author keep the
+// row's width; it lines up with the text, not the cover.
+@include tokens.ro-down(mobile) {
+  .shelf-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .shelf-row__body {
+    flex-basis: calc(100% - 44px - var(--ro-space-4));
+  }
+
+  .shelf-row__actions {
+    width: 100%;
+    padding-left: calc(44px + var(--ro-space-4));
+    margin-top: calc(var(--ro-space-1) * -1);
+  }
+
+  // Read Next: the queue number leads, so the text and the action start after it too.
+  .shelf-row:has(.shelf-row__lead) {
+    .shelf-row__body {
+      flex-basis: calc(100% - 28px - 44px - var(--ro-space-4) * 2);
+    }
+
+    .shelf-row__actions {
+      padding-left: calc(28px + 44px + var(--ro-space-4) * 2);
+    }
+  }
+}
+
+// ── Row menu ──────────────────────────────────────────────────────────────────
+.row-menu {
+  position: relative;
+}
+
+.row-menu__trigger {
+  @include tokens.ro-focus-ring(2px);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--ro-radius-sm);
+  background: transparent;
+  color: var(--ro-muted);
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    border-color: var(--ro-border-strong);
+    color: var(--ro-text);
+  }
+}
+
+.row-menu__list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  min-width: 220px;
+  margin: 0;
+  padding: var(--ro-space-1);
+  list-style: none;
+  background: var(--ro-surface);
+  border: 1px solid var(--ro-border-strong);
+  border-radius: var(--ro-radius-md);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--ro-bg-deep) 45%, transparent);
+}
+
+.row-menu__item {
+  width: 100%;
+  display: block;
+  padding: var(--ro-space-3);
+  border: 0;
+  border-radius: var(--ro-radius-sm);
+  background: transparent;
+  text-align: left;
+  font-family: var(--ro-font-body);
+  font-size: 15px;
+  color: var(--ro-text);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--ro-surface-2);
+    outline: none;
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--ro-gold);
+  }
+
+  &--danger {
+    color: var(--ro-error);
+  }
+}
+
+// ── Desk cards (Currently Reading) ────────────────────────────────────────────
+.shelf-desk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-5);
+}
+
+.shelf-desk__card {
+  display: flex;
+  gap: var(--ro-space-6);
+  align-items: flex-start;
+  padding: var(--ro-space-6);
+  background: var(--ro-surface);
+  border-radius: var(--ro-radius-lg);
+
+  > .cover-thumb {
+    flex-shrink: 0;
+  }
+
+  @include tokens.ro-down(mobile) {
+    gap: var(--ro-space-4);
+    padding: var(--ro-space-5);
+  }
+}
+
+.shelf-desk__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.shelf-desk__title {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-style: italic; // a book title
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.1;
+
+  @include tokens.ro-down(mobile) {
+    font-size: 24px;
+  }
+}
+
+.shelf-desk__author {
+  margin: var(--ro-space-1) 0 0;
+  font-family: var(--ro-font-body);
+  font-size: 17px;
+  color: var(--ro-text-2);
+}
+
+.shelf-desk__since {
+  @include tokens.ro-label;
+  margin: var(--ro-space-2) 0 0;
+}
+
+.shelf-desk__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ro-space-3);
+  margin-top: var(--ro-space-5);
+  width: 100%;
+
+  .row-menu {
+    margin-left: auto;
+  }
+}
+
+// ── Covers view ───────────────────────────────────────────────────────────────
+.shelf-covers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--ro-space-8) var(--ro-space-6);
+
+  @include tokens.ro-down(mobile) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ro-space-6) var(--ro-space-4);
+  }
+}
+
+.shelf-cover {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+
+  &.is-selected .shelf-cover__img {
+    box-shadow: 0 0 0 3px var(--ro-gold);
+  }
+}
+
+.shelf-cover__img {
+  aspect-ratio: 2 / 3;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid var(--ro-border-strong);
+  transition: transform .2s ease;
+
+  .shelf-cover:hover & {
+    transform: translateY(-3px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    .shelf-cover:hover & {
+      transform: none;
+    }
+  }
+
+  > * {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.shelf-cover__check {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--ro-radius-sm);
+  background: var(--ro-surface);
+  border: 1px solid var(--ro-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ro-gold-on);
+
+  .is-selected & {
+    background: var(--ro-gold);
+    border-color: var(--ro-gold);
+  }
+}
+
+.shelf-cover__title {
+  margin: var(--ro-space-3) 0 0;
+  font-family: var(--ro-font-display);
+  font-style: italic; // a book title
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.15;
+  color: var(--ro-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.shelf-cover__link {
+  @include tokens.ro-focus-ring(2px);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shelf-cover__author {
+  @include tokens.ro-label;
+  margin: 2px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shelf-cover__rating {
+  margin-top: 2px;
+  color: var(--ro-gold-text);
+  font-size: 12px;
+
+  > span {
+    opacity: .25;
+  }
+}
+
+// ── Load hint ─────────────────────────────────────────────────────────────────
+.shelf-load-hint {
+  @include tokens.ro-label;
+  margin: var(--ro-space-6) 0 0;
+  text-align: center;
+}
+
+// Library: the rating is the row's one visible action.
+.shelf-rating {
+  @include tokens.ro-focus-ring(2px);
+  padding: var(--ro-space-1) var(--ro-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--ro-radius-sm);
+  background: none;
+  color: var(--ro-gold-text);
+  font-size: 15px;
+  cursor: pointer;
+
+  // StarRating renders the empty stars in an inner span.
+  span span {
+    opacity: .25;
+  }
+
+  &:hover {
+    border-color: var(--ro-border-strong);
+  }
+}

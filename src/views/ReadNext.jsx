@@ -3,7 +3,10 @@ import { useRouter } from '../contexts/RouterContext';
 import { useT, useTNode } from '../contexts/I18nContext';
 import { bookKey } from '../lib/book/bookHelpers';
 import EmptyState from '../components/EmptyState';
+import { ShelfHeader, ShelfList, ShelfRow, bookMetaParts } from '../components/shelf/Shelf';
 
+// Redesign Phase 1: the queue as a numbered list, one visible action per book
+// (start it), the rest in the row menu. The number is the order, so it leads.
 export default function ReadNext({ onOpenBook }) {
   const { state, markAsRead, removeFromReadNext, startReading } = useData();
   const { go } = useRouter();
@@ -16,13 +19,10 @@ export default function ReadNext({ onOpenBook }) {
 
   return (
     <>
-      <div className="page-head">
-        <div className="page-head__eyebrow">
-          <a onClick={() => go('dashboard')}>{t('readNext.breadcrumb')}</a> · {t('readNext.eyebrow')}
-        </div>
-        <h1 className="page-head__title">{tNode('readNext.pageTitle')}</h1>
-        <p className="page-head__lead">{queue.length === 1 ? t('readNext.subtitleOne') : t('readNext.subtitle', { count: queue.length })}</p>
-      </div>
+      <ShelfHeader
+        title={tNode('readNext.pageTitle')}
+        lead={queue.length === 0 ? null : queue.length === 1 ? t('readNext.subtitleOne') : t('readNext.subtitle', { count: queue.length })}
+      />
 
       {queue.length === 0 ? (
         <EmptyState
@@ -31,22 +31,22 @@ export default function ReadNext({ onOpenBook }) {
           action={{ label: t('readNext.openOracle'), onClick: () => go('oracle') }}
         />
       ) : (
-        queue.map((b, i) => (
-          <div className="rn-item" key={`${bookKey(b)}-${i}`}>
-            <div className="rn-num">{String(i + 1).padStart(2, '0')}.</div>
-            <div className="rn" onClick={() => onOpenBook?.(b)}>
-              <div className="rn-title">{b.t}</div>
-              <div className="rn-author">
-                {b.a}{b.g && <> · <span className="lv-hl">{b.g}</span></>}
-              </div>
-            </div>
-            <div className="rn-actions">
-              <button className="btn btn-primary" onClick={() => startReading(b)}>{t('readNext.start')}</button>
-              <button className="btn btn-primary" onClick={() => markAsRead(b)}>{t('readNext.markRead')}</button>
-              <button className="btn btn-danger" onClick={() => removeFromReadNext(b)}>{t('readNext.remove')}</button>
-            </div>
-          </div>
-        ))
+        <ShelfList>
+          {queue.map((b, i) => (
+            <ShelfRow
+              key={`${bookKey(b)}-${i}`}
+              book={b}
+              lead={i + 1}
+              onOpen={() => onOpenBook?.(b)}
+              meta={bookMetaParts(b, state.genresByBookId?.[b.bookId], t)}
+              primary={<button type="button" className="btn-tertiary btn--sm" onClick={() => startReading(b)}>{t('shelf.startReading')}</button>}
+              menu={[
+                { label: t('shelf.markRead'), onSelect: () => markAsRead(b) },
+                { label: t('shelf.removeFromReadNext'), danger: true, onSelect: () => removeFromReadNext(b) },
+              ]}
+            />
+          ))}
+        </ShelfList>
       )}
     </>
   );

@@ -1,3 +1,5 @@
+@use "../tokens";
+
 // components/_forms.scss — The Books Oracle
 // Search field, text inputs, selects, text areas — exact to the DS.
 //   .search       pill search field with leading magnifier
@@ -5,17 +7,13 @@
 //   .input        text input
 //   .select       native select styled as a soft field
 //   .textarea     multi-line notes field with footer meta
-//   .field-label  mono uppercase label above a control
+//   .field-label  quiet label above a control (body face, sentence case)
 
 .field-label {
-  font-family: var(--ro-font-mono);
+  @include tokens.ro-label(15px);
   font-weight: 600;
-  font-size: 10px;
-  line-height: 1;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: var(--ro-gold);
-  margin-bottom: 12px;
+  color: var(--ro-text-2);
+  margin-bottom: 8px;
   display: block;
 }
 
@@ -51,6 +49,15 @@
   &--sm {
     padding: 11px 16px;
   }
+
+  &:focus-within {
+    border-color: var(--ro-gold);
+  }
+
+  &:has(.search__input:focus-visible) {
+    outline: 2px solid var(--ro-gold);
+    outline-offset: 2px;
+  }
 }
 
 // ── Text input ────────────────────────────────────────────────────────────────
@@ -70,8 +77,12 @@
     color: var(--ro-muted);
   }
 
-  &:focus {
+  // Text fields match :focus-visible on click as well as from the keyboard,
+  // so the ring shows whenever someone is typing here.
+  &:focus-visible {
     border-color: var(--ro-gold);
+    outline: 2px solid var(--ro-gold);
+    outline-offset: 2px;
   }
 
   &:disabled {
@@ -235,8 +246,12 @@ input:is([type='date'], [type='datetime-local'], [type='month'], [type='time']):
   background-position: right 16px center;
   transition: border-color .15s;
 
-  &:focus {
+  // Text fields match :focus-visible on click as well as from the keyboard,
+  // so the ring shows whenever someone is typing here.
+  &:focus-visible {
     border-color: var(--ro-gold);
+    outline: 2px solid var(--ro-gold);
+    outline-offset: 2px;
   }
 }
 
@@ -260,8 +275,12 @@ input:is([type='date'], [type='datetime-local'], [type='month'], [type='time']):
     color: var(--ro-muted);
   }
 
-  &:focus {
+  // Text fields match :focus-visible on click as well as from the keyboard,
+  // so the ring shows whenever someone is typing here.
+  &:focus-visible {
     border-color: var(--ro-gold);
+    outline: 2px solid var(--ro-gold);
+    outline-offset: 2px;
   }
 }
 
@@ -274,7 +293,7 @@ input:is([type='date'], [type='datetime-local'], [type='month'], [type='time']):
   margin-top: 8px;
 
   .count {
-    font-family: var(--ro-font-mono);
+    font-variant-numeric: tabular-nums;
   }
 }
 // ── Genre select (searchable) ─────────────────────────────────────────────────
@@ -422,19 +441,14 @@ input:is([type='date'], [type='datetime-local'], [type='month'], [type='time']):
 }
 
 .pu-hm__unit {
-  font-family: var(--ro-font-mono);
-  font-size: 0.8rem;
-  color: var(--ro-muted);
+  @include tokens.ro-label;
 }
 
 // The quiet line under a field. Same voice as .pu-progress-label but without
 // its bottom margin, because inside .pu-form the column gap owns the spacing.
 .pu-note {
-  font-family: var(--ro-font-mono);
-  font-size: 0.72rem;
-  letter-spacing: .06em;
+  @include tokens.ro-label(13px);
   line-height: 1.5;
-  color: var(--ro-muted);
 }
 
 .pu-form__reset { align-self: flex-start; }
@@ -448,7 +462,6 @@ input:is([type='date'], [type='datetime-local'], [type='month'], [type='time']):
   align-items: baseline;
   gap: 8px;
   font-weight: 600;
-  letter-spacing: 0.2px;
 
   &.is-expanded .genre-select__chevron {
     transform: rotate(90deg);

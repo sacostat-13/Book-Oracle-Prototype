@@ -1,0 +1,62 @@
+@use "../tokens";
+
+// components/_folio.scss — The Books Oracle
+// The folio (components/Folio.jsx): reading progress set as a printed page
+// number over a 2px gold rule that fills with transform, never width.
+
+.folio {
+  width: 100%;
+  margin-top: var(--ro-space-5);
+}
+
+.folio__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+}
+
+.folio__text {
+  font-family: var(--ro-font-body);
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-size: 18px;
+  color: var(--ro-text);
+}
+
+.folio__pct {
+  @include tokens.ro-label;
+  font-variant-numeric: tabular-nums;
+}
+
+.folio__rule {
+  position: relative;
+  height: 2px;
+  margin-top: var(--ro-space-2);
+  border-radius: var(--ro-radius-pill);
+  background: var(--ro-ring-track);
+  overflow: hidden;
+}
+
+.folio__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: left center;
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  background: var(--ro-gold);
+  transform: scaleX(var(--folio, 0));
+}
+
+
+.folio--sm {
+  margin-top: var(--ro-space-2);
+
+  .folio__text {
+    font-size: 16px;
+  }
+}

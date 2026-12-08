@@ -45,11 +45,13 @@
   &__wordmark {
     font-family: var(--ro-font-display);
     font-size: 22px;
-    color: var(--ro-gold-text);
+    color: var(--ro-text);
 
+    // The brand kit's wordmark is one colour, roman, in Instrument Serif. The
+    // italic burgundy "Books" was the old page-title accent, not the mark.
     span {
-      font-style: italic;
-      color: var(--ro-burgundy);
+      font-style: normal;
+      color: inherit;
     }
   }
 
@@ -98,12 +100,10 @@
 // ── Link columns (Product · Legal) ────────────────────────────────────────────
 .footer-col {
   &__heading {
-    font-family: var(--ro-font-mono);
+    font-family: var(--ro-font-body);
     font-weight: 600;
-    font-size: 10px;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    color: var(--ro-gold);
+    font-size: 15px;
+    color: var(--ro-text);
     margin-bottom: 16px;
   }
 

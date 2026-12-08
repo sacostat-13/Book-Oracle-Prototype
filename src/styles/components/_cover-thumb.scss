@@ -15,20 +15,55 @@
 
   &--link { cursor: pointer; }
 
+  // A typeset cover: the title set on a tinted cloth (CoverThumb picks the
+  // tint from the title). A thin rule near the foot stands in for the spine
+  // band of a cloth binding.
   &--placeholder {
-    background: linear-gradient(155deg, var(--ro-surface-2), var(--ro-bg-deep));
+    position: relative;
+    background: color-mix(in srgb, var(--cover-tint, var(--ro-burgundy)) 28%, var(--ro-surface-2));
     display: flex;
-    align-items: center;
-    justify-content: center;
+    align-items: flex-start;
+    justify-content: flex-start;
     overflow: hidden;
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: 12%;
+      height: 1px;
+      background: color-mix(in srgb, var(--ro-gold) 55%, transparent);
+    }
   }
 
   &__label {
     font-family: var(--ro-font-display);
-    font-style: italic;
-    color: var(--ro-muted);
-    text-align: center;
-    padding: 4px;
-    line-height: 1.2;
+    font-style: italic; // a book title
+    font-size: var(--cover-fs, 12px);
+    line-height: 1.08;
+    color: var(--ro-text);
+    padding: 12% 10%;
+    overflow-wrap: normal;
+    hyphens: auto;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &--initial {
+    align-items: center;
+    justify-content: center;
+
+    &::after {
+      display: none;
+    }
+
+    .cover-thumb__label {
+      padding: 0;
+      font-size: calc(var(--cover-w, 30px) * .55);
+      line-height: 1;
+    }
   }
 }

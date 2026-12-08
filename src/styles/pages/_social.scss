@@ -1,4 +1,5 @@
 @use "../tokens";
+@use "dashboard"; // dependency for cross-file @extend (%widget-surface)
 
 // pages/_social.scss — The Books Oracle R5
 // Profile, Friends, FriendProfile, Lists, ListView, ListDetail, RatingModal.
@@ -1833,4 +1834,46 @@
     font-size: 0.85rem;
     line-height: 1.5;
   }
+}
+
+// Currently-reading cards on a reader's profile (ReaderProfile). Moved from
+// _dashboard.scss, where they lived because the Dashboard once used them;
+// unchanged until ReaderProfile gets its own pass (redesign Phase 3).
+.db-cr-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @include tokens.ro-down(mobile) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.db-cr-card {
+  @extend %widget-surface;
+  padding: 16px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.db-cr-body {
+  min-width: 0;
+}
+
+.db-cr-title {
+  font-family: var(--ro-font-display);
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.1;
+  color: var(--ro-text);
+}
+
+.db-cr-author {
+  font-family: var(--ro-font-body);
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--ro-text-2);
+  margin-top: 4px;
 }

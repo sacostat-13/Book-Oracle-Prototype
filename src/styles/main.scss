@@ -37,6 +37,9 @@
 @use 'components/scan';
 @use 'components/toast';
 @use 'components/growth';
+@use 'components/folio';
+@use 'components/reading-log';
+@use 'components/shelf';
 
 // ── Pages ─────────────────────────────────────────────────────────────────────
 @use 'pages/dashboard';

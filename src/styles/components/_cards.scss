@@ -67,11 +67,9 @@
 .match-badge {
   background: var(--ro-gold);
   color: var(--ro-gold-on);
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 700;
-  font-size: 11px;
-  letter-spacing: .02em;
-  text-transform: uppercase;
+  font-size: 13px;
   padding: 6px 9px;
   border-radius: 8px;
   white-space: nowrap;
@@ -139,10 +137,8 @@
 // Replaces the whole action row once a book is in the library: there is
 // nothing left to decide about it.
 .book-card__state {
-  font-family: var(--ro-font-mono);
-  font-size: 12px;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  font-family: var(--ro-font-body);
+  font-size: 13px;
   color: var(--ro-gold-text);
   padding: 6px 0;
 }
@@ -169,12 +165,10 @@
 }
 
 .stat-card__label {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 600;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.2;
-  letter-spacing: .1em;
-  text-transform: uppercase;
   color: var(--ro-muted);
   margin-top: 7px;
 }

@@ -27,11 +27,32 @@ export default function CoverThumb({ book, width = 60, height, onClick, classNam
   if (book?.coverUrl) {
     return <img src={book.coverUrl} alt={book.t || ''} className={cls()} style={style} onClick={onClick} loading="lazy" />;
   }
+  // No cover: a typeset one. The title is set on a tinted cloth, the tint
+  // picked from the title so a book keeps its colour everywhere it appears.
+  // Below 56px wide a title cannot be set without breaking words, so the
+  // cover carries its initial instead.
+  const title = book?.t || '';
+  const small = width < 56;
+  const tint = PLACEHOLDER_TINTS[hash(title) % PLACEHOLDER_TINTS.length];
   return (
-    <div className={cls('cover-thumb--placeholder')} style={style} onClick={onClick} role="img" aria-label={book?.t || ''}>
-      <span className="cover-thumb__label" style={{ fontSize: Math.max(7, width / 9) }} aria-hidden="true">
-        {book?.t?.slice(0, 16)}
+    <div
+      className={cls(`cover-thumb--placeholder${small ? ' cover-thumb--initial' : ''}`)}
+      style={{ ...style, '--cover-tint': `var(${tint})`, '--cover-fs': `${Math.max(10, Math.round(width / 6.5))}px` }}
+      onClick={onClick}
+      role="img"
+      aria-label={title}
+    >
+      <span className="cover-thumb__label" aria-hidden="true">
+        {small ? title.replace(/^(the|a|an|el|la|los|las|un|una)\s+/i, '').charAt(0) : title}
       </span>
     </div>
   );
+}
+
+const PLACEHOLDER_TINTS = ['--ro-burgundy', '--ro-forest', '--ro-gold', '--ro-accent'];
+
+function hash(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i += 1) h = (h * 31 + str.charCodeAt(i)) | 0;
+  return Math.abs(h);
 }
