@@ -16,6 +16,7 @@ import {
 import { CURRENT_VERSION } from '../data/releases';
 import { knownMoods } from '../data/moods';
 import { resolveRecommendation, isOracleSuggested } from '../lib/oracle/oracleProvenance';
+import { localDayKey } from '../lib/util/dates';
 
 const LOCAL_KEY    = 'wishlist_oracle_state_v2';
 const SESSION_KEY  = 'wishlist_oracle_session_v3'; // bumped v0.31: genres now included in cache
@@ -458,8 +459,11 @@ async function selectTolerant(run, runWithout, column) {
 
 // currently_reading, with and without the audiobook column.
 const CR_TAIL = 'book:books(*, position_in_series, series:series(*))';
-const CR_COLS = `started_at, pages_read, user_page_count, progress_minutes, ${CR_TAIL}`;
-const CR_COLS_PRE_AUDIO = `started_at, pages_read, user_page_count, ${CR_TAIL}`;
+// v0.77: progress_updated_at (20261208120000) decides which open book leads the
+// Dashboard; created_at is its fallback and has always existed.
+const CR_COLS = `started_at, created_at, pages_read, user_page_count, progress_minutes, progress_updated_at, ${CR_TAIL}`;
+const CR_COLS_PRE_ACTIVITY = `started_at, created_at, pages_read, user_page_count, progress_minutes, ${CR_TAIL}`;
+const CR_COLS_PRE_AUDIO = `started_at, created_at, pages_read, user_page_count, ${CR_TAIL}`;
 
 // reader_editions, likewise. This one already degraded to {} on error, which
 // is correct for a missing TABLE and wrong for a missing column: it would have
@@ -495,10 +499,16 @@ async function loadFromSupabase(userId) {
       .select('*')
       .eq('user_id', userId)
       .order('created_at', { ascending: false }),
+    // Two migrations deep: without progress_updated_at, then without
+    // progress_minutes. Each step degrades only the column it is missing.
     selectTolerant(
       () => supabase.from('currently_reading').select(CR_COLS).eq('user_id', userId),
-      () => supabase.from('currently_reading').select(CR_COLS_PRE_AUDIO).eq('user_id', userId),
-      'progress_minutes'
+      () => selectTolerant(
+        () => supabase.from('currently_reading').select(CR_COLS_PRE_ACTIVITY).eq('user_id', userId),
+        () => supabase.from('currently_reading').select(CR_COLS_PRE_AUDIO).eq('user_id', userId),
+        'progress_minutes'
+      ),
+      'progress_updated_at'
     ),
     // v0.44: reading memories — one flat query, keyed by book_id client-side
     supabase
@@ -696,6 +706,11 @@ async function loadFromSupabase(userId) {
             // v0.65.1 — the audio counterpart of pagesRead. Null for every
             // print row, which is what makes it safe to read unconditionally.
             progressMinutes: r.progress_minutes ?? null,
+            // v0.77: when progress was last logged, and when the book went on
+            // the shelf — together they decide the book in hand
+            // (lib/book/readingOrder.js).
+            progressUpdatedAt: r.progress_updated_at ?? null,
+            addedToShelfAt: r.created_at ?? null,
           })
         : null
     )
@@ -1871,8 +1886,10 @@ export function DataProvider({ children }) {
     async (book, startedAt) => {
       const k = bookKey(book);
       if (state.currentlyReading.some((b) => bookKey(b) === k)) return;
-      const date = startedAt || new Date().toISOString().slice(0, 10);
-      const enriched = { ...book, startedAt: date };
+      // The reader's calendar day: toISOString() made an evening start in
+      // Costa Rica tomorrow's date.
+      const date = startedAt || localDayKey(new Date());
+      const enriched = { ...book, startedAt: date, addedToShelfAt: new Date().toISOString() };
 
       if (!user) {
         setState((s) => ({
@@ -2042,7 +2059,7 @@ export function DataProvider({ children }) {
       setState((s) => ({
         ...s,
         currentlyReading: s.currentlyReading.map((b) =>
-          b.bookId === book.bookId ? { ...b, progressMinutes: value } : b
+          b.bookId === book.bookId ? { ...b, progressMinutes: value, progressUpdatedAt: new Date().toISOString() } : b
         ),
       }));
 
@@ -2073,7 +2090,14 @@ export function DataProvider({ children }) {
         ...s,
         currentlyReading: s.currentlyReading.map((b) =>
           b.bookId === book.bookId
-            ? { ...b, pagesRead: pages, ...(hasOverrideArg ? { userPageCount } : {}) }
+            ? {
+                ...b,
+                pagesRead: pages,
+                // Mirrors the database trigger: only a change of progress
+                // makes this the book in hand.
+                ...(pages !== b.pagesRead ? { progressUpdatedAt: new Date().toISOString() } : {}),
+                ...(hasOverrideArg ? { userPageCount } : {}),
+              }
             : b
         ),
       }));

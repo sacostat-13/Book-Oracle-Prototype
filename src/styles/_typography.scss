@@ -36,10 +36,11 @@ $spec in tokens.$ro-type {
 }
 
 // The recurring "eyebrow" overline used above section titles
+// Retired as an overline (design.md: no eyebrows). Markup that still carries
+// the class renders as a quiet label until each page drops it in its own
+// phase of the redesign.
 .eyebrow {
-  @include tokens.ro-type(overline);
-  color: var(--ro-gold);
-  letter-spacing: .18em;
+  @include tokens.ro-label;
 }
 
 .accent {

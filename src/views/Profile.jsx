@@ -1816,7 +1816,7 @@ export default function Profile() {
                 <div className="db-ai__track">
                   <div
                     className={`db-ai__fill${quota.calls_remaining === 0 ? ' db-ai__fill--empty' : ''}`}
-                    style={{ '--ai-pct': `${Math.min(100, Math.round(((quota.calls_used ?? 0) / (quota.calls_limit ?? 5)) * 100))}%` }}
+                    style={{ '--ai-pct': Math.min(1, (quota.calls_used ?? 0) / (quota.calls_limit ?? 5)) }}
                   />
                 </div>
                 {/* v0.61: curator exemption note removed — see Dashboard.jsx */}

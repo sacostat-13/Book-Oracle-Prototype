@@ -1,33 +1,41 @@
 import { useState } from 'react';
 import { useData } from '../contexts/DataContext';
 import { useRouter } from '../contexts/RouterContext';
-import { useT, useTNode } from '../contexts/I18nContext';
+import { useI18n, useTNode } from '../contexts/I18nContext';
 import { bookKey } from '../lib/book/bookHelpers';
-import BookCover from '../components/BookCover';
+import CoverThumb from '../components/CoverThumb';
+import Folio, { readingProgress } from '../components/Folio';
+import { ShelfHeader } from '../components/shelf/Shelf';
+import RowMenu from '../components/shelf/RowMenu';
 import RatingModal from '../components/RatingModal';
 import ProgressUpdateModal from '../components/ProgressUpdateModal';
 import EmptyState from '../components/EmptyState';
 import { useConfirm } from '../components/primitives/ConfirmDialog';
+import { orderByReadingActivity } from '../lib/book/readingOrder';
 
 export default function CurrentlyReading({ onOpenBook }) {
   const { state, removeFromCurrentlyReading, finishReading, updateReadingProgress } = useData();
   const { go } = useRouter();
-  const t = useT();
+  const { t, lang } = useI18n();
   const confirm = useConfirm();
   const tNode = useTNode();
   const [finishing, setFinishing] = useState(null);
   const [updatingProgress, setUpdatingProgress] = useState(null);
   const { currentlyReading } = state;
 
-  function daysReading(startedAt) {
-    if (!startedAt) return null;
+  // "6 days ago" in the app's words; past a month, the date in the app's language.
+  function startedLabel(startedAt) {
     const start = new Date(startedAt);
-    const now = new Date();
-    const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24));
-    if (diff === 0) return t('currentlyReading.startedToday');
-    if (diff === 1) return t('currentlyReading.oneDay');
-    return t('currentlyReading.nDays', { count: diff });
+    const diff = Math.floor((Date.now() - start) / 86400000);
+    if (diff === 0) return t('dashboard.today').toLowerCase();
+    if (diff === 1) return t('dashboard.yesterday').toLowerCase();
+    if (diff < 31) return t('dashboard.daysAgo', { count: diff }).replace(/^./, (c) => c.toLowerCase());
+    return start.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
   }
+
+  // Most recently started first, the same order as the Dashboard desk.
+  // Same order as the Dashboard desk: most recently logged first.
+  const orderedBooks = orderByReadingActivity(currentlyReading);
 
   async function handleFinish({ rating, notes, readAt }) {
     if (!finishing) return;
@@ -43,19 +51,14 @@ export default function CurrentlyReading({ onOpenBook }) {
 
   return (
     <>
-      <div className="page-head">
-        <div className="page-head__eyebrow">
-          <a onClick={() => go('dashboard')}>{t('currentlyReading.breadcrumb')}</a> · {t('currentlyReading.eyebrow')}
-        </div>
-        <h1 className="page-head__title">{tNode('currentlyReading.pageTitle')}</h1>
-        <p className="page-head__lead">
-          {currentlyReading.length === 0
-            ? t('currentlyReading.subtitleEmpty')
-            : currentlyReading.length === 1
-              ? t('currentlyReading.subtitleOne')
-              : t('currentlyReading.subtitleMany', { count: currentlyReading.length })}
-        </p>
-      </div>
+      <ShelfHeader
+        title={tNode('currentlyReading.pageTitle')}
+        lead={currentlyReading.length === 0
+          ? null
+          : currentlyReading.length === 1
+            ? t('currentlyReading.subtitleOne')
+            : t('currentlyReading.subtitleMany', { count: currentlyReading.length })}
+      />
 
       {currentlyReading.length === 0 ? (
         <EmptyState
@@ -63,102 +66,53 @@ export default function CurrentlyReading({ onOpenBook }) {
           body={t('currentlyReading.emptyText')}
         >
           <div className="empty-state-action">
-            <button className="btn btn-secondary" onClick={() => go('read-next')}>{t('nav.readNext')}</button>
-            <button className="btn btn-secondary" onClick={() => go('wishlist')}>{t('nav.wishlist')}</button>
+            <button type="button" className="btn-secondary" onClick={() => go('read-next')}>{t('nav.readNext')}</button>
+            <button type="button" className="btn-secondary" onClick={() => go('wishlist')}>{t('nav.wishlist')}</button>
           </div>
         </EmptyState>
       ) : (
-        <div className="cr-grid">
-          {currentlyReading.map((b) => {
-            const days = daysReading(b.startedAt);
-            const genres = state.genresByBookId?.[b.bookId];
-            const pagesRead = b.pagesRead ?? 0;
-            const totalPages = b.userPageCount ?? b.pp;
-            const pct = totalPages && pagesRead > 0 ? Math.min(100, Math.round((pagesRead / totalPages) * 100)) : null;
+        // Redesign Phase 1: each book as a desk card, the same as the
+        // Dashboard's book in hand: cover, title, author, folio, started, and
+        // the two things you do with a book you are reading.
+        <div className="shelf-desk">
+          {orderedBooks.map((b) => {
+            const open = () => onOpenBook?.(b);
             return (
-              <div className="cr-card" key={bookKey(b)}>
-                <div
-                  className="cr-cover"
-                  onClick={() => onOpenBook?.(b)}
-
-                >
-                  <BookCover title={b.t} author={b.a} coverUrl={b.coverUrl} />
-                </div>
-                <div className="cr-info">
-                  <div
-                    className="cr-title"
-                    onClick={() => onOpenBook?.(b)}
-
-                  >
-                    {b.t}
-                  </div>
-                  <div className="cr-author">{b.a}</div>
-                  {genres && genres.length > 0 && (
-                    <div className="li-genres cr-genres">
-                      {genres.map((g) => (
-                        <span key={g.genreId} className="cr-chip" title={g.description || undefined}>
-                          {g.name}
-                        </span>
-                      ))}
-                    </div>
+              <article className="shelf-desk__card" key={bookKey(b)}>
+                <CoverThumb book={b} width={96} onClick={open} />
+                <div className="shelf-desk__body">
+                  <h2 className="shelf-desk__title">
+                    <button type="button" className="shelf-row__title-link" onClick={open}>{b.t}</button>
+                  </h2>
+                  {b.a && <p className="shelf-desk__author">{b.a}</p>}
+                  <Folio progress={readingProgress(b, state.editionsByBookId)} />
+                  {b.startedAt && (
+                    <p className="shelf-desk__since">
+                      {t('dashboard.crStarted', { when: startedLabel(b.startedAt) })}
+                    </p>
                   )}
-                  <div className="cr-meta">
-                    {b.startedAt && (
-                      <span className="cr-started">
-                        Started {new Date(b.startedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
-                        {days && <> · <span className="cr-days">{days}</span></>}
-                      </span>
-                    )}
-                    {totalPages && <span className="cr-pages">{totalPages} pages</span>}
-                  </div>
-
-                  {/* Progress bar */}
-                  {totalPages ? (
-                    <div className="cr-progress-wrap">
-                      <div className="cr-progress-bar-track">
-                        <div
-                          className="cr-progress-bar-fill"
-                          style={{ '--cr-pct': `${pct ?? 0}%` }}
-                        />
-                      </div>
-                      <div className="cr-progress-label">
-                        {pagesRead > 0
-                          ? t('currentlyReading.pagesReadPct', { read: pagesRead, total: totalPages, pct: pct ?? 0 })
-                          : t('currentlyReading.pagesRead', { read: 0, total: totalPages })}
-                      </div>
-                    </div>
-                  ) : pagesRead > 0 ? (
-                    <div className="cr-progress-label">
-                      {t('currentlyReading.pagesReadOnly', { count: pagesRead })}
-                    </div>
-                  ) : null}
-
-                  <div className="cr-actions">
-                    <button
-                      className="btn-secondary"
-                      onClick={() => setUpdatingProgress(b)}
-                    >
-                      {t('currentlyReading.updateProgress')}
+                  <div className="shelf-desk__actions">
+                    <button type="button" className="btn-primary btn--sm" onClick={() => setUpdatingProgress(b)}>
+                      {t('shelf.updateProgress')}
                     </button>
-                    <button
-                      className="btn-secondary"
-                      onClick={() => setFinishing(b)}
-                    >
-                      {t('currentlyReading.markFinished')}
+                    <button type="button" className="btn-tertiary btn--sm" onClick={() => setFinishing(b)}>
+                      {t('shelf.finished')}
                     </button>
-                    <button
-                      className="btn-danger"
-                      onClick={async () => {
-                        if (await confirm({ message: t('currentlyReading.confirmRemove', { title: b.t }), confirmLabel: t('common.remove'), danger: true })) {
-                          removeFromCurrentlyReading(b);
-                        }
-                      }}
-                    >
-                      {t('currentlyReading.remove')}
-                    </button>
+                    <RowMenu
+                      label={t('shelf.moreActions', { title: b.t })}
+                      items={[{
+                        label: t('shelf.removeFromReading'),
+                        danger: true,
+                        onSelect: async () => {
+                          if (await confirm({ message: t('currentlyReading.confirmRemove', { title: b.t }), confirmLabel: t('common.remove'), danger: true })) {
+                            removeFromCurrentlyReading(b);
+                          }
+                        },
+                      }]}
+                    />
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>

@@ -9,13 +9,36 @@ Moved here from README.md on 2026-10-12 (code-health spike, item O1). Entries ar
 
 ---
 
-# v0.76.1 — Hotfix: retired Sonnet 4.5 (2026-12-08)
+# v0.77.1 — Hotfix: retired Sonnet 4.5 (2026-12-08)
 
 `claude-sonnet-4-5` was retired on 2026-11-30; every request for it returns 404 `not_found_error`. It was the default model of `netlify/functions/claude.js` (Ask, Spark, Similar, Categories and the other Oracle surfaces), of `book-teaser.js`, and of the nightly `oracleBatch`/`genreDescriptions` steps, so all of them have failed since then. Now `claude-sonnet-4-6`, which the cover and curation scripts already use. Haiku 4.5 (search fallback) is still active. Planned: move to `claude-sonnet-5-5` once output and cost are checked.
 
 CI: Node 20 → 22. `@supabase/realtime-js` now requires a native WebSocket, so `verify` failed on every commit, `main` included.
 
 No client bundle change, so no version bump and no What's New entry.
+# v0.77 — Redesign: Dashboard and shelves (2026-12-08)
+
+First merge of the site redesign (`design/dashboard-impeccable`, PR #23). The locked system is `design.md`; the plan is `docs/redesign/PLAN.md`. **Reader-facing:** `releases.js` v0.77.
+
+**Design.** Phase 0 (shared foundations: labels in the body face, roman buttons, focus rings, folio, reading log, cover placeholder, empty state), the Dashboard (hero and shelf ledger, the desk with Also reading, a two-column grid of equal-height rows, one dated reading log for My activity and Kindred reading) and Phase 1 (Wishlist, Library, Read Next and Currently Reading on the shared `components/shelf`). Hallmark sloplint FAIL count on the CSS: 462 → 369.
+
+**Bugs fixed before merge** (ours plus a separate code audit):
+- Date-only columns (`read_at`, `started_at`) were parsed as UTC midnight, so west of UTC a book finished on the 5th counted and showed as the 4th (stats, goal, genres, feed order, Library "Read", reading log days). New `localDayKey` and `calendarDaysAgo` in `lib/util/dates.js`; "Yesterday" now means the previous calendar day, and future dates read as today.
+- Kindred reading showed "?" for every name (`reader` vs `friend`).
+- Spark: a failed `logRecommendations` replaced a good pick with an error; the quota badge now refreshes after every call. The prompt asks for one concrete sentence on what the pick connects to.
+- AI quota: the period word followed `isPro` instead of the period; a limit of 0 divided by zero.
+- Kindred reading: a failed fetch was an unhandled rejection; it now says so and Refresh still works. The follow-count query checks its error.
+- Series in progress counted a book twice when it sat on two shelves.
+- Keyboard: series, plan and club rows and linked log rows are focusable and answer Enter/Space (`lib/util/a11y.js`). Customize dashboard is a real modal (role, aria-modal, Escape, focus trap, focus returned); Close/Up/Down labels translated.
+- New club form read "((optional))".
+
+**Currently Reading is pinned.** It always leads the Dashboard, can't be hidden or moved, and is gone from Customize; saved layouts that switched it off are ignored for it (`PINNED_WIDGET`, `resolveLayout`). With nothing open it shows an empty desk pointing to Read Next.
+
+**The book in hand is the one logged most recently.** Migration `20261208120000_reading_progress_updated_at.sql` adds `currently_reading.progress_updated_at`, stamped by a trigger whenever `pages_read` or `progress_minutes` changes (any client, any bundle). `lib/book/readingOrder.js` orders by it, then `created_at`, then `started_at`, on the Dashboard and the Currently Reading page. The load degrades if the column is missing (nested `selectTolerant`), so deploy order doesn't matter; until the first update after migrating, order is by when the book was added. `startReading` also stamped today's date in UTC (an evening start became tomorrow); now the local day.
+
+**Apply:** `supabase db push` (or run the migration in the SQL editor).
+
+**Verify.** `eslint src` clean, `vite build` clean; Dashboard captured in dark/parchment, EN/ES, 1440 and 390, with the settings dialog open.
 
 ---
 

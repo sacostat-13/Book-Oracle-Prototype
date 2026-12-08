@@ -30,7 +30,8 @@
 import { useMemo } from 'react';
 
 const FLAT_CHUNK = 60;
-const UNFILED_LABEL = 'Everything else';
+// Translated where it is shown (ShelfSection); the hook has no i18n.
+export const UNFILED_LABEL = 'Everything else';
 
 export const FAMILY_PREFIX = 'family:';
 

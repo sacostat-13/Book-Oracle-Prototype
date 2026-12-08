@@ -16,9 +16,29 @@
 
 // The version label shown as "current" — keep in sync with package.json and
 // the README version line.
-export const CURRENT_VERSION = 'v0.76';
+export const CURRENT_VERSION = 'v0.77';
 
 export const RELEASES = [{
+    version: 'v0.77',
+    date: '2026-12-08',
+    // The first visible step of the site redesign (design.md): the Dashboard
+    // and the four shelves. Worth announcing: the home screen looks different.
+    titleEn: 'A calmer Dashboard and shelves',
+    titleEs: 'Un panel y estantes más tranquilos',
+    bodyEn: [
+      'The Dashboard opens on what you are reading now, with every open book and the page you are on.',
+      'My activity and your Kindred\'s reading are one dated log, read top to bottom.',
+      'Wishlist, Library, Read Next and Currently Reading share one clearer layout, with each book\'s actions in one menu.',
+      'Dates now follow your own calendar: a book finished last night no longer shows the day before.',
+    ],
+    bodyEs: [
+      'El panel arranca con lo que estás leyendo, con cada libro abierto y la página en la que vas.',
+      'Tu actividad y las lecturas de tus afines son un solo registro con fechas, de arriba hacia abajo.',
+      'Lista de deseos, Biblioteca, Por leer y Leyendo ahora comparten un diseño más claro, con las acciones de cada libro en un solo menú.',
+      'Las fechas ahora siguen tu propio calendario: un libro que terminaste anoche ya no aparece con el día anterior.',
+    ],
+  },
+  {
     version: 'v0.76',
     date: '2026-12-01',
     // Not announced on load: Pro costs and does the same. Readers meet it only

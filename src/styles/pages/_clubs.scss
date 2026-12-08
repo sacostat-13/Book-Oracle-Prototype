@@ -1234,3 +1234,15 @@
 .poll-compose {
   margin-top: 0.85rem;
 }
+
+// Session stat grid (SessionDetail, SessionCreate). Moved from _dashboard.scss,
+// where it lived because the Dashboard once used it; unchanged.
+.db-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+
+  @include tokens.ro-down(mobile) {
+    grid-template-columns: 1fr;
+  }
+}

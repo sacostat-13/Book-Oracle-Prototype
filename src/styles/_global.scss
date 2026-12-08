@@ -94,17 +94,24 @@ body {
 
 .page-head__lead {
   @include tokens.ro-type(body-lg);
-  font-family: 'Instrument Serif';
-  font-size: 18px;
-  font-style: italic;
-  color: var(--ro-muted);
+  color: var(--ro-text-2);
+  max-width: 60ch;
 }
 
-// ── Breadcrumb (mono, uppercase) ──────────────────────────────────────────────
+// The line above a page title. Since the redesign it is a breadcrumb or a
+// short context label in the body face, never a gold overline; pages drop it
+// entirely when the title already says where you are.
+.page-head__eyebrow {
+  @include tokens.ro-label(15px);
+
+  span {
+    color: var(--ro-text-2);
+  }
+}
+
+// ── Breadcrumb ────────────────────────────────────────────────────────────────
 .breadcrumb {
-  @include tokens.ro-type(overline);
-  font-size: 11px;
-  color: var(--ro-muted);
+  @include tokens.ro-label(15px);
   display: flex;
   align-items: center;
   gap: var(--ro-space-2);
@@ -188,9 +195,7 @@ body {
   .ph-author {
     font-family: var(--ro-font-display);
     color: var(--ro-accent-on);
-    font-size: .6rem;
-    letter-spacing: .2em;
-    text-transform: uppercase;
+    font-size: 13px;
     text-align: center;
     opacity: .7;
   }
@@ -225,11 +230,9 @@ body {
   border-radius: var(--ro-radius-pill);
   border: 1px solid var(--ro-border-strong);
   background: color-mix(in srgb, var(--ro-gold) 6%, transparent);
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--ro-text-2);
   white-space: nowrap;
 
@@ -240,54 +243,48 @@ body {
   }
 }
 
-// Empty State rules
+// Empty state (components/EmptyState.jsx)
+// One heading, one sentence on what the space is for, one action. Never faded:
+// a dimmed block put the text under contrast, and an empty shelf is the moment
+// a reader most needs to read what to do.
 .empty-state {
   text-align: center;
-  padding: 3rem 1rem;
-  color: var(--ro-muted);
-  opacity: .6;
+  padding: var(--ro-space-12) var(--ro-space-4);
 
   .ornament {
-    font-size: 2.5rem;
+    font-size: 2rem;
     color: var(--ro-gold);
-    margin-bottom: 1rem;
+    margin-bottom: var(--ro-space-4);
     opacity: .6;
   }
 
   .empty-state-title {
+    margin: 0 0 var(--ro-space-2);
     font-family: var(--ro-font-display);
-    font-style: italic;
-    font-size: 1.4rem;
-    margin-bottom: .5rem;
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 1.15;
     color: var(--ro-text);
   }
 
   .empty-state-text {
-    font-size: 1rem;
-    max-width: 400px;
+    font-family: var(--ro-font-body);
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--ro-text-2);
+    max-width: 46ch;
     margin: 0 auto;
   }
 
-  // v0.46: teaching zero-states (shared EmptyState component). When a
-  // call-to-action is present the block reads crisp instead of faded — the
-  // dimmed look is for purely informational empties, not ones we want a reader
-  // to act on. Text stays gently muted; only the whole-block opacity is lifted.
-  &.is-actionable {
-    opacity: 1;
-    color: var(--ro-muted);
-
-    .ornament {
-      opacity: .8;
-    }
-  }
-
   .empty-state-action {
-    margin-top: var(--ro-space-4);
-    gap: var(--ro-space-5);
+    margin-top: var(--ro-space-5);
+    gap: var(--ro-space-4);
     display: flex;
     justify-content: center;
+    flex-wrap: wrap;
   }
 }
+
 // Chips must not be able to overflow their row on a narrow screen.
 //
 // `.chip` is `white-space: nowrap`, which is right on desktop — a wrapped chip
