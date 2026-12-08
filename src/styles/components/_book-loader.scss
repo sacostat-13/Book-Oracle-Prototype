@@ -270,10 +270,10 @@ a.book-loader__genre:focus-visible {
 
 .book-loader__thread-path {
   fill: none;
-  stroke: var(--ro-gold, #c9a24b);
+  stroke: var(--ro-gold);
   stroke-width: 1.2;
   opacity: 0.55;
-  filter: drop-shadow(0 0 3px rgba(201, 162, 75, 0.5));
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--ro-gold) 50%, transparent));
   stroke-dasharray: 300;
   stroke-dashoffset: 300;
   animation: book-loader-thread 3.6s ease-in-out infinite;
@@ -302,10 +302,10 @@ a.book-loader__genre:focus-visible {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #c9a24b;
+  background: var(--ro-gold);
   pointer-events: none;
   z-index: 90;
-  box-shadow: 0 0 10px rgba(201, 162, 75, 0.8);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ro-gold) 80%, transparent);
 }
 // ── Skeletons (v0.63.3) ───────────────────────────────────────────────────────
 // See src/components/Skeleton.jsx. One primitive, so the placeholder on a book

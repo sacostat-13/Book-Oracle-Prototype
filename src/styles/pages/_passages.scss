@@ -81,10 +81,11 @@
 
 .plan-progress-fill {
   height: 100%;
-  width: var(--plan-pct, 0%);
+  width: 100%;
+  transform: translateX(calc(var(--plan-pct, 0%) - 100%));
   background: var(--ro-gold);
   border-radius: var(--ro-radius-pill);
-  transition: width .3s ease;
+  transition: transform .3s ease;
 }
 
 .plan-progress-label {
@@ -188,8 +189,8 @@
     bottom: 18px;
     width: 1px;
     background: linear-gradient(to bottom,
-        var(--ro-gold, #c9a24b),
-        rgba(201, 162, 75, 0.25));
+        var(--ro-gold),
+        color-mix(in srgb, var(--ro-gold) 25%, transparent));
     opacity: 0.55;
     transform-origin: 50% 0%;
     animation: plan-thread-draw 1.2s ease-out both;
@@ -199,41 +200,6 @@
     position: relative;
   }
 }
-
-.plan-thread-node {
-  position: absolute;
-  left: -41px;
-  top: 24px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  line-height: 1;
-  background: var(--ro-bg);
-  border: 1px solid rgba(201, 162, 75, 0.55);
-  color: var(--ro-gold-text, #8a6a24);
-  animation: plan-node-in 0.5s ease-out both;
-  animation-delay: calc(0.5s + var(--ti, 0) * 0.18s);
-
-  &.is-read {
-    box-shadow: 0 0 10px rgba(201, 162, 75, 0.35);
-  }
-
-  &.is-reading {
-    border-color: var(--ro-gold, #c9a24b);
-    box-shadow: 0 0 14px rgba(201, 162, 75, 0.5);
-  }
-
-  &.is-ahead {
-    border-color: var(--ro-border-strong);
-    color: var(--ro-dim);
-    box-shadow: none;
-  }
-}
-
 @keyframes plan-thread-draw {
   from {
     transform: scaleY(0);
@@ -258,8 +224,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-  .plan-months--thread::before,
-  .plan-thread-node {
+  .plan-months--thread::before {
     animation: none;
   }
 }
@@ -267,15 +232,7 @@
 @include tokens.ro-down(mobile) {
   .plan-months--thread {
     padding-left: 34px;
-  }
-
-  .plan-thread-node {
-    left: -33px;
-    width: 22px;
-    height: 22px;
-    font-size: 10px;
-  }
-}
+  }}
 
 .plan-month-card {
   background: var(--ro-surface);
@@ -340,8 +297,6 @@
   margin-top: 16px;
 }
 
-
-
 // ── v0.78 overrides: no ornament on working pages (design.md) ────────────────
 .plan-divider {
   margin: var(--ro-space-6) 0;
@@ -361,8 +316,7 @@
   box-shadow: none;
 }
 
-.plan-months--thread::before,
-.plan-thread-node {
+.plan-months--thread::before {
   display: none;
 }
 

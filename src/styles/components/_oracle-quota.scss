@@ -342,7 +342,7 @@
   transition: border-color .15s, color .15s;
 
   &:hover:not(:disabled) { border-color: var(--ro-gold); color: var(--ro-gold-text); }
-  &:disabled { opacity: .5; cursor: default; }
+  &:disabled { color: var(--ro-dim); background: var(--ro-surface-2); border-color: var(--ro-border); cursor: not-allowed; }
 }
 
 .oracle-miss__result {

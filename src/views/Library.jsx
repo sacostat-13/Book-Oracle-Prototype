@@ -10,6 +10,7 @@ import ScrollSentinel from '../components/ScrollSentinel';
 import { useI18n, useTNode } from '../contexts/I18nContext';
 import { useSelection } from '../hooks/useSelection';
 import SelectionBar from '../components/SelectionBar';
+import { useRenderBudget } from '../hooks/useRenderBudget';
 import { usePagedList } from '../hooks/usePagedList';
 import EmptyState from '../components/EmptyState';
 import ShelfFilters from '../components/ShelfFilters';
@@ -85,6 +86,17 @@ export default function Library({ onOpenBook }) {
     () => genreKeys.reduce((n, g) => n + grouped[g].length, 0),
     [genreKeys, grouped]
   );
+
+  // v0.79: draw the first rows now and the rest right after (useRenderBudget).
+  const rowBudget = useRenderBudget(40);
+  const sectionRows = useMemo(() => {
+    let left = rowBudget;
+    return genreKeys.map((g) => {
+      const rows = grouped[g].slice(0, Math.max(0, left));
+      left -= rows.length;
+      return rows;
+    });
+  }, [genreKeys, grouped, rowBudget]);
 
   // Stable loadMore reference for the sentinel
   const handleLoadMore = useCallback(() => loadMore(), [loadMore]);
@@ -224,9 +236,9 @@ export default function Library({ onOpenBook }) {
         </>
       ) : (
         <>
-          {genreKeys.map((g) => (
+          {genreKeys.map((g, i) => sectionRows[i].length > 0 && (
             <ShelfSection key={g} label={groupMode !== 'flat' ? groupLabels[g] : null} count={grouped[g].length}>
-              <ShelfList>{grouped[g].map(rowFor)}</ShelfList>
+              <ShelfList>{sectionRows[i].map(rowFor)}</ShelfList>
             </ShelfSection>
           ))}
           <ScrollSentinel onVisible={handleLoadMore} enabled={hasMore} />

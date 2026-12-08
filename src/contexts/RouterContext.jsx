@@ -1,4 +1,5 @@
-import { createContext, startTransition, useContext, useState, useCallback, useEffect, useRef } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, useLayoutEffect, useRef, useTransition } from 'react';
+import { preloadRoute } from '../lib/router/pages';
 import { navigateWithMorph } from '../lib/device/coverMorph';
 
 const RouterContext = createContext(null);
@@ -241,6 +242,18 @@ function buildPath(name, params) {
 
 export function RouterProvider({ children }) {
   const [route, setRouteState] = useState(parseLocation);
+  // v0.79: navigations are transitions (the current page stays while the next
+  // one's code loads), and `pending` says so, for the progress line in App.
+  const [pending, startNav] = useTransition();
+  // Scroll to the top once the NEW page has committed, instantly. It used to
+  // scroll smoothly at click time: the old page animated up for ~250 ms and
+  // the new one appeared after, the lag a reader felt on every long page.
+  const scrollOnCommitRef = useRef(false);
+  useLayoutEffect(() => {
+    if (!scrollOnCommitRef.current) return;
+    scrollOnCommitRef.current = false;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [route]);
   // Guard against the popstate listener echoing our own writes
   const writingRef = useRef(false);
 
@@ -282,7 +295,7 @@ export function RouterProvider({ children }) {
     // flushSync, which a transition would defer.
     const toBookPage = name === 'book-page';
     const update = () => setRouteState({ name, params });
-    const morphed = navigateWithMorph(toBookPage ? update : () => startTransition(update), {
+    const morphed = navigateWithMorph(toBookPage ? update : () => startNav(update), {
       toBookPage,
     });
 
@@ -319,7 +332,7 @@ export function RouterProvider({ children }) {
       );
     }
 
-    if (!morphed) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!morphed) scrollOnCommitRef.current = true;
     setTimeout(() => { writingRef.current = false; }, 0);
   }, []);
 
@@ -327,15 +340,15 @@ export function RouterProvider({ children }) {
   useEffect(() => {
     function onNavigate() {
       if (writingRef.current) return;
-      startTransition(() => setRouteState(parseLocation()));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollOnCommitRef.current = true;
+      startNav(() => setRouteState(parseLocation()));
     }
     window.addEventListener('popstate', onNavigate);
     return () => window.removeEventListener('popstate', onNavigate);
   }, []);
 
   return (
-    <RouterContext.Provider value={{ route, go }}>
+    <RouterContext.Provider value={{ route, go, pending }}>
       {children}
     </RouterContext.Provider>
   );
@@ -389,8 +402,11 @@ export function hrefFor(name, params = {}) {
 // NOTE ON STYLING: _reset.scss already sets `a { color: inherit;
 // text-decoration: none; }`, so an element converted from <div>/<button> to
 // <a> keeps its existing appearance with no SCSS change.
-export function RouteLink({ to, params, navParams, children, onClick, ...rest }) {
+export function RouteLink({ to, params, navParams, children, onClick, onPointerEnter, onFocus, ...rest }) {
   const { go } = useRouter();
+  // v0.79: start loading the page's code when the reader shows intent (hover,
+  // keyboard focus, touch start), so the click rarely waits for a download.
+  const warm = () => preloadRoute(to);
   const href = hrefFor(to, params);
 
   if (!href) return <span {...rest}>{children}</span>;
@@ -405,6 +421,8 @@ export function RouteLink({ to, params, navParams, children, onClick, ...rest })
         e.preventDefault();
         go(to, navParams ?? params ?? {});
       }}
+      onPointerEnter={(e) => { warm(); onPointerEnter?.(e); }}
+      onFocus={(e) => { warm(); onFocus?.(e); }}
       {...rest}
     >
       {children}

@@ -311,7 +311,7 @@
 
   &:active:not(:disabled) { transform: translateY(1px); }
   &:focus-visible { outline: 2px solid var(--ro-gold); outline-offset: 2px; }
-  &:disabled { opacity: .45; cursor: default; }
+  &:disabled { color: var(--ro-dim); background: var(--ro-surface-2); border-color: var(--ro-border); cursor: not-allowed; }
 }
 
 .stack-card__btn--read:hover:not(:disabled) {
@@ -328,7 +328,7 @@
   border-color: transparent;
 }
 
-.stack-card__btn--read.is-on { background: var(--ro-forest); color: #fff; }
+.stack-card__btn--read.is-on { background: var(--ro-forest); color: var(--ro-on-forest); }
 .stack-card__btn--want.is-on { background: var(--ro-gold); }
 
 .stack-card__back-foot {
@@ -409,6 +409,6 @@
   box-shadow: 0 2px 8px rgb(0 0 0 / .35);
 }
 
-.stack-card__stamp--library { background: var(--ro-forest); color: #fff; }
+.stack-card__stamp--library { background: var(--ro-forest); color: var(--ro-on-forest); }
 .stack-card__stamp--wishlist { background: var(--ro-gold); color: var(--ro-gold-on); }
 

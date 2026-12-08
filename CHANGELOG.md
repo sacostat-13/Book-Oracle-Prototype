@@ -9,6 +9,49 @@ Moved here from README.md on 2026-10-12 (code-health spike, item O1). Entries ar
 
 ---
 
+# v0.79 — Navigation, design audit and a lighter bundle (2026-12-08)
+
+## Navigation
+Measured on a throttled connection (150 ms latency) with a 300-book library, time from click to the new page settled at the top:
+
+| Page | Before | After |
+|---|---|---|
+| Wishlist | 373 ms | 53–96 ms |
+| Library | ~410 ms | 66–187 ms (heading in 45–59 ms) |
+| Profile | ~378 ms | 146–156 ms |
+
+- **Root cause:** `go()` and the popstate handler called `window.scrollTo({ behavior: 'smooth' })` at click time, so the old page animated upward for ~250 ms before the new one committed. `RouterContext` now scrolls instantly in a `useLayoutEffect` after the new route commits (skipped when the cover morph handles it).
+- Navigations use `useTransition`; the context exposes `pending`, and `NavProgress` shows a 2 px gold line only when a navigation takes longer than 150 ms (still under reduced motion).
+- `src/lib/router/pages.js`: one registry of the 38 lazy page imports (`PAGE_IMPORTS`), plus `preloadRoute(name)` and `preloadNavPages(names)`. `RouteLink` preloads on hover and focus. Opening a Nav menu preloads its pages, and Oracle and Stacks preload on hover. After sign-in, the main nav pages load while the browser is idle (skipped on Save-Data and 2G).
+- Library: `useRenderBudget(40)` draws the first 40 rows, then the rest in a transition on the next frame. Section counts already show the full total.
+
+## Design audit (Hallmark sloplint, editorial/app): 269 → 181
+- 10a: `transition: all` on `.oracle-cat-card` is now explicit. The plan, club-member, poll and import-toast fills now slide in with `translateX` inside a clipping track, the directory switch knob moves with `translateX`, and the pace-bar height transition is removed. Left as is: `.ows` and `.rc__sky`, whose height reveals are the point.
+- 39a: seven disabled states now use ink, fill and `cursor: not-allowed` instead of opacity alone.
+- 7a: pure `#fff` on forest fills is now `--ro-on-forest` (new token, both themes).
+- 67: 14 app-screen labels lose uppercase and tracking; anything under 12 px goes to 12 px. Left as is: share card, landing and Oracle cards.
+- 48: the `$ro-font-*` Sass variables now point at `var(--ro-font-*)` (25 literals). Hard-coded gold literals in the book loader, cover grid, selection bar and passage thread now use `var(--ro-gold)` / `color-mix`, and nav badge ink uses `--ro-accent-on`. Left as is: theme token definitions, shadows, overlays on cover art, share card and landing.
+- Dead CSS removed: `.progress-track`/`.progress__fill`, `cr-progress-*`, `pf-challenge__bar*`, `plan-thread-node`, `book-card-placeholder`/`book-cover-placeholder`, `rec-prophecy__text`, `fp-book-cover*`.
+
+## Bundle: main chunk 467 → 347 KB gzipped
+- `src/data/version.js` exports `CURRENT_VERSION` from a new build-time define, `__RELEASE_VERSION__`, which `vite.config.js` reads from `releases.js` (the release routine is unchanged). Nav and DataContext import it, so `releases.js` (58 KB gz) loads only for What's New, the announcement check and the changelog. `ReleaseNotesModal` is lazy and preloads on hover.
+- gsap (~60 KB gz) was in the main chunk for `BookLoader`'s quote fade and the landing. `BookLoader` now loads gsap and `landing/burst` on demand; until gsap arrives the quote shows without the fade. `Landing` is lazy, and its download starts when `App.jsx` evaluates if no `sb-*-auth-token` is stored, so visitors don't wait an extra round trip.
+- At boot `index.html` references only the main chunk and the CSS; three.js and the ISBN scanner stay on demand.
+
+## Fixes
+- The Dashboard's Passages line read "4 books · undefined months": it read `plan.timeline`, which no plan has. It now derives months from the books' `month` values, as PlanView does, using `plans.summaryMonths`/`summaryBooks`. `dashboard.planMeta` is removed.
+
+## Files
+`src/lib/router/pages.js` (new), `src/components/NavProgress.jsx` (new), `src/styles/components/_nav-progress.scss` (new), `src/hooks/useRenderBudget.js` (new), `src/data/version.js` (new), `src/contexts/RouterContext.jsx`, `src/App.jsx`, `src/components/Nav.jsx`, `src/components/BookLoader.jsx`, `src/components/ImportProgressToast.jsx`, `src/views/Library.jsx`, `src/views/Dashboard.jsx`, `src/contexts/DataContext.jsx`, `vite.config.js`, styles across components/pages, i18n.
+
+## Verify
+- Click between Wishlist, Library and Profile while scrolled down: the new page appears at the top with no upward scroll.
+- DevTools → Network, throttle to Slow 4G: hover a nav link, and its page chunk downloads before the click. A slow click shows the gold line at the top.
+- A signed-in boot downloads no `releases-*.js`, `Landing-*.js` or gsap chunk. Signed out, the `Landing-*.js` request starts right after the main chunk.
+- The Dashboard's Passages card shows "N books over M months" or "N books".
+
+---
+
 # v0.78 — Redesign phases 2–8: the whole site (2026-12-08)
 
 Branch `design/phases-2-4`. Plan: `docs/redesign/PLAN.md`; system: `design.md`. **Reader-facing:** `releases.js` v0.78.

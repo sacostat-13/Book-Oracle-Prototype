@@ -39,14 +39,11 @@
 //     so a few headings here came from names that exist only in that file.
 //     Worth reconciling separately; it is not this file's problem to fix.
 import { useState, useEffect, useRef, useMemo, useLayoutEffect, useContext } from 'react';
-import gsap from 'gsap';
-import { SplitText } from 'gsap/SplitText';
 import { DataContext } from '../contexts/DataContext';
 import { hrefFor } from '../contexts/RouterContext';
 import { useT } from '../contexts/I18nContext';
 import { prefersReducedMotion } from './landing/motion';
 import OracleWaitSpread from './OracleWaitSpread';
-import burst from './landing/burst';
 import { shuffle } from '../lib/util/random';
 
 const QUOTES = [
@@ -745,7 +742,23 @@ const ROTATE_MS = 10000; // rotate quote every 10s
 const FADE_MS = 500;      // fade transition length
 const LEAVES = 4;         // pages turning in the book mark
 
-gsap.registerPlugin(SplitText);
+// v0.79: gsap loads on first use, not with the app. The loader is the
+// Suspense fallback, so a static import put the whole library on every
+// signed-in boot for one word-by-word fade. Until it has arrived a quote is
+// simply shown; every quote after that inks in as before. (Animating a quote
+// that is already on screen would blink it out and back, so we don't.)
+let gsapLib = null;
+let gsapLoading = null;
+function loadGsap() {
+  if (!gsapLoading) {
+    gsapLoading = Promise.all([import('gsap'), import('gsap/SplitText')]).then(([g, st]) => {
+      const gsap = g.default || g.gsap;
+      gsap.registerPlugin(st.SplitText);
+      gsapLib = { gsap, SplitText: st.SplitText };
+    }).catch(() => { gsapLoading = null; });
+  }
+  return gsapLoading;
+}
 
 const norm = (s) => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -796,7 +809,8 @@ export default function BookLoader({ text, fullHeight = false, genres = null, sp
       if (!el) return;
       const r = el.getBoundingClientRect();
       if (!r.width || r.top < 0 || r.top > window.innerHeight) return;
-      burst(r.left + r.width / 2, r.top + r.height / 2, 12);
+      // v0.79: loaded on demand (it carries gsap); only waits over 1.5 s get here.
+      import('./landing/burst').then((m) => m.default(r.left + r.width / 2, r.top + r.height / 2, 12)).catch(() => {});
     };
   }, []);
 
@@ -824,6 +838,8 @@ export default function BookLoader({ text, fullHeight = false, genres = null, sp
     if (!el || prefersReducedMotion()) return undefined;
     const fig = el.closest('.book-loader__quote');
     const meta = fig ? fig.querySelectorAll('.book-loader__quote-meta, .book-loader__genre') : [];
+    if (!gsapLib) { loadGsap(); return undefined; }
+    const { gsap, SplitText } = gsapLib;
     const split = SplitText.create(el, { type: 'words', wordsClass: 'book-loader__word' });
     const tl = gsap.timeline();
     tl.from(split.words, {

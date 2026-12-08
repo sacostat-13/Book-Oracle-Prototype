@@ -142,14 +142,14 @@
     height: 14px;
     border-radius: 50%;
     background: var(--ro-dim);
-    transition: left .15s, background .15s;
+    transition: transform .15s, background .15s;
   }
 
   &--on {
     border-color: var(--ro-gold);
 
     &::after {
-      left: 15px;
+      transform: translateX(13px);
       background: var(--ro-gold);
     }
   }
@@ -616,8 +616,9 @@
   height: 100%;
   border-radius: var(--ro-radius-pill);
   background: var(--ro-gold);
-  width: var(--mp-pct, 0%);
-  transition: width .3s;
+  width: 100%;
+  transform: translateX(calc(var(--mp-pct, 0%) - 100%));
+  transition: transform .3s;
 
   &--done {
     background: var(--ro-forest);
@@ -1127,10 +1128,9 @@
   position: absolute;
   inset: 0;
   background: color-mix(in srgb, var(--ro-gold) 10%, transparent);
-  width: var(--poll-pct, 0%);
-  border-radius: inherit;
+  transform: translateX(calc(var(--poll-pct, 0%) - 100%));
   pointer-events: none;
-  transition: width .4s ease;
+  transition: transform .4s ease;
 }
 
 .poll-option__cover {

@@ -13,7 +13,7 @@ import {
   rowToMoment,
   computeBackfillAccomplishments,
 } from '../lib/achievements/accomplishments';
-import { CURRENT_VERSION } from '../data/releases';
+import { CURRENT_VERSION } from '../data/version';
 import { knownMoods } from '../data/moods';
 import { resolveRecommendation, isOracleSuggested } from '../lib/oracle/oracleProvenance';
 import { localDayKey } from '../lib/util/dates';
