@@ -67,6 +67,9 @@
   --lps-gold-hi: #d4af5c;
   --lps-serif: 'Instrument Serif', var(--ro-font-display), serif;
   --lps-mono: 'IBM Plex Mono', var(--ro-font-mono), monospace;
+  // v0.79: reading prose (section intros, rite bodies, tiles, plans, FAQ) is
+  // set in the body serif; Plex Mono stays for labels and metadata.
+  --lps-prose: 'EB Garamond', var(--ro-font-body), serif;
 }
 
 .lps-root {
@@ -199,7 +202,8 @@ body.theme-parchment .lps-root {
 .lps-sub {
   margin: 1.4rem auto 0;
   color: var(--lps-text-2);
-  font-size: 0.85rem;
+  font-family: var(--lps-prose);
+  font-size: 1.12rem;
   max-width: 50ch;
   line-height: 1.7;
 }
@@ -212,9 +216,10 @@ body.theme-parchment .lps-root {
 }
 
 .lps-body {
-  font-size: 0.84rem;
+  font-family: var(--lps-prose);
+  font-size: 1.12rem;
   color: var(--lps-text-2);
-  max-width: 42ch;
+  max-width: 44ch;
   line-height: 1.7;
 }
 
@@ -602,9 +607,12 @@ body.theme-parchment .lps-root {
   // Suggestion reasons are sentences, not incantations.
   &--why {
     text-transform: none;
-    letter-spacing: 0.02em;
-    font-size: 0.6rem;
-    line-height: 1.55;
+    letter-spacing: 0;
+    // v0.79: the reason is a sentence to read, so it's set as prose; the
+    // serif's narrower measure also lets it fit beside the cover in Spanish.
+    font-family: var(--lps-prose);
+    font-size: 0.78rem;
+    line-height: 1.3;
   }
 }
 
@@ -651,9 +659,49 @@ body.theme-parchment .lps-root {
 }
 
 // Dealt minis (Rite I mock)
+// v0.79: each pick carries its cover; the rank moves to a badge on it.
+.oc__cover {
+  position: relative;
+  display: block;
+  width: 36%;
+  aspect-ratio: 2 / 3;
+  flex-shrink: 0;
+  margin-top: 0.35rem;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(var(--lps-shadow-rgb), 0.55);
+  background: rgba(var(--lps-gold-rgb), 0.08);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.oc__sigil--narrow {
+  display: none;
+}
+
+.oc__rankbadge {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  min-width: 1.3em;
+  padding: 0 0.25em;
+  font-family: var(--lps-serif);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--lps-ink);
+  background: var(--lps-gold);
+  border-radius: 2px;
+}
+
 .oc--mini {
-  gap: 0.7rem;
-  padding: 0.9rem 0.7rem;
+  gap: 0.55rem;
+  padding: 1rem 0.8rem;
   box-shadow: 0 14px 40px rgba(var(--lps-shadow-rgb), 0.5);
 }
 
@@ -661,6 +709,7 @@ body.theme-parchment .lps-root {
   position: absolute;
   inset: 0;
   width: auto;
+  aspect-ratio: auto; // v0.79: fill the (taller) .lps-deal slot, not .oc's own 2/3
   backface-visibility: hidden;
 }
 
@@ -733,9 +782,10 @@ body.theme-parchment .lps-root {
   gap: 0.7rem;
 
   li {
-    font-size: 0.76rem;
+    font-family: var(--lps-prose);
+    font-size: 0.98rem;
     color: var(--lps-text-2);
-    line-height: 1.55;
+    line-height: 1.45;
     padding-left: 1.3rem;
     position: relative;
 
@@ -878,7 +928,7 @@ body.theme-parchment .lps-root {
 
 .lps-deal {
   position: relative;
-  aspect-ratio: 2 / 3;
+  aspect-ratio: 4 / 7; // v0.79: taller than 2/3, to hold the cover
 }
 
 .lps-deal__flip {
@@ -1066,9 +1116,15 @@ body.theme-parchment .lps-root {
 .lps-tile-grid {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  // v0.79: nine companions, three by three. auto-fit made four columns and
+  // left the ninth alone on a row. One column on phones, three from tablet up.
+  grid-template-columns: 1fr;
   gap: 1.2rem;
   margin-top: 3.4rem;
+
+  @include tokens.ro-up(tablet) {
+    grid-template-columns: repeat(3, 1fr);
+  }
   text-align: left;
 }
 
@@ -1104,9 +1160,10 @@ body.theme-parchment .lps-root {
   }
 
   p {
-    font-size: 0.76rem;
+    font-family: var(--lps-prose);
+    font-size: 1rem;
     color: var(--lps-text-2);
-    line-height: 1.65;
+    line-height: 1.55;
   }
 }
 
@@ -1207,7 +1264,8 @@ body.theme-parchment .lps-root {
 
   p {
     padding: 0 0.2rem 1.7rem;
-    font-size: 0.8rem;
+    font-family: var(--lps-prose);
+    font-size: 1.08rem;
     color: var(--lps-text-2);
     max-width: 58ch;
     line-height: 1.7;
@@ -1238,6 +1296,35 @@ body.theme-parchment .lps-root {
 
 .lps-claim__cardwrap {
   perspective: 900px;
+}
+
+// v0.79: the hero's way in, above the scroll hint. Same voice as the Claim's
+// button, a step quieter: an outlined gold pill, filled on hover.
+.lps-hero-cta {
+  display: block;
+  margin: 0 auto 1.6rem;
+  font-family: var(--lps-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--lps-gold);
+  background: transparent;
+  border: 1px solid rgba(var(--lps-gold-rgb), 0.6);
+  padding: 0.95rem 2.2rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+
+  &:hover {
+    background: var(--lps-gold);
+    border-color: var(--lps-gold);
+    color: var(--lps-ink);
+  }
+
+  // Phones already have the sticky "Register or log in" bar at the bottom.
+  @include tokens.ro-down(tablet) {
+    display: none;
+  }
 }
 
 .lps-claim__textcta {
@@ -1296,7 +1383,7 @@ body.theme-parchment .lps-root {
     width: auto;
   }
 
-  .lps-stage-copy--below {
+  .lps-stage-copy--below .lps-hint {
     display: none;
   }
 
@@ -1360,4 +1447,16 @@ body.theme-parchment .lps-root {
   .lps-spark {
     display: none;
   }
+}
+
+// v0.79: Rite I picks on phones. Three cards side by side are a third of the
+// screen wide each, so the cover gives way to the rank numeral and the cards
+// grow taller to hold the reason. Last in the file so it wins over the base
+// rules above.
+@include tokens.ro-down(tablet) {
+  .oc__cover { display: none; }
+  .oc__sigil--narrow { display: block; }
+  .lps-deal { aspect-ratio: 2 / 5; }
+  .oc--mini { gap: 0.4rem; padding: 0.8rem 0.45rem; }
+  .oc__meaning--why { font-size: 0.74rem; }
 }

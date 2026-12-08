@@ -3,7 +3,7 @@
 // promoted to first feature. Flagship split: copy left, mock right. The mock
 // deals three mini-cards face-down from a deck origin, then flips them one by
 // one into ranked suggestions — each with its reason. A smaller echo of Act I.
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -14,6 +14,28 @@ import { prefersReducedMotion } from './motion';
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const RANKS = ['I', 'II', 'III'];
+
+// v0.79: the three picks show their real covers (Open Library, by ISBN, the
+// source coverService.js already uses). `default=false` makes a missing cover
+// a 404 instead of a blank pixel, so the card falls back to its rank numeral.
+const PICK_ISBNS = ['9781250095282', '9780063021426', '9780143034902'];
+const coverUrl = (isbn) => `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`;
+
+function PickCover({ isbn, rank }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span className="oc__sigil oc__sigil--rank" aria-hidden="true">{rank}</span>;
+  // Phones keep the numeral: a cover beside the reason doesn't fit a card
+  // a third of a phone wide (CSS swaps the two below the tablet breakpoint).
+  return (
+    <>
+      <span className="oc__sigil oc__sigil--rank oc__sigil--narrow" aria-hidden="true">{rank}</span>
+      <span className="oc__cover">
+        <img src={coverUrl(isbn)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+        <span className="oc__rankbadge" aria-hidden="true">{rank}</span>
+      </span>
+    </>
+  );
+}
 
 export default function RiteSuggestion({ anchorRef }) {
   const t = useT();
@@ -87,7 +109,7 @@ export default function RiteSuggestion({ anchorRef }) {
             <div className="lps-deal" key={rank}>
               <div className="lps-deal__flip">
                 <OracleCard variant="mini" className="oc--dealface oc--dealfront">
-                  <span className="oc__sigil oc__sigil--rank" aria-hidden="true">{rank}</span>
+                  <PickCover isbn={PICK_ISBNS[i]} rank={rank} />
                   <span className="oc__name oc__name--mini">{t(`landing.rite1.pick${i + 1}Title`)}</span>
                   <span className="oc__divider" aria-hidden="true" />
                   <span className="oc__meaning oc__meaning--why">{t(`landing.rite1.pick${i + 1}Why`)}</span>

@@ -43,6 +43,13 @@ Measured on a throttled connection (150 ms latency) with a 300-book library, tim
 
 - Landing: the gold thread drew over the companion tiles and the Offering cards. `.lps-companions` and `.lps-offering` were stacking contexts at `z-index: 2`, under `.lps-thread` (3), so their cards could never rise above it. Both sections are now at 4, like `.lps-claim`. They have no background, so the thread still shows in the gaps between cards.
 
+- Landing, four targeted changes (design.md lists the landing page as owner-approved only; these were approved on 2026-12-08):
+  1. Companions grid `repeat(3, 1fr)` from `tablet` up (was `auto-fit minmax(240px)`, which gave 4 + 4 + 1), one column below.
+  2. Reading prose is set in `--lps-prose` (EB Garamond): `.lps-sub`, `.lps-body`, `.lps-tile p`, `.oc__rows li`, `.lps-faq__a p` and the Rite I reasons, at 0.98–1.12rem (were 0.6–0.85rem Plex Mono). Labels stay mono.
+  3. Hero call to action `.lps-hero-cta` ("Draw your first card" / "Sacá tu primera carta", `landing.act1.cta`) above the scroll hint; opens sign-up like the Claim. Hidden below `tablet`, where the sticky bar already serves. Shown in the static, reduced-motion hero.
+  4. Rite I picks show Open Library covers by ISBN (`?default=false`, so a missing cover falls back to the rank numeral) with the rank as a gold badge. `.lps-deal` is now 4 / 7 (2 / 5 on phones, where the numeral replaces the cover), and `.oc--dealface` sets `aspect-ratio: auto` to fill it.
+  - `landing.act1.scrollHint` (es): "Desliza" → "Deslizá" (voseo).
+
 ## Files
 `src/lib/router/pages.js` (new), `src/components/NavProgress.jsx` (new), `src/styles/components/_nav-progress.scss` (new), `src/hooks/useRenderBudget.js` (new), `src/data/version.js` (new), `src/contexts/RouterContext.jsx`, `src/App.jsx`, `src/components/Nav.jsx`, `src/components/BookLoader.jsx`, `src/components/ImportProgressToast.jsx`, `src/views/Library.jsx`, `src/views/Dashboard.jsx`, `src/contexts/DataContext.jsx`, `vite.config.js`, styles across components/pages, i18n.
 

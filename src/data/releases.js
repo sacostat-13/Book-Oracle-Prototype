@@ -32,6 +32,7 @@ export const RELEASES = [{
       'Small labels across the app are easier to read, and disabled buttons now look disabled.',
       'Your passage on the Dashboard shows how many months it covers, instead of "undefined months".',
       'On the home page, the gold thread runs behind the companion and plan cards again, not across them.',
+      'The home page reads more easily: its paragraphs are set in the book face, the nine companions sit in a three-by-three grid, the Oracle\'s three example picks show their covers, and the first screen has a way in.',
     ],
     bodyEs: [
       'Pasar de una página a otra es más rápido: la página nueva aparece arriba de una, en lugar de que la anterior se desplace primero.',
@@ -41,6 +42,7 @@ export const RELEASES = [{
       'Las etiquetas pequeñas de toda la app se leen mejor, y los botones desactivados ahora se ven desactivados.',
       'Tu pasaje en el Panel muestra cuántos meses abarca, en lugar de "undefined months".',
       'En la página de inicio, el hilo dorado vuelve a pasar por detrás de las tarjetas de compañeros y de planes, no por encima.',
+      'La página de inicio se lee mejor: sus párrafos usan la tipografía de los libros, los nueve compañeros forman una grilla de tres por tres, las tres sugerencias de ejemplo del Oráculo muestran sus portadas y la primera pantalla ya tiene una forma de entrar.',
     ],
   },
   {
