@@ -73,7 +73,7 @@ export default function OracleLongReading({ book, reason = null }) {
     return (
       <div className="oracle-long oracle-long--locked">
         <button type="button" className="btn-text btn--sm" onClick={goUpgrade}>
-          ✦ {t('pro.longReadingLocked')}
+          {t('pro.longReadingLocked')}
         </button>
       </div>
     );
@@ -123,7 +123,7 @@ Three short paragraphs at most. Up to three echoes, and only books that appear a
     return (
       <div className="oracle-long">
         <button type="button" className="btn-tertiary btn--sm" onClick={draw} disabled={status === 'loading'}>
-          {status === 'loading' ? t('pro.longReadingDrawing') : `✦ ${t('pro.longReadingCta')}`}
+          {status === 'loading' ? t('pro.longReadingDrawing') : t('pro.longReadingCta')}
         </button>
         {status === 'error' && <p className="db-ai__note">{t('pro.longReadingError')}</p>}
       </div>
@@ -132,7 +132,7 @@ Three short paragraphs at most. Up to three echoes, and only books that appear a
 
   return (
     <div className="oracle-long oracle-long--open">
-      <div className="bp-section__label">{t('pro.longReadingLabel')}</div>
+      <h2 className="bp-section__title">{t('pro.longReadingLabel')}</h2>
       {reading.paragraphs.map((p, i) => (
         <p key={i} className="oracle-long__para">{p}</p>
       ))}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchCoverURL } from '../lib/sources/coverService';
-import { PALETTES, ORNAMENTS, hashStr } from '../lib/book/bookHelpers';
+import { coverTint } from './CoverThumb';
 
 export default function BookCover({ title, author, coverUrl, className = '', eager = false }) {
   // If a cached coverUrl is provided, use it immediately and skip the network fetch.
@@ -71,15 +71,15 @@ export default function BookCover({ title, author, coverUrl, className = '', eag
       />
     );
   }
-  // placeholder
-  const palette = PALETTES[hashStr(title) % PALETTES.length];
-  const orn = ORNAMENTS[hashStr(author || '') % ORNAMENTS.length];
+  // No image: a typeset cover, the same cloth CoverThumb sets at small sizes
+  // (title in italic, author below, a gold rule for the spine band), so a book
+  // keeps one look from the shelf row to its own page. The old placeholder
+  // drew ornament glyphs on a palette colour (design.md: no glyph decoration).
   return (
-    <div className={`placeholder ${className}`} data-cover="" style={{ background: palette.bg }}>
-      <div className="ph-ornament">{orn}</div>
-      <div className="ph-title">{title}</div>
-      <div className="ph-author">{author || ''}</div>
-      <div className="ph-ornament">{orn}</div>
+    <div className={`placeholder ${className}`.trim()} data-cover="" role="img" aria-label={title}
+      style={{ '--cover-tint': coverTint(title) }}>
+      <span className="ph-title" aria-hidden="true">{title}</span>
+      {author && <span className="ph-author" aria-hidden="true">{author}</span>}
     </div>
   );
 }

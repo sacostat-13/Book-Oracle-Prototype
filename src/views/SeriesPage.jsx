@@ -14,14 +14,15 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useData } from '../contexts/DataContext';
 import { useRouter, RouteLink } from '../contexts/RouterContext';
-import { useT } from '../contexts/I18nContext';
+import { useT, useI18n } from '../contexts/I18nContext';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { bookKey, buildBookPageParams } from '../lib/book/bookHelpers';
 import { fetchSeriesBooks } from '../lib/sources/enrichmentService';
 import { fetchSeriesDescriptionFromWikipedia, fetchBooksInSeriesByName, normalizeSeriesName, SERIES_INDEX_FLOOR } from '../lib/api/seriesService';
-import BookCover from '../components/BookCover';
-import { openBookTab } from '../lib/book/bookHelpers';
-import BookMark from '../components/BookMark';
+import Breadcrumb from '../components/Breadcrumb';
+import EmptyState from '../components/EmptyState';
+import { ShelfList, ShelfRow } from '../components/shelf/Shelf';
+import { parseIsoDate } from '../lib/util/dates';
 import GuestShelfCta from '../components/GuestShelfCta';
 import ShareModal from '../components/ShareModal';
 import { seriesShareUrl } from '../lib/share/shareService';
@@ -34,6 +35,7 @@ export default function SeriesPage({ isAuthed = true, authPending = false, dataR
   const { state, addToWishlist, addToReadNext, markAsRead, removeFromLibrary } = useData();
   const { route, go } = useRouter();
   const t = useT();
+  const { lang } = useI18n();
 
   const seriesName = route.params?.seriesName;
   const from      = route.params?.from      || 'dashboard';
@@ -314,77 +316,82 @@ export default function SeriesPage({ isAuthed = true, authPending = false, dataR
   // ── Guard ────────────────────────────────────────────────────────────────────
   if (!seriesName) {
     return (
-      <div className="empty-state lv-empty">
-        <div className="ornament"><BookMark animate /></div>
-        <div className="empty-state-title">{t('seriesPage.notFound')}</div>
-        <button className="btn-primary" onClick={() => go(from)}>{t('onboarding.back')}</button>
+      <div className="container">
+        <EmptyState
+          title={t('seriesPage.notFound')}
+          action={{ label: t('onboarding.back'), onClick: () => go(from) }}
+        />
       </div>
     );
   }
 
+  // v0.78 (design.md, Phase 2): the series reads like a table of contents.
+  // Numbered rows on the shared shelf row, one visible action each; the
+  // series' facts in one sentence; the reader's progress as a thin rule.
+  const summary = total
+    ? t(publicationStatus === 'ongoing' ? 'seriesPage.summaryOngoing'
+      : publicationStatus === 'complete' ? 'seriesPage.summaryComplete'
+      : 'seriesPage.summaryCount', { count: total })
+    : null;
+  const stateTag = { read: t('seriesPage.bookStatusRead'), queued: t('seriesPage.stateQueued'), wishlisted: t('seriesPage.bookStatusWishlist') };
+
+  function rowActions(b, status) {
+    const busy = actionLoading === bookKey(b);
+    const btn = (label, action) => (
+      <button type="button" className="btn-secondary btn--sm" onClick={() => handleAction(b, action)} disabled={busy}>{label}</button>
+    );
+    if (status === 'read') {
+      return { primary: null, menu: [{ label: t('bookPage.removeFromLibrary'), onSelect: () => handleAction(b, 'remove'), danger: true }] };
+    }
+    if (status === 'queued') {
+      return { primary: btn(t('bookPage.markAsRead'), 'read'), menu: [] };
+    }
+    if (status === 'wishlisted') {
+      return { primary: btn(t('seriesPage.addToNext'), 'queue'), menu: [{ label: t('bookPage.markAsRead'), onSelect: () => handleAction(b, 'read') }] };
+    }
+    return {
+      primary: btn(t('bookPage.addToWishlist'), 'wishlist'),
+      menu: [
+        { label: t('seriesPage.addToNext'), onSelect: () => handleAction(b, 'queue') },
+        { label: t('bookPage.markAsRead'), onSelect: () => handleAction(b, 'read') },
+      ],
+    };
+  }
+
   return (
-    <div className="series-page">
-      {/* Breadcrumb */}
-      <div className="breadcrumb">
-        <a onClick={() => go(from)}>{fromLabel}</a>
-        {' · '}
-        <span className="lv-hl-muted">{seriesName}</span>
-      </div>
+    <div className="container series-page">
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          { key: 'from', node: <button type="button" onClick={() => go(from)}>{fromLabel}</button> },
+          { key: 'series', node: seriesName },
+        ]}
+      />
 
-      {/* Hero */}
-      <div className="series-page-hero">
-        <div className="page-head__eyebrow">
-          {t('seriesPage.seriesLabel')}
-          {publicationStatus === 'ongoing' && (
-            <span className="series-page-status-pill series-page-status-ongoing">
-              {t('seriesPage.statusOngoing')}
-            </span>
-          )}
-          {publicationStatus === 'complete' && (
-            <span className="series-page-status-pill series-page-status-complete">
-              {t('seriesPage.statusComplete')}
-            </span>
-          )}
-        </div>
+      <header className="series-head">
+        <h1 className="series-head__title">{seriesName}</h1>
+        {author && <p className="series-head__author">{author}</p>}
+        {summary && <p className="series-head__summary">{summary}</p>}
 
-        <h1 className="series-page-title">{seriesName}</h1>
-        {author && <div className="series-page-author">{author}</div>}
-
-        {/* Progress bar — personal, so only for a signed-in reader. "0 of 7"
-            read is not a fact about the series. */}
-        {isAuthed && total && total > 0 && (
-          <div className="series-page-progress">
-            <div className="series-page-progress-bar">
-              <div
-                className="series-page-progress-fill"
-                style={{ '--sp-pct': `${progressPct}%` }}
-              />
-            </div>
-            <div className="series-page-progress-label">
-              {t('seriesPage.readCount', { read: readCount, total })}
-              {queuedCount > 0 && (
-                <span className="lv-hl-muted">
-                  · {t('seriesPage.queued', { count: queuedCount })}
-                </span>
-              )}
-              {readCount === total && (
-                <span className="sp-read-label">
-                  {t('seriesPage.finished')}
-                </span>
-              )}
+        {/* Personal, so only for a signed-in reader: "0 of 7 read" is not a
+            fact about the series. */}
+        {isAuthed && total > 0 && (
+          <div className="series-head__progress">
+            <p className="series-head__progress-line">
+              {readCount === total
+                ? t('seriesPage.allRead', { total })
+                : [t('seriesPage.readCount', { read: readCount, total }), queuedCount > 0 && t('seriesPage.queuedCount', { count: queuedCount })].filter(Boolean).join(', ')}
+            </p>
+            <div className="folio__rule" aria-hidden="true">
+              <span className="folio__fill" style={{ '--folio': progressPct / 100 }} />
             </div>
           </div>
         )}
 
-        {/* CTAs */}
-        <div className="series-page-ctas">
+        <div className="series-head__actions">
           {authPending ? null : !isAuthed ? (
-            // Same shape as BookPage's action block: the page is fully readable
-            // signed out, and the only thing behind the wall is DOING something
-            // with it. 2026-11-10: that used to be a link to this same page
-            // (it reloaded). Now it opens sign-up, keeps book 1, and brings the
-            // new reader back here with it on their wishlist — where the
-            // progress bar starts counting.
+            // The page reads fully signed out; only DOING something is behind
+            // sign-up, which keeps book 1 and brings the reader back here.
             <GuestShelfCta
               book={entries[0] || null}
               cta="series_start"
@@ -393,211 +400,95 @@ export default function SeriesPage({ isAuthed = true, authPending = false, dataR
               hint={t('growth.series.hint')}
               returnTo={{ name: 'series-page', params: { seriesName: route.params?.seriesName || seriesName } }}
             />
+          ) : readCount === 0 && entries.length > 0 && bookStatus(entries[0]) === 'none' ? (
+            <>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => handleAction(entries[0], 'wishlist')}
+                disabled={actionLoading === bookKey(entries[0])}
+              >
+                {t('seriesPage.addFirstBook')}
+              </button>
+              <button type="button" className="btn-secondary" onClick={() => go('plan-create', { seriesName, from: 'series-page', fromLabel: seriesName })}>
+                {t('seriesPage.createPlan')}
+              </button>
+            </>
           ) : (
-          <button
-            className="btn-primary"
-            onClick={() => go('plan-create', { seriesName, from: 'series-page', fromLabel: seriesName })}
-          >
-            {t('seriesPage.createPlan')}
-          </button>
-          )}
-          {/* Signed-in only: for a visitor, GuestShelfCta above IS this action. */}
-          {isAuthed && readCount === 0 && entries.length > 0 && (
-            <button
-              className="btn-primary"
-              onClick={() => handleAction(entries[0], 'wishlist')}
-              disabled={actionLoading === bookKey(entries[0])}
-            >
-              {t('seriesPage.addFirstBook')}
+            <button type="button" className="btn-primary" onClick={() => go('plan-create', { seriesName, from: 'series-page', fromLabel: seriesName })}>
+              {t('seriesPage.createPlan')}
             </button>
           )}
-          {/* Share — signed out too. A series page is public, and "here is the
-              order to read these in" is the most forwardable thing on the site.
-              The unfurl is the branded series card from og-prerender. */}
+          {/* Public page; "the order to read these in" is the most
+              forwardable thing on the site. */}
           {entries.length > 0 && (
-            <button className="btn-tertiary" onClick={() => setShareOpen(true)}>
-              ↗ {t('share.shareSeries')}
+            <button type="button" className="btn-text" onClick={() => setShareOpen(true)}>
+              {t('share.shareSeries')}
             </button>
           )}
         </div>
-      </div>
+      </header>
 
-      {/* Description */}
       {description?.description && (
-        <div className="series-page-description">
-          <div className="bp-section__label">
-            {t('seriesPage.about')}
-            {description.wikipediaUrl && (
-              <>
-                {' · '}
-                <a
-                  href={description.wikipediaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="sp-purchase-link"
-                >
-                  wikipedia ↗
-                </a>
-              </>
-            )}
-          </div>
-          <p >
-            {description.description}
-          </p>
-        </div>
+        <section className="series-section series-about">
+          <h2 className="series-section__title">{t('seriesPage.about')}</h2>
+          <p className="series-about__text">{description.description}</p>
+          {description.wikipediaUrl && (
+            <p className="bp-source">
+              <a href={description.wikipediaUrl} target="_blank" rel="noopener noreferrer">{t('bookPage.fromWikipedia')}</a>
+            </p>
+          )}
+        </section>
       )}
 
-      {/* Books */}
-      <div className="series-page-books">
-        <div className="bp-section__label">
-          {t('seriesPage.booksInSeries')}
-          {total && (
-            <span className="lv-hl-muted">
-              · {isPartial ? t('seriesPage.inCatalog', { n: entries.length, total }) : total}
-            </span>
+      <section className="series-section">
+        <div className="series-section__head">
+          <h2 className="series-section__title">
+            {t('seriesPage.booksInSeries')}
+            {total && isPartial && <span className="bp-section__aside">{t('seriesPage.inCatalog', { n: entries.length, total })}</span>}
+          </h2>
+          {pubOrder && (
+            <div className="view-switch series-order" role="group" aria-label={t('seriesPage.orderLabel')}>
+              {['reading', 'publication'].map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  className={`view-switch__btn${order === o ? ' is-active' : ''}`}
+                  aria-pressed={order === o}
+                  onClick={() => setOrder(o)}
+                >
+                  {t(o === 'reading' ? 'seriesPage.readingOrder' : 'seriesPage.publicationOrder')}
+                </button>
+              ))}
+            </div>
           )}
         </div>
 
-        {pubOrder && (
-          <div className="series-page-order" role="group" aria-label={t('seriesPage.orderLabel')}>
-            {['reading', 'publication'].map((o) => (
-              <button
-                key={o}
-                type="button"
-                className={`series-page-order__btn${order === o ? ' is-active' : ''}`}
-                aria-pressed={order === o}
-                onClick={() => setOrder(o)}
-              >
-                {t(o === 'reading' ? 'seriesPage.readingOrder' : 'seriesPage.publicationOrder')}
-              </button>
-            ))}
-          </div>
-        )}
+        {loading && <p className="bp-loading-note">{t('common.loading')}</p>}
+        {!loading && entries.length === 0 && <p className="bp-state__muted">{t('seriesPage.noBooks')}</p>}
 
-        {loading && (
-          <div className="loading">
-            <div className="loading-spinner" />
-            <div className="loading-text">{t('common.loading')}</div>
-          </div>
-        )}
-
-        {!loading && entries.length === 0 && (
-          <p >
-            {t('seriesPage.noBooks')}
-          </p>
-        )}
-
-        <div className="series-page-book-list">
+        <ShelfList>
           {shownEntries.map((b) => {
-            const k = bookKey(b);
-            const status = bookStatus(b);
-            const isActioning = actionLoading === k;
-            const position = b.s?.n;
-
+            const status = isAuthed && dataReady ? bookStatus(b) : null;
+            const { primary, menu } = status ? rowActions(b, status) : { primary: null, menu: [] };
+            const readOn = status === 'read' && b.dateRead
+              ? parseIsoDate(b.dateRead)?.toLocaleDateString(lang, { month: 'short', year: 'numeric' })
+              : null;
             return (
-              <div key={k} className={`series-page-book ${status}`}>
-                {/* Cover */}
-                <div
-                  className="series-page-book-cover"
-                  onClick={() => openBookTab(b, 'series-page')}
-                  
-                >
-                  <BookCover title={b.t} author={b.a} coverUrl={b.coverUrl} />
-                  {status === 'read' && (
-                    <div className="series-page-book-read-badge">✓</div>
-                  )}
-                </div>
-
-                {/* Info */}
-                <div className="series-page-book-info">
-                  <div className="series-page-book-position">
-                    {position ? t('seriesPage.bookN', { n: position }) : '—'}
-                  </div>
-                  <RouteLink
-                    className="series-page-book-title"
-                    to="book-page"
-                    params={{ bookKey: bookKey(b) }}
-                    navParams={buildBookPageParams(b, 'series-page', seriesName)}
-                  >
-                    {b.t}
-                  </RouteLink>
-                  {(b.pp || b.fy) && (
-                    <div className="series-page-book-pages">
-                      {[b.fy, b.pp && `${b.pp} ${t('profile.statPages')}`].filter(Boolean).join(' · ')}
-                    </div>
-                  )}
-
-                  {/* Status badge + actions */}
-                  <div className="series-page-book-actions">
-                    {isAuthed && dataReady && status === 'read' && (
-                      <>
-                        <span className="series-page-book-badge series-page-book-badge--read">
-                          {b.dateRead
-                            ? new Date(b.dateRead).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })
-                            : (t('navSearch.statusRead'))}
-                        </span>
-                        <button
-                          className="li-action danger"
-                          onClick={() => handleAction(b, 'remove')}
-                          disabled={isActioning}
-                        >
-                          {t('common.remove')}
-                        </button>
-                      </>
-                    )}
-                    {isAuthed && dataReady && status === 'queued' && (
-                      <>
-                        <span className="series-page-book-badge series-page-book-badge--queued">
-                          {t('navSearch.statusQueued')}
-                        </span>
-                        <button
-                          className="li-action success"
-                          onClick={() => handleAction(b, 'read')}
-                          disabled={isActioning}
-                        >
-                          {t('bookPage.markAsRead')}
-                        </button>
-                      </>
-                    )}
-                    {isAuthed && dataReady && status === 'wishlisted' && (
-                      <>
-                        <span className="series-page-book-badge series-page-book-badge--wishlist">
-                          {t('seriesPage.wishlisted')}
-                        </span>
-                        <button
-                          className="li-action"
-                          onClick={() => handleAction(b, 'queue')}
-                          disabled={isActioning}
-                        >
-                          + {t('readNext.eyebrow')}
-                        </button>
-                      </>
-                    )}
-                    {isAuthed && dataReady && status === 'none' && (
-                      <>
-                        <button
-                          className="li-action"
-                          onClick={() => handleAction(b, 'wishlist')}
-                          disabled={isActioning}
-                        >
-                          + {t('navSearch.statusWishlist')}
-                        </button>
-                        <button
-                          className="li-action success"
-                          onClick={() => handleAction(b, 'read')}
-                          disabled={isActioning}
-                        >
-                          ✓ {t('navSearch.statusRead')}
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
+              <ShelfRow
+                key={bookKey(b)}
+                book={b}
+                lead={<span className="series-row__n">{b.s?.n ?? ''}</span>}
+                onOpen={() => go('book-page', buildBookPageParams(b, 'series-page', seriesName))}
+                tag={status && status !== 'none' ? (readOn ? t('shelf.readOn', { date: readOn }) : stateTag[status]) : undefined}
+                meta={[b.fy && String(b.fy), b.pp && t('shelf.pages', { count: b.pp })].filter(Boolean)}
+                primary={primary}
+                menu={menu}
+              />
             );
           })}
-        </div>
-      </div>
+        </ShelfList>
+      </section>
 
       {shareOpen && (
         <ShareModal

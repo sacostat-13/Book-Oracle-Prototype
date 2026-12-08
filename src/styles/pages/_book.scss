@@ -1,0 +1,685 @@
+@use "../tokens";
+@use "../components/buttons"; // dependency for cross-file @extend
+@use "../components/forms"; // dependency for cross-file @extend
+
+// pages/_book.scss — the book page (BookPage.jsx), v0.78.
+//
+// Split out of _book-pages.scss (then 3,144 lines) and rewritten for design.md
+// in Phase 2 of the redesign: lead with the book and the reader's state with
+// it, facts in one quiet definition list, the description set for reading at
+// a measure of about 68 characters. _bookpage-extensions.scss is folded in
+// here and deleted.
+
+// ── Page ──────────────────────────────────────────────────────────────────────
+.bp-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-12);
+}
+
+// ── Hero: cover beside title, author, your state, the facts ───────────────────
+// .bp-hero / .bp-cover-col / .bp-info are also the BookPageSkeleton's layout.
+.bp-hero {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--ro-space-12);
+  align-items: start;
+
+  @include tokens.ro-down(tablet) {
+    grid-template-columns: 168px minmax(0, 1fr);
+    gap: var(--ro-space-8);
+  }
+
+  @include tokens.ro-down(mobile) {
+    grid-template-columns: 1fr;
+    gap: var(--ro-space-6);
+  }
+}
+
+.bp-cover-col {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--ro-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--ro-border-strong);
+  box-shadow: var(--ro-shadow);
+  background: var(--ro-surface-2);
+
+  @include tokens.ro-down(mobile) {
+    width: 148px;
+  }
+}
+
+.bp-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bp-title {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-style: italic; // a book title
+  font-weight: 400;
+  font-size: clamp(34px, 4.6vw, 54px);
+  line-height: 1.05;
+  color: var(--ro-text);
+  text-wrap: balance;
+}
+
+.bp-author {
+  margin: var(--ro-space-2) 0 0;
+  font-family: var(--ro-font-display);
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--ro-text-2);
+}
+
+// The reader's own edition: a footnote to the book, one sentence of metadata.
+.bp-edition {
+  margin: var(--ro-space-2) 0 0;
+  font-size: 14px;
+  color: var(--ro-muted);
+}
+
+// ── Your state with this book ─────────────────────────────────────────────────
+// Flat: a rule above and below rather than a card. One primary action.
+.bp-state {
+  margin-top: var(--ro-space-6);
+  padding: var(--ro-space-5) 0;
+  border-top: 1px solid var(--ro-border);
+  border-bottom: 1px solid var(--ro-border);
+  max-width: 560px;
+
+  .folio {
+    margin-top: var(--ro-space-3);
+  }
+}
+
+.bp-state__line {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ro-text);
+}
+
+.bp-state__muted {
+  margin: var(--ro-space-2) 0 0;
+  font-size: 15px;
+  color: var(--ro-muted);
+}
+
+.bp-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ro-space-3);
+  margin-top: var(--ro-space-5);
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+// Remove from a shelf: present, but last and quiet.
+.bp-state__quiet {
+  margin-left: auto;
+  color: var(--ro-muted);
+
+  @include tokens.ro-down(mobile) {
+    margin-left: 0;
+  }
+}
+
+.bp-state__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ro-space-5);
+  margin-top: var(--ro-space-4);
+}
+
+.bp-stars {
+  margin-top: var(--ro-space-2);
+  color: var(--ro-gold-text);
+  font-size: 22px;
+  letter-spacing: .08em;
+
+  span span {
+    opacity: .3;
+  }
+}
+
+.bp-loading-note {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ro-muted);
+}
+
+// ── Details: one quiet definition list ────────────────────────────────────────
+.bp-details {
+  margin: var(--ro-space-6) 0 0;
+  max-width: 560px;
+}
+
+.bp-details__row {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: var(--ro-space-4);
+  padding: var(--ro-space-2) 0;
+  border-bottom: 1px solid var(--ro-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  dt {
+    @include tokens.ro-label(14px);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ro-text);
+    font-variant-numeric: oldstyle-nums proportional-nums;
+  }
+}
+
+.bp-details__genres {
+  display: inline;
+
+  > * + *::before {
+    content: ", ";
+    color: var(--ro-muted);
+  }
+
+  a {
+    color: var(--ro-text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--ro-gold) 45%, transparent);
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--ro-gold-text);
+    }
+  }
+}
+
+// Reserves the row while genres load, so nothing jumps.
+.bp-details__pending {
+  display: inline-block;
+  width: 10rem;
+  height: .9em;
+  border-radius: var(--ro-radius-sm);
+  background: var(--ro-surface-2);
+}
+
+// ── Share and buy: text links ─────────────────────────────────────────────────
+.bp-outlinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ro-space-3) var(--ro-space-6);
+  margin-top: var(--ro-space-5);
+  font-size: 15px;
+}
+
+.bp-outlinks__buy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ro-space-2);
+  margin: 0;
+  color: var(--ro-muted);
+
+  a {
+    color: var(--ro-gold);
+
+    &:hover {
+      color: var(--ro-gold-text);
+    }
+  }
+}
+
+// ── Body: sections set for reading ────────────────────────────────────────────
+.bp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  max-width: 44rem; // about 68 characters of EB Garamond at 19px
+}
+
+// Shared with OracleTeaser and the skeleton.
+.bp-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-3);
+}
+
+.bp-section--wide {
+  max-width: none;
+}
+
+.bp-section__head {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+}
+
+.bp-section__title {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--ro-text);
+}
+
+// A quiet aside inside a section title ("private", "3 of 10").
+.bp-section__aside {
+  margin-left: var(--ro-space-3);
+  font-family: var(--ro-font-body);
+  font-size: 14px;
+  color: var(--ro-muted);
+}
+
+// The quiet label other pages still extend (_profile-extensions, Phase 3).
+.bp-section__label {
+  @include tokens.ro-label(14px);
+}
+
+.bp-facts {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ro-muted);
+}
+
+// Read mode: the description is the longest prose on the page.
+.bp-description {
+  margin: 0;
+  font-family: var(--ro-font-body);
+  font-size: 19px;
+  line-height: 1.65;
+  color: var(--ro-text);
+  white-space: pre-line;
+}
+
+.bp-source {
+  margin: 0;
+  font-size: 14px;
+
+  a {
+    color: var(--ro-muted);
+
+    &:hover {
+      color: var(--ro-gold-text);
+    }
+  }
+}
+
+// The Oracle's voice: italic serif, its reasons only.
+.bp-oracle-voice {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.45;
+  color: var(--ro-text);
+}
+
+.bp-notes {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ro-text-2);
+  white-space: pre-line;
+}
+
+// ── Series: a numbered list of volumes ────────────────────────────────────────
+.bp-series__name {
+  font-style: italic; // a series name reads as a title
+  color: var(--ro-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ro-gold) 45%, transparent);
+  text-underline-offset: 4px;
+
+  &:hover {
+    color: var(--ro-gold-text);
+  }
+}
+
+.bp-series__meta {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ro-muted);
+}
+
+.bp-series__desc {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ro-text-2);
+}
+
+.bp-series__list {
+  margin: var(--ro-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ro-border);
+}
+
+.bp-series__vol {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-3) 0;
+  border-bottom: 1px solid var(--ro-border);
+
+  &.is-current {
+    .bp-series__n,
+    .bp-series__title {
+      color: var(--ro-gold-text);
+    }
+  }
+}
+
+.bp-series__n {
+  font-family: var(--ro-font-body);
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-size: 18px;
+  color: var(--ro-muted);
+  text-align: right;
+}
+
+.bp-series__title {
+  font-family: var(--ro-font-display);
+  font-style: italic; // a book title
+  font-size: 19px;
+  line-height: 1.3;
+  color: var(--ro-text);
+  min-width: 0;
+}
+
+a.bp-series__title:hover {
+  color: var(--ro-gold-text);
+}
+
+.bp-series__missing {
+  font-size: 15px;
+  color: var(--ro-muted);
+}
+
+.bp-series__state {
+  font-size: 14px;
+  color: var(--ro-muted);
+  white-space: nowrap;
+}
+
+.bp-series__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ro-space-2) var(--ro-space-6);
+  font-size: 15px;
+
+  a {
+    color: var(--ro-gold);
+
+    &:hover {
+      color: var(--ro-gold-text);
+    }
+  }
+}
+
+// ── Reading memory ────────────────────────────────────────────────────────────
+.bp-body .memory-thread {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ro-border);
+}
+
+.bp-body .memory-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ro-space-1) var(--ro-space-4);
+  padding: var(--ro-space-4) 0;
+  border-bottom: 1px solid var(--ro-border);
+}
+
+.bp-body .memory-entry__meta {
+  grid-column: 1;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ro-muted);
+}
+
+.bp-body .memory-entry__body {
+  grid-column: 1;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ro-text);
+  white-space: pre-line;
+}
+
+.bp-body .memory-entry__delete {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 14px;
+  color: var(--ro-muted);
+}
+
+// ── Categories: the reader's own tags ─────────────────────────────────────────
+.bp-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ro-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bp-cat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ro-space-2);
+  padding: 4px 12px;
+  border: 1px solid var(--ro-border-strong);
+  border-radius: var(--ro-radius-pill);
+  font-size: 15px;
+  color: var(--ro-text);
+
+  &--removing {
+    opacity: .4;
+  }
+}
+
+.bp-cat__note {
+  font-size: 13px;
+  color: var(--ro-muted);
+}
+
+.bp-cat__remove {
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ro-muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--ro-error);
+  }
+
+  @include tokens.ro-focus-ring(2px);
+}
+
+.bp-cat-help {
+  margin: var(--ro-space-2) 0 0;
+  font-size: 14px;
+  color: var(--ro-muted);
+}
+
+// ── More by the author / You might also like: covers with captions ────────────
+.bp-similar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: var(--ro-space-6) var(--ro-space-5);
+
+  @include tokens.ro-down(mobile) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.bp-similar-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-2);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+
+  @include tokens.ro-focus-ring(3px);
+
+  &:hover .bp-similar-title {
+    color: var(--ro-gold-text);
+  }
+}
+
+// CoverThumb sized by the grid column, not by its width prop.
+.bp-similar-cover.cover-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+}
+
+.bp-similar-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bp-similar-title {
+  font-family: var(--ro-font-display);
+  font-style: italic; // a book title
+  font-size: 17px;
+  line-height: 1.25;
+  color: var(--ro-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bp-similar-author {
+  font-size: 14px;
+  color: var(--ro-muted);
+}
+
+// ── Shared with other pages ───────────────────────────────────────────────────
+// Still used by PlanView, ReaderProfile, BookCard, TasteChart (pills), the list
+// views (.bp-actions), BookCard (.bp-description) and Profile (.bp-no-rating).
+// Restyled to the locked system (no mono, no tracking); their pages are
+// redesigned in later phases.
+.bp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ro-space-2);
+  margin-bottom: var(--ro-space-4);
+}
+
+.bp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--ro-radius-pill);
+  border: 1px solid var(--ro-border-strong);
+  font-family: var(--ro-font-body);
+  font-size: 14px;
+  color: var(--ro-text-2);
+  background: transparent;
+
+  &--read,
+  &--moss {
+    border-color: color-mix(in srgb, var(--ro-forest) 70%, transparent);
+    color: var(--ro-text);
+  }
+
+  &--ro-gold {
+    border-color: color-mix(in srgb, var(--ro-gold) 60%, transparent);
+    color: var(--ro-gold-text);
+  }
+}
+
+.bp-actions {
+  display: flex;
+  gap: var(--ro-space-3);
+  flex-wrap: wrap;
+  margin: var(--ro-space-4) 0;
+}
+
+.bp-no-rating {
+  font-size: 15px;
+  color: var(--ro-muted);
+}
+
+// ── "Report an issue" (ReportBookForm) ───────────────────────────────────────
+.report-book {
+  padding-top: var(--ro-space-4);
+  border-top: 1px solid var(--ro-border);
+}
+
+.report-book-trigger {
+  @extend .btn-text;
+  color: var(--ro-muted);
+}
+
+.report-book-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-4);
+  max-width: 44rem;
+  outline: none;
+}
+
+.report-book-form-title {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-size: 22px;
+  color: var(--ro-text);
+}
+
+.report-book-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ro-space-2) var(--ro-space-5);
+}
+
+.report-book-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--ro-text-2);
+  cursor: pointer;
+
+  input[type="checkbox"] {
+    accent-color: var(--ro-gold);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+}
+
+.report-book-comment {
+  @extend .textarea;
+  min-height: 80px;
+}
+
+.report-book-actions {
+  display: flex;
+  gap: var(--ro-space-3);
+  justify-content: flex-end;
+}

@@ -60,3 +60,8 @@
     font-size: 16px;
   }
 }
+
+// The book page: the folio is the state, so it reads larger.
+.folio--lg .folio__text {
+  font-size: 24px;
+}

@@ -12,6 +12,7 @@
 // and the only thing to do with a book here is open it.
 
 import { RouteLink } from '../contexts/RouterContext';
+import { useT } from '../contexts/I18nContext';
 import { bookKey } from '../lib/book/bookHelpers';
 import BookCover from './BookCover';
 
@@ -61,11 +62,12 @@ export default function BookShelfGrid({ books }) {
 /** The "More books" control. Same button The Stacks uses — .btn-ghost does not
  *  exist in the design system. */
 export function ShelfMore({ hasMore, loading, onMore }) {
+  const t = useT();
   if (!hasMore) return null;
   return (
     <div className="genre-page__more">
-      <button type="button" className="btn-primary" onClick={onMore} disabled={loading}>
-        {loading ? 'Reading on…' : 'More books'}
+      <button type="button" className="btn-secondary" onClick={onMore} disabled={loading}>
+        {loading ? t('genrePages.moreLoading') : t('genrePages.more')}
       </button>
     </div>
   );
@@ -79,11 +81,12 @@ export function ShelfMore({ hasMore, loading, onMore }) {
  *  button once and made it as wide as the longest name in the catalogue —
  *  "Japanese & East Asian Literary Fiction" ran off a phone screen. */
 export function ShelfOracle({ subject }) {
+  const t = useT();
   return (
     <section className="genre-page__oracle">
-      <p className="genre-page__oracle-label">Not sure where to start in {subject}?</p>
+      <p className="genre-page__oracle-label">{t('genrePages.oracleLabel', { subject })}</p>
       <RouteLink to="oracle-categories" className="btn-accent">
-        Ask the Oracle
+        {t('genrePages.oracleCta')}
       </RouteLink>
     </section>
   );

@@ -1,0 +1,107 @@
+@use "../tokens";
+
+// pages/_series.scss — the series page (SeriesPage.jsx), v0.78.
+// Split out of _book-pages.scss and rewritten for design.md (Phase 2): the
+// series reads like a table of contents. Rows are the shared shelf row
+// (components/_shelf.scss); this file only adds the head and the numbering.
+
+.series-page {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.series-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-2);
+  max-width: 44rem;
+}
+
+// Roman, unlike a book title: a series is a shelf, not a work.
+.series-head__title {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-weight: 400;
+  font-size: clamp(34px, 4.6vw, 54px);
+  line-height: 1.05;
+  color: var(--ro-text);
+  text-wrap: balance;
+}
+
+.series-head__author {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-size: 22px;
+  color: var(--ro-text-2);
+}
+
+.series-head__summary {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ro-muted);
+}
+
+.series-head__progress {
+  margin-top: var(--ro-space-4);
+  max-width: 28rem;
+}
+
+.series-head__progress-line {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ro-text);
+}
+
+.series-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ro-space-3) var(--ro-space-4);
+  margin-top: var(--ro-space-5);
+}
+
+.series-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-3);
+}
+
+.series-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+}
+
+.series-section__title {
+  margin: 0;
+  font-family: var(--ro-font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--ro-text);
+}
+
+.series-about {
+  max-width: 44rem;
+}
+
+.series-about__text {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.65;
+  color: var(--ro-text);
+}
+
+// The volume number, as a folio numeral.
+.series-row__n {
+  display: inline-block;
+  min-width: 1.6rem;
+  font-family: var(--ro-font-body);
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-size: 20px;
+  color: var(--ro-muted);
+  text-align: right;
+}

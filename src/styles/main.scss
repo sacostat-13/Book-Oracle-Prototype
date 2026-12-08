@@ -44,7 +44,8 @@
 // ── Pages ─────────────────────────────────────────────────────────────────────
 @use 'pages/dashboard';
 @use 'pages/book-pages';
-@use 'pages/bookpage-extensions';
+@use 'pages/book';
+@use 'pages/series';
 @use 'pages/profile-extensions';
 @use 'pages/social';
 @use 'pages/clubs';

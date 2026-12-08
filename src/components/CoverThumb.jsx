@@ -51,6 +51,12 @@ export default function CoverThumb({ book, width = 60, height, onClick, classNam
 
 const PLACEHOLDER_TINTS = ['--ro-burgundy', '--ro-forest', '--ro-gold', '--ro-accent'];
 
+/** The cloth tint of a typeset cover, as a CSS value. Shared with BookCover so
+ *  a book without an image keeps one colour at every size. */
+export function coverTint(title) {
+  return `var(${PLACEHOLDER_TINTS[hash(title || '') % PLACEHOLDER_TINTS.length]})`;
+}
+
 function hash(str) {
   let h = 0;
   for (let i = 0; i < str.length; i += 1) h = (h * 31 + str.charCodeAt(i)) | 0;

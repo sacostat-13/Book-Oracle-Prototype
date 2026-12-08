@@ -26,6 +26,10 @@ import { fetchAuthorWorks, AUTHOR_WORKS_LIMIT } from '../lib/sources/authorWorks
 import { collapseWorks } from '../lib/book/workGroups';
 import { effectivePages, editionTitle, editionIsNotable } from '../lib/book/editions';
 import BookCover from '../components/BookCover';
+import Breadcrumb from '../components/Breadcrumb';
+import Folio, { readingProgress } from '../components/Folio';
+import CoverThumb from '../components/CoverThumb';
+import { parseIsoDate } from '../lib/util/dates';
 import { BookPageSkeleton } from '../components/Skeleton';
 import ReportBookForm from '../components/ReportBookForm';
 import AddToListPicker from '../components/AddToListPicker';
@@ -75,24 +79,15 @@ import { compactKey } from '../lib/matching/titleMatch';
 // Which rows get an href: linkableInCatalog() in bookHelpers.js.
 
 function BookStripInner({ book, showAuthor }) {
+  // v0.78: CoverThumb (typeset when there is no image; the old placeholder
+  // was an empty framed box) with the title and author as a caption.
   return (
     <>
-      {book.coverUrl ? (
-        <img
-          src={book.coverUrl}
-          alt={book.t}
-          className="bp-similar-cover"
-          loading="lazy"
-        />
-      ) : (
-        <div className="bp-similar-cover bp-similar-cover--placeholder">
-          <span className="bp-similar-cover__title">{book.t?.slice(0, 22)}</span>
-        </div>
-      )}
-      <div>
-        <div className="bp-similar-title">{book.t?.length > 34 ? book.t.slice(0, 33) + '…' : book.t}</div>
-        {showAuthor && <div className="bp-similar-author">{displayAuthor(book)}</div>}
-      </div>
+      <CoverThumb book={book} width={132} className="bp-similar-cover" />
+      <span className="bp-similar-caption">
+        <span className="bp-similar-title">{book.t}</span>
+        {showAuthor && <span className="bp-similar-author">{displayAuthor(book)}</span>}
+      </span>
     </>
   );
 }
@@ -137,16 +132,14 @@ function SimilarBooks({ similar }) {
   if (!similar.length) return null;
 
   return (
-    <div className="bp-section">
-      <div className="bp-section__label">
-        {t('bookPage.youMightAlsoLike')}
-      </div>
+    <section className="bp-section bp-section--wide">
+      <h2 className="bp-section__title">{t('bookPage.youMightAlsoLike')}</h2>
       <div className="bp-similar-grid">
         {similar.map((b, i) => (
           <BookStripItem key={bookKey(b) + i} book={b} />
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -169,16 +162,14 @@ function AuthorWorks({ books, author }) {
   if (!books?.length || !author) return null;
 
   return (
-    <div className="bp-section">
-      <div className="bp-section__label">
-        {t('bookPage.moreByAuthor', { author })}
-      </div>
+    <section className="bp-section bp-section--wide">
+      <h2 className="bp-section__title">{t('bookPage.moreByAuthor', { author })}</h2>
       <div className="bp-similar-grid">
         {books.map((b, i) => (
           <BookStripItem key={bookKey(b) + i} book={b} showAuthor={false} />
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -190,19 +181,18 @@ function AuthorWorks({ books, author }) {
 // was renamed to the --ro- namespace). Verified vs. unverified is now a real
 // modifier class instead of inline styles.
 function CategoryPill({ category, removing, canRemove, onRemove }) {
+  const t = useT();
   const { name, verified } = category;
   const showRemove = canRemove && !verified;
+  // v0.78: words, not a ☩ glyph: verified tags say so to a screen reader too.
   return (
-    <span
-      className={`bp-cat${verified ? '' : ' bp-cat--unverified'}${removing ? ' bp-cat--removing' : ''}`}
-      title={verified ? 'Verified by our editors' : 'Your private category'}
-    >
-      {verified && <span>☩</span>}
+    <li className={`bp-cat${verified ? ' bp-cat--verified' : ''}${removing ? ' bp-cat--removing' : ''}`}>
       <span>{name}</span>
+      {verified && <span className="bp-cat__note">{t('bookPage.categoryVerified')}</span>}
       {showRemove && (
-        <button onClick={onRemove} className="bp-cat__remove">×</button>
+        <button type="button" onClick={onRemove} className="bp-cat__remove" aria-label={t('bookPage.categoryRemove', { name })}>×</button>
       )}
-    </span>
+    </li>
   );
 }
 
@@ -945,16 +935,11 @@ export default function BookPage({ previewBookRef, isAuthed = true, authPending 
   // book exists on the server) so the lookup key matches the capture key.
   const bookMemories = memoriesForBook(currentlyReadingRow || libraryRow || display);
 
-  // v0.39: reading-progress fields, same derivation as CurrentlyReading.jsx
+  // v0.65: the reader's own edition decides what progress is measured
+  // against; readingProgress() (Folio.jsx) does the arithmetic, audio included.
   const pagesRead = currentlyReadingRow?.pagesRead ?? 0;
-  // v0.65: the reader's own edition decides what progress is measured against.
-  // effectivePages checks reader_editions, then the legacy
-  // currently_reading.user_page_count, then the catalog — see src/lib/book/editions.js.
   const readerEdition = state.editionsByBookId?.[display.bookId] || null;
-  const totalPages = readerEdition?.format === 'audio'
-    ? null
-    : effectivePages(currentlyReadingRow || display, readerEdition);
-  const progressPct = totalPages && pagesRead > 0 ? Math.min(100, Math.round((pagesRead / totalPages) * 100)) : null;
+  const progress = currentlyReadingRow ? readingProgress(currentlyReadingRow, state.editionsByBookId) : null;
 
   const categories = getCategoriesForBook ? getCategoriesForBook(display) : [];
   const existingCategoryIds = new Set(categories.map((c) => c.categoryId));
@@ -1040,6 +1025,7 @@ export default function BookPage({ previewBookRef, isAuthed = true, authPending 
   ).slice(0, 12);
 
   // Series block — same logic as BookModal
+  const state_ = state;
   let seriesBlock = null;
   if (display.s?.name) {
     const seriesName = display.s.name;
@@ -1073,326 +1059,128 @@ export default function BookPage({ previewBookRef, isAuthed = true, authPending 
     const totalBooks = totalFromSeriesFetch || display.s.total || totalKnown || 1;
     const readCount = entries.filter((e) => state.library.some((l) => bookKey(l) === bookKey(e))).length;
 
-    const dots = [];
+    // v0.78: a numbered list of volumes, each with the reader's state, in
+    // place of the dot strip (which stopped linking past six volumes).
+    const volumes = [];
     // Separate entries with explicit positions from those without
     const positionedEntries = entries.filter((e) => e.s?.n != null);
     const unpositionedEntries = entries.filter((e) => e.s?.n == null);
+    const has = (list, e) => (list || []).some((l) => bookKey(l) === bookKey(e));
     for (let i = 1; i <= totalBooks; i++) {
       // First try explicit position match, then fall back to unpositioned entries
       // assigned by array order (for Hardcover data that occasionally has null positions)
       const entry = positionedEntries.find((e) => e.s?.n === i)
         || (unpositionedEntries[i - 1 - positionedEntries.filter(e => e.s?.n < i).length] ?? null);
-      if (entry) {
-        const isCurrent = bookKey(entry) === k;
-        const read = state.library.some((l) => bookKey(l) === bookKey(entry));
-        const queued = state.readNext.some((l) => bookKey(l) === bookKey(entry));
-        const cls = isCurrent ? ' bp-series__dot--current' : read ? ' bp-series__dot--read' : queued ? ' bp-series__dot--queued' : '';
-        const dotTitle = `${entry.t}${read ? ' — read' : queued ? ' — queued' : ''}`;
-        // The current volume is not a link to itself; every other dot is a real
-        // <a href="/book/:key">, which is the only crawlable path from one book
-        // page to its siblings.
-        dots.push(
-          isCurrent ? (
-            <div key={i} className={`bp-series__dot${cls}`} title={dotTitle}>{i}</div>
-          ) : (
-            <RouteLink
-              key={i}
-              className={`bp-series__dot${cls}`}
-              title={dotTitle}
-              to="book-page"
-              params={{ bookKey: bookKey(entry) }}
-              navParams={buildBookPageParams(entry, 'book-page', display.t)}
-            >
-              {i}
-            </RouteLink>
-          )
-        );
-      } else {
-        dots.push(
-          <div key={i} className="bp-series__dot" title={`Book ${i}`}>{i}</div>
-        );
-      }
+      if (!entry) { volumes.push({ n: i, entry: null }); continue; }
+      const isCurrent = bookKey(entry) === k;
+      const state = isCurrent ? 'current'
+        : has(state_.library, entry) ? 'read'
+        : has(state_.currentlyReading, entry) ? 'reading'
+        : has(state_.readNext, entry) ? 'next'
+        : has(state_.wishlist, entry) ? 'wishlist'
+        : null;
+      volumes.push({ n: i, entry, isCurrent, state });
     }
-    seriesBlock = { name: seriesName, dots, readCount, totalBooks, entries, currentKey: k };
+    seriesBlock = { name: seriesName, volumes, readCount, totalBooks, entries, currentKey: k };
   }
 
   const links = purchaseLinks(display);
 
+  // ── v0.78 layout (design.md, Phase 2) ──────────────────────────────────
+  // Lead with the book: cover, title, author, then the reader's state with it
+  // (the folio while reading, the rating once read, Start reading otherwise).
+  // Facts sit in one quiet definition list; the description and the Oracle's
+  // notes are set for reading, at a measure of about 68 characters.
+  const readOn = libraryRow?.dateRead
+    ? parseIsoDate(libraryRow.dateRead)?.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })
+    : null;
+  const factLines = bookFactSentences(display, { t, author: displayAuthor(display), genre: genres[0]?.name });
+  const details = [
+    display.pp && { key: 'pages', label: t('bookPage.detailPages'), value: Number(display.pp).toLocaleString(lang) },
+    display.fy && { key: 'year', label: t('bookPage.detailYear'), value: String(display.fy) },
+    display.c && { key: 'prose', label: t('shelfFilters.complexity'), value: t(`bookPage.proseLevels.${display.c}`) },
+    display.p && { key: 'depth', label: t('shelfFilters.depth'), value: t(`bookPage.depthLevels.${display.p}`) },
+    (genresPending || genres.length > 0) && {
+      key: 'genres',
+      label: t('bookPage.genres'),
+      value: genresPending ? <span className="bp-details__pending" aria-hidden="true" /> : (
+        <span className="bp-details__genres">
+          {genres.map((g) => (
+            // v0.67: a link, the catalogue's main internal link surface.
+            // normalizedName can be absent on guest/unenriched rows.
+            g.normalizedName ? (
+              <RouteLink key={g.name} to="genre-page" params={{ genreSlug: g.normalizedName }} title={g.description || undefined}>{g.name}</RouteLink>
+            ) : (
+              <span key={g.name} title={g.description || undefined}>{g.name}</span>
+            )
+          ))}
+        </span>
+      ),
+    },
+    (display.status === 'verified' || display.status === 'oracle_categorized') && {
+      key: 'verified', label: t('bookPage.detailCatalog'), value: t('bookPage.verifiedLong'),
+    },
+  ].filter(Boolean);
+
+  // The reader's shelves, in words, for the state line under the title.
+  const shelfLine = inCurrentlyReading ? null
+    : inLib ? (readOn ? t('bookPage.stateReadOn', { date: readOn }) : t('bookPage.stateRead'))
+    : inNext ? t('bookPage.stateNext')
+    : inWish ? t('bookPage.stateWishlist')
+    : null;
+
   return (
     <div className="bp-page">
-      {/* Breadcrumb */}
-      <div className="breadcrumb">
-        {/* A visitor has no dashboard: 'dashboard' is the home page for them.
-            v0.75: a real link when the origin route has a parameter-free URL
-            ('/' for a crawler, which always arrives with from=dashboard). It was
-            <a> with no href, so the first link on every book page went nowhere.
-            Dynamic origins (a series, a list) keep the click handler: their
-            params are not in `from`, and a half-built href would be worse. */}
-        {hrefFor(from) ? (
-          <RouteLink to={from}>{!isAuthed && from === 'dashboard' ? t('growth.bar.home') : fromLabel}</RouteLink>
-        ) : (
-          <a onClick={() => go(from)}>{fromLabel}</a>
-        )}
-        {display.s?.name && (
-          <>
-            {' · '}
-            <RouteLink to="series-page" params={{ seriesName: display.s.name }}>{display.s.name}</RouteLink>
-          </>
-        )}
-        {' · '}
-        <span className="lv-hl-muted">{display.t}</span>
-      </div>
+      <Breadcrumb
+        label={t('common.breadcrumb')}
+        items={[
+          {
+            key: 'from',
+            // A visitor has no dashboard: 'dashboard' is the home page for them.
+            // v0.75: a real link when the origin has a parameter-free URL.
+            node: hrefFor(from) ? (
+              <RouteLink to={from}>{!isAuthed && from === 'dashboard' ? t('growth.bar.home') : fromLabel}</RouteLink>
+            ) : <button type="button" onClick={() => go(from)}>{fromLabel}</button>,
+          },
+          display.s?.name && {
+            key: 'series',
+            node: <RouteLink to="series-page" params={{ seriesName: display.s.name }}>{display.s.name}</RouteLink>,
+          },
+          { key: 'book', node: display.t },
+        ]}
+      />
 
-      {/* Hero */}
       <div className="bp-hero">
         <div className="bp-cover-col">
           <BookCover title={display.t} author={display.a} coverUrl={display.coverUrl} eager />
         </div>
 
         <div className="bp-info">
-          {/* Reserve the row while links are in flight rather than filling it
-              with the legacy scalar we are about to replace. Same height, so
-              the title below does not jump when the chips land. */}
-          {genresPending ? (
-            <div className="bp-meta bp-meta--pending" aria-hidden="true">
-              <span className="chip chip--skeleton" />
-              <span className="chip chip--skeleton" />
-            </div>
-          ) : genres.length > 0 && (
-            <div className="bp-meta">
-              {/* v0.67 — the chip is a LINK now. It had a cursor and no href
-                  since genres shipped, which meant the catalogue's richest
-                  internal link surface — every book page, 2-5 genres each —
-                  pointed nowhere. This one change is most of the link graph the
-                  2026-08-24 postmortem found missing.
-                  normalizedName can be absent on guest/unenriched rows; those
-                  stay plain spans rather than linking to a route that 404s. */}
-              {genres.map((g) => (
-                g.normalizedName ? (
-                  <RouteLink
-                    key={g.name}
-                    to="genre-page"
-                    params={{ genreSlug: g.normalizedName }}
-                    className="chip"
-                    title={g.description || undefined}
-                  >
-                    {g.name}
-                  </RouteLink>
-                ) : (
-                  <span key={g.name} className="chip" title={g.description || undefined}>
-                    {g.name}
-                  </span>
-                )
-              ))}
-            </div>
-          )}
-
           <h1 className="bp-title">{display.t}</h1>
-          <div className="bp-author">{displayAuthor(display)}</div>
+          <p className="bp-author">{displayAuthor(display)}</p>
 
-          {/* v0.65 — the reader's own edition.
-              Owner-only by construction rather than by a check: editionsByBookId
-              is loaded from reader_editions, whose RLS returns only this
-              reader's rows, so there is nothing here another reader could see.
-
-              The heading above stays the CANONICAL title. This page is about
-              the work, and swapping the title per reader would break the one
-              thing shared links depend on being stable — two people discussing
-              the same URL must see the same book named the same way.
-
-              Rendered only when the edition differs in something visible
-              (editionIsNotable): telling a reader their English copy of an
-              English book is English is noise wearing the clothes of a
-              feature. */}
+          {/* v0.65 — the reader's own edition (owner-only by RLS). The title
+              above stays the canonical one: shared links must name the same
+              book for everyone. Shown only when it differs in something visible. */}
           {editionIsNotable(display, readerEdition) && (
-            <div className="bp-edition">
-              {editionTitle(display, readerEdition) && (
-                <span className="bp-edition__title">{editionTitle(display, readerEdition)}</span>
-              )}
-              {readerEdition.language && (
-                <span className="bp-edition__bit">{t(`language.${readerEdition.language}`)}</span>
-              )}
-              {readerEdition.format && readerEdition.format !== 'print' && (
-                <span className="bp-edition__bit">{t(`progress.editionFormat_${readerEdition.format}`)}</span>
-              )}
-              {readerEdition.page_count && (
-                <span className="bp-edition__bit">{readerEdition.page_count} {t('profile.statPages')}</span>
-              )}
-              {readerEdition.translator && (
-                <span className="bp-edition__bit">{t('bookPage.translatedBy', { name: readerEdition.translator })}</span>
-              )}
-            </div>
+            <p className="bp-edition">
+              {[
+                editionTitle(display, readerEdition),
+                readerEdition.language && t(`language.${readerEdition.language}`),
+                readerEdition.format && readerEdition.format !== 'print' && t(`progress.editionFormat_${readerEdition.format}`),
+                readerEdition.page_count && `${readerEdition.page_count} ${t('profile.statPages')}`,
+                readerEdition.translator && t('bookPage.translatedBy', { name: readerEdition.translator }),
+              ].filter(Boolean).join(', ')}
+            </p>
           )}
 
-          {/* Meta pills — .level-pill doesn't exist in the DS; the correct
-              class is .bp-pill, with modifiers matching what's actually
-              defined: --read / --ro-gold / --moss (not "--gold", which was
-              the bug silently dropping the verified-pill styling below). */}
-          <div className="bp-meta">
-            {display.pp && <span className="bp-pill">📄 {display.pp} {t('profile.statPages')}</span>}
-            {/* v0.75 — words, not just dots. "prose ●●○○○" told a reader (and a
-                crawler) nothing they could read; the label is now the content
-                and the dots are decoration. Same 1-5 scale as the shelf
-                filters, which is where "Prose" / "Depth" come from. */}
-            {display.c && (
-              <span className="bp-pill">
-                {t('shelfFilters.complexity')}: {t(`bookPage.proseLevels.${display.c}`)}{' '}
-                <span aria-hidden="true">{'●'.repeat(display.c)}{'○'.repeat(5 - display.c)}</span>
-              </span>
-            )}
-            {display.p && (
-              <span className="bp-pill">
-                {t('shelfFilters.depth')}: {t(`bookPage.depthLevels.${display.p}`)}{' '}
-                <span aria-hidden="true">{'●'.repeat(display.p)}{'○'.repeat(5 - display.p)}</span>
-              </span>
-            )}
-            {(display.status === 'verified' || display.status === 'oracle_categorized') && (
-              <span
-                className="bp-pill bp-pill--ro-gold"
-                title="Curated · verified by our editors"
-              >
-                {t('bookPage.verified')}
-              </span>
-            )}
-            {inLib && (
-              <span className="bp-pill bp-pill--moss">
-                ✓ {t('navSearch.statusRead')}
-              </span>
-            )}
-            {inWish && !inLib && (
-              <span className="bp-pill">
-                {t('bookPage.inWishlistShort')}
-              </span>
-            )}
-            {inNext && (
-              <span className="bp-pill">
-                {t('bookPage.inReadNextShort')}
-              </span>
-            )}
-          </div>
-
-          {/* v0.75 — what the catalog knows, in words. See lib/book/bookFacts.js. */}
-          {(() => {
-            const facts = bookFactSentences(display, {
-              t,
-              author: displayAuthor(display),
-              genre: genres[0]?.name,
-            });
-            return facts.length ? <p className="bp-facts">{facts.join(' ')}</p> : null;
-          })()}
-
-          {/* Series */}
-          {seriesLoading && display.s?.name && (
-            <div className="bp-loading-note">
-              {t('bookPage.loadingSeries')}
-            </div>
-          )}
-          {!seriesLoading && seriesBlock && (() => {
-            const { name, dots, readCount, totalBooks, entries, currentKey } = seriesBlock;
-            const useTrack = totalBooks > 6;
-            const currentEntry = entries.find((e) => bookKey(e) === currentKey);
-            const currentPos = currentEntry?.s?.n || entries.findIndex((e) => bookKey(e) === currentKey) + 1;
-            const trackReadPct = totalBooks > 0 ? (readCount / totalBooks) * 100 : 0;
-            const trackCursorPct = totalBooks > 1 ? ((currentPos - 1) / (totalBooks - 1)) * 100 : 0;
-            const seriesLinkProps = {
-              to: 'series-page',
-              params: { seriesName: name },
-              navParams: { seriesName: name, from: 'book-page', fromLabel: display.t },
-            };
-            return (
-              <div className="bp-series">
-                {/* Label row — eyebrow left, open-series pill right */}
-                <div className="bp-series__head">
-                  <div className="bp-section__label">
-                    {t('bookPage.partOfSeries')}
-                  </div>
-                  <RouteLink
-                    {...seriesLinkProps}
-                    title={t('bookPage.openSeries')}
-                    className="bp-series__open"
-                  >
-                    {t('bookPage.openSeries')}
-                  </RouteLink>
-                </div>
-
-                {/* Series name — a real link, same target as the pill above */}
-                <RouteLink {...seriesLinkProps} className="bp-series__name">
-                  {name}
-                </RouteLink>
-
-                {useTrack ? (
-                  <div className="bp-series__track">
-                    <div className="bp-series__track-fill" style={{ '--sp-pct': `${trackReadPct}%` }} />
-                    <div className="bp-series__track-cursor" style={{ left: `${Math.max(0, Math.min(100, trackCursorPct))}%` }} />
-                  </div>
-                ) : (
-                  <div className="bp-series__dots">
-                    {dots}
-                  </div>
-                )}
-                <span className="bp-series__progress-text">
-                  {t('bookPage.seriesRead', { read: readCount, total: totalBooks })}
-                </span>
-                {/* v0.75 — position and neighbours, from catalog volumes only.
-                    The dot strip above stops linking past six volumes; these
-                    two links exist at every series length. */}
-                {(() => {
-                  const nb = seriesNeighbours(
-                    catalogSeries.volumes,
-                    { keys: [canonicalKey, currentKey, bookKey(display)] },
-                    catalogSeries.total ?? display.s?.total ?? null,
-                  );
-                  if (!nb || (!nb.n && !nb.prev && !nb.next)) return null;
-                  return (
-                    <nav className="bp-series__nav" aria-label={name}>
-                      {nb.n != null && (
-                        <span className="bp-series__position">
-                          {nb.total
-                            ? t('bookPage.seriesPositionOf', { n: nb.n, total: nb.total })
-                            : t('bookPage.seriesPositionOnly', { n: nb.n })}
-                        </span>
-                      )}
-                      {nb.prev && (
-                        <RouteLink to="book-page" params={{ bookKey: nb.prev.key }} className="bp-series__step" rel="prev">
-                          ← {t('bookPage.seriesPrev')}: {nb.prev.t}
-                        </RouteLink>
-                      )}
-                      {nb.next && (
-                        <RouteLink to="book-page" params={{ bookKey: nb.next.key }} className="bp-series__step" rel="next">
-                          {t('bookPage.seriesNext')}: {nb.next.t} →
-                        </RouteLink>
-                      )}
-                    </nav>
-                  );
-                })()}
-                {seriesDescription && (
-                  <p className="bp-series__desc">{seriesDescription.description}</p>
-                )}
-              </div>
-            );
-          })()}
-
-          {/* Actions — v0.40: replaces the old flat 6-button row with the
-              state-driven, grouped block from the Book Page Actions Redesign
-              DS spec. One primary action per reading state (want to read /
-              currently reading / finished), a demoted "remove" once the book
-              has been started, and buying pulled into its own "Find a copy"
-              zone below. Renamed container (.bp-action-block, not .bp-actions)
-              because .bp-actions is a shared flat-row class used by several
-              other views (BookModal, Lists, PlanView, etc.) — reusing it here
-              with a column layout would have reflowed all of those too. */}
-          <div className="bp-action-block">
+          {/* Your state with this book. One primary action per state. */}
+          <section className="bp-state" aria-label={t('bookPage.yourState')}>
             {authPending ? (
-              // Auth check in progress — don't flash sign-in prompt
-              <span className="bp-loading-note">
-                {t('common.loading')}
-              </span>
+              <p className="bp-loading-note">{t('common.loading')}</p>
             ) : !isAuthed ? (
-              // Confirmed not signed in. 2026-11-10: this was a link to the
-              // page it sat on (it reloaded), so a visitor from search had no
-              // way to sign up from where they landed. Now it opens the
-              // sign-up window, keeps the book, and IntentResumer shelves it
-              // and brings them back here once they have an account.
+              // A visitor from search: the sign-up window keeps the book and
+              // IntentResumer shelves it once they have an account.
               <GuestShelfCta
                 book={display}
                 cta="book_save"
@@ -1401,310 +1189,316 @@ export default function BookPage({ previewBookRef, isAuthed = true, authPending 
                 returnTo={{ name: 'book-page', params: { bookKey: bookKey_ } }}
               />
             ) : !dataReady ? (
-              // Signed in but data still loading
-              <span className="bp-loading-note">
-                    {t('bookPage.loadingBook')}
-              </span>
-            ) : (inLib && !inCurrentlyReading) ? (
-              // ── Finished — rating panel is the primary zone. A book that is
-              // ALSO being re-read falls through to the currently-reading
-              // branch below so progress stays visible/editable. ────────────
-              <>
-                <div className="bp-panel">
-                  <div className="bp-panel__head">
-                    <span className="bp-panel__label">{t('rating.eyebrowEdit')}</span>
-                  </div>
-                  {liveRating > 0 ? (
-                    <StarRating as="div" className="bp-stars bp-panel__stars" value={liveRating} showEmpty emptyClassName="bp-stars__empty" />
-                  ) : (
-                    <div className="bp-no-rating bp-panel__stars">
-                      {t('bookModal.notRatedYet')}
-                    </div>
-                  )}
-                  <div className="bp-panel__actions">
-                    <button className="btn-secondary" onClick={() => setRatingEditorOpen(true)}>
-                      {t('bookPage.writeReview')}
-                    </button>
-                    <button className="btn-secondary" onClick={() => startReading(display)}>
-                      {t('bookPage.readAgain')}
-                    </button>
-                  </div>
-                </div>
-                <div className="bp-shelf-secondary">
-                  <button className="btn-text bp-remove-link" onClick={() => removeFromLibrary(display)}>
-                    {t('bookPage.removeFromLibrary')}
-                  </button>
-                </div>
-              </>
+              <p className="bp-loading-note">{t('bookPage.loadingBook')}</p>
             ) : inCurrentlyReading ? (
-              // ── Currently reading — progress panel is the primary zone ───
+              // Reading (also a re-read of a finished book): the folio leads.
               <>
-                <div className="bp-panel">
-                  <div className="bp-panel__head">
-                    <span className="bp-panel__label">{t('bookPage.yourProgress')}</span>
-                    {progressPct != null && (
-                      <span className="bp-panel__pct">{progressPct}%</span>
-                    )}
-                  </div>
-                  {totalPages ? (
-                    <>
-                      <div className="bp-panel__value">
-                        {pagesRead}
-                        <span className="bp-panel__value-muted"> / {totalPages} {t('profile.statPages')}</span>
-                      </div>
-                      <div className="bp-panel__bar-track">
-                        <div className="bp-panel__bar-fill" style={{ width: `${progressPct ?? 0}%` }} />
-                      </div>
-                    </>
-                  ) : pagesRead > 0 ? (
-                    <div className="bp-panel__value">
-                      {t('currentlyReading.pagesReadOnly', { count: pagesRead })}
-                    </div>
-                  ) : null}
-                  <div className="bp-panel__actions">
-                    <button className="btn-primary" onClick={() => setUpdatingProgress(true)}>
-                      {t('currentlyReading.updateProgress')}
-                    </button>
-                    <button className="btn-secondary" onClick={() => setFinishing(true)}>
-                      {t('currentlyReading.markFinished')}
-                    </button>
-                  </div>
-                </div>
-                <div className="bp-shelf-secondary">
-                  <button className="btn-text bp-remove-link" onClick={() => removeFromCurrentlyReading(currentlyReadingRow)}>
+                <p className="bp-state__line">{t('bookPage.stateReading')}</p>
+                {progress?.pct != null ? (
+                  <Folio progress={progress} size="lg" />
+                ) : pagesRead > 0 ? (
+                  <p className="bp-state__muted">{t('currentlyReading.pagesReadOnly', { count: pagesRead })}</p>
+                ) : null}
+                <div className="bp-state__actions">
+                  <button type="button" className="btn-primary" onClick={() => setUpdatingProgress(true)}>
+                    {t('currentlyReading.updateProgress')}
+                  </button>
+                  <button type="button" className="btn-secondary" onClick={() => setFinishing(true)}>
+                    {t('currentlyReading.markFinished')}
+                  </button>
+                  <button type="button" className="btn-text bp-state__quiet" onClick={() => removeFromCurrentlyReading(currentlyReadingRow)}>
                     {t('currentlyReading.remove')}
                   </button>
                 </div>
               </>
-            ) : (
-              // ── Want to read — one primary CTA, then shelf actions ranked
-              // by how often they're reached for: Wishlist/Read Next (real
-              // collections) outrank the custom Lists feature, and marking a
-              // book read outright is the least common path here since bulk
-              // adds already cover that. ─────────────────────────────────────
-              <div className="bp-primary-zone">
-                <button className="btn-accent btn--block" onClick={() => { fromAnthology(); startReading(display); }}>
-                  {t('bookPage.startReading')}
-                </button>
-                {(!inWish || !inNext) && (
-                  <div className="bp-actions-row">
-                    {!inWish && (
-                      <button className="btn-secondary" onClick={() => { fromAnthology(); addToWishlist(display); }}>
-                        {t('bookPage.addToWishlist')}
-                      </button>
-                    )}
-                    {!inNext && (
-                      <button className="btn-secondary" onClick={() => { fromAnthology(); addToReadNext(display); }}>
-                        {t('bookPage.addToNext')}
-                      </button>
-                    )}
-                  </div>
+            ) : inLib ? (
+              // Finished: the rating, then what to do with it.
+              <>
+                <p className="bp-state__line">{shelfLine}</p>
+                {liveRating > 0 ? (
+                  <StarRating as="div" className="bp-stars" value={liveRating} showEmpty emptyClassName="bp-stars__empty" />
+                ) : (
+                  <p className="bp-state__muted">{t('bookModal.notRatedYet')}</p>
                 )}
-                <div className="bp-actions-row bp-actions-row--tertiary">
-                  <AddToListPicker book={display} className="btn-tertiary btn--sm" />
+                <div className="bp-state__actions">
+                  <button type="button" className="btn-secondary" onClick={() => setRatingEditorOpen(true)}>
+                    {liveRating > 0 ? t('bookPage.editReview') : t('bookPage.writeReview')}
+                  </button>
+                  <button type="button" className="btn-tertiary" onClick={() => startReading(display)}>
+                    {t('bookPage.readAgain')}
+                  </button>
+                  <button type="button" className="btn-text bp-state__quiet" onClick={() => removeFromLibrary(display)}>
+                    {t('bookPage.removeFromLibrary')}
+                  </button>
+                </div>
+              </>
+            ) : (
+              // Not started: one primary action, then the shelves it is not on.
+              <>
+                {shelfLine && <p className="bp-state__line">{shelfLine}</p>}
+                <div className="bp-state__actions">
+                  <button type="button" className="btn-primary" onClick={() => { fromAnthology(); startReading(display); }}>
+                    {t('bookPage.startReading')}
+                  </button>
+                  {!inWish && (
+                    <button type="button" className="btn-secondary" onClick={() => { fromAnthology(); addToWishlist(display); }}>
+                      {t('bookPage.addToWishlist')}
+                    </button>
+                  )}
+                  {!inNext && (
+                    <button type="button" className="btn-secondary" onClick={() => { fromAnthology(); addToReadNext(display); }}>
+                      {t('bookPage.addToNext')}
+                    </button>
+                  )}
+                </div>
+                <div className="bp-state__more">
+                  <AddToListPicker book={display} className="btn-text" />
                   <button
-                    className="btn-tertiary btn--sm"
+                    type="button"
+                    className="btn-text"
                     onClick={async () => { fromAnthology(); const m = await markAsRead(display, {}, { defer: true }); setPendingMoment(m); setRatingEditorOpen(true); }}
                   >
                     {t('bookPage.markAsRead')}
                   </button>
                 </div>
-              </div>
+              </>
+            )}
+          </section>
+
+          {details.length > 0 && (
+            <dl className="bp-details">
+              {details.map((d) => (
+                <div key={d.key} className="bp-details__row">
+                  <dt>{d.label}</dt>
+                  <dd>{d.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          {/* v0.43 share (public page, any visitor) and the buy links: quiet
+              text links, after the facts. */}
+          <div className="bp-outlinks">
+            <button type="button" className="btn-text" onClick={() => setShareOpen(true)}>{t('share.shareBook')}</button>
+            {links.length > 0 && (
+              <p className="bp-outlinks__buy">
+                <span>{t('bookPage.findACopy')}:</span>
+                {links.map((link, i) => (
+                  <span key={link.url}>
+                    <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>
+                    {i < links.length - 1 ? ',' : ''}
+                  </span>
+                ))}
+              </p>
             )}
           </div>
-
-          {/* v0.43: Share — public page, so shown regardless of auth state.
-              Link previews are rendered by og-prerender. */}
-          <div className="bp-actions-row bp-actions-row--tertiary">
-            <button className="btn-tertiary btn--sm" onClick={() => setShareOpen(true)}>
-              ↗ {t('share.shareBook')}
-            </button>
-          </div>
-
-          {/* Buy zone — separated from the shelf/reading actions above and
-              shown regardless of auth state (external links, nothing to
-              gate), same as the old .bp-links row it replaces. */}
-          {links.length > 0 && (
-            <div className="bp-buy">
-              <div className="bp-section__label bp-buy__label">{t('bookPage.findACopy')}</div>
-              <div className="bp-buy__links">
-                {links.map((link) => (
-                  <a
-                    key={link.url}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bp-buy__link"
-                  >
-                    {link.label} <span className="bp-buy__icon">↗</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
-      {/* v0.71.1: why the Oracle drew it (when it did), then the Pro reading.
-          Above the description on purpose — the description tells anybody
-          what the book is; these tell THIS reader why it might be theirs. */}
-      {oracleReason && (
-        <div className="bp-section">
-          <div className="bp-section__label">{t('bookModal.oracleReason')}</div>
-          <p className="book-card__quote">— {oracleReason}</p>
-        </div>
-      )}
-      {authUser && (
-        <div className="bp-section">
-          <OracleLongReading book={display} reason={oracleReason} />
-        </div>
-      )}
+      <div className="bp-body">
+        {/* v0.71.1: why the Oracle drew it, then the Pro reading — above the
+            description: these speak to this reader, the description to anyone. */}
+        {oracleReason && (
+          <section className="bp-section">
+            <h2 className="bp-section__title">{t('bookModal.oracleReason')}</h2>
+            <p className="bp-oracle-voice">{oracleReason}</p>
+          </section>
+        )}
+        {authUser && (
+          <div className="bp-section">
+            <OracleLongReading book={display} reason={oracleReason} />
+          </div>
+        )}
 
-      {/* Description */}
-      {display.d && (
-        <div className="bp-section">
-          <div className="bp-section__label">
-            {t('bookModal.description')}
-            {display.descriptionSource === 'wikipedia' && display.wikipediaUrl && (
-              <>
-                {' · '}
-                <a
-                  href={display.wikipediaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bp-wiki-link"
-                >
-                  from wikipedia ↗
-                </a>
-              </>
+        {(display.d || factLines.length > 0) && (
+          <section className="bp-section">
+            <h2 className="bp-section__title">{t('bookPage.description')}</h2>
+            {/* v0.75 — what the catalog knows, in words (lib/book/bookFacts.js). */}
+            {factLines.length > 0 && <p className="bp-facts">{factLines.join(' ')}</p>}
+            {display.d && <p className="bp-description">{display.d}</p>}
+            {display.d && display.descriptionSource === 'wikipedia' && display.wikipediaUrl && (
+              <p className="bp-source">
+                <a href={display.wikipediaUrl} target="_blank" rel="noopener noreferrer">{t('bookPage.fromWikipedia')}</a>
+              </p>
             )}
-          </div>
-          <p className="bp-description">{display.d}</p>
-        </div>
-      )}
+          </section>
+        )}
 
-      {/* Series plan CTA — open series now lives in the series block above */}
-      {/* {seriesBlock && (
-        <div className="bp-actions">
-          <button
-            className="btn-primary"
-            onClick={() => go('plan-create', { seriesName: seriesBlock.name })}
-          >
-            {t('bookModal.createPlan')}
-          </button>
-        </div>
-      )} */}
+        {seriesLoading && display.s?.name && (
+          <p className="bp-loading-note">{t('bookPage.loadingSeries')}</p>
+        )}
+        {!seriesLoading && seriesBlock && (() => {
+          const { name, volumes, readCount, totalBooks, currentKey } = seriesBlock;
+          const seriesLinkProps = {
+            to: 'series-page',
+            params: { seriesName: name },
+            navParams: { seriesName: name, from: 'book-page', fromLabel: display.t },
+          };
+          // Long series: a window of volumes around this one; the series page
+          // has the rest. Prev/next links below exist at every length.
+          const at = Math.max(0, volumes.findIndex((v) => v.isCurrent));
+          const shown = volumes.length <= 9 ? volumes : volumes.slice(Math.max(0, at - 3), Math.max(0, at - 3) + 7);
+          const nb = seriesNeighbours(
+            catalogSeries.volumes,
+            { keys: [canonicalKey, currentKey, bookKey(display)] },
+            catalogSeries.total ?? display.s?.total ?? null,
+          );
+          return (
+            <section className="bp-section bp-series">
+              <h2 className="bp-section__title">
+                {t('bookPage.partOfSeries')} <RouteLink {...seriesLinkProps} className="bp-series__name">{name}</RouteLink>
+              </h2>
+              <p className="bp-series__meta">
+                {nb?.n != null && (nb.total
+                  ? t('bookPage.seriesPositionOf', { n: nb.n, total: nb.total })
+                  : t('bookPage.seriesPositionOnly', { n: nb.n }))}
+                {nb?.n != null && ', '}
+                {t('bookPage.seriesRead', { read: readCount, total: totalBooks })}
+              </p>
+              {seriesDescription && <p className="bp-series__desc">{seriesDescription.description}</p>}
+              <ol className="bp-series__list">
+                {shown.map((v) => (
+                  <li key={v.n} className={`bp-series__vol${v.isCurrent ? ' is-current' : ''}${v.state === 'read' ? ' is-read' : ''}`}>
+                    <span className="bp-series__n">{v.n}</span>
+                    {!v.entry ? (
+                      <span className="bp-series__missing">{t('bookPage.seriesUnknownVolume')}</span>
+                    ) : v.isCurrent ? (
+                      <span className="bp-series__title" aria-current="page">{v.entry.t}</span>
+                    ) : (
+                      // Every sibling is a real <a href="/book/:key">: the
+                      // crawlable path from one book page to the next.
+                      <RouteLink
+                        className="bp-series__title"
+                        to="book-page"
+                        params={{ bookKey: bookKey(v.entry) }}
+                        navParams={buildBookPageParams(v.entry, 'book-page', display.t)}
+                      >
+                        {v.entry.t}
+                      </RouteLink>
+                    )}
+                    <span className="bp-series__state">{v.state ? t(`bookPage.seriesState_${v.state}`) : ''}</span>
+                  </li>
+                ))}
+              </ol>
+              {(nb?.prev || nb?.next || shown.length < volumes.length) && (
+                <nav className="bp-series__nav" aria-label={name}>
+                  {nb?.prev && (
+                    <RouteLink to="book-page" params={{ bookKey: nb.prev.key }} rel="prev">
+                      {t('bookPage.seriesPrevBook', { title: nb.prev.t })}
+                    </RouteLink>
+                  )}
+                  {nb?.next && (
+                    <RouteLink to="book-page" params={{ bookKey: nb.next.key }} rel="next">
+                      {t('bookPage.seriesNextBook', { title: nb.next.t })}
+                    </RouteLink>
+                  )}
+                  {shown.length < volumes.length && (
+                    <RouteLink {...seriesLinkProps}>{t('bookPage.seriesSeeAll', { count: totalBooks })}</RouteLink>
+                  )}
+                </nav>
+              )}
+            </section>
+          );
+        })()}
 
-      {/* Notes — v0.40: the star display + edit trigger that used to live
-          here moved into the new "Your rating" panel in the actions block
-          above (finished state). This section now only surfaces the note
-          text itself, when there is one, so it isn't lost. */}
-      {inLib && liveNotes && (
-        <div className="bp-section">
-          <div className="bp-section__label">{t('bookPage.yourNotes')}</div>
-          <div className="bp-notes">
-            {liveNotes}
-          </div>
-        </div>
-      )}
+        {/* The note itself; its stars live in the state panel above. */}
+        {inLib && liveNotes && (
+          <section className="bp-section">
+            <h2 className="bp-section__title">{t('bookPage.yourNotes')}</h2>
+            <p className="bp-notes">{liveNotes}</p>
+          </section>
+        )}
 
-      {/* v0.44: Reading Memory — the private thread of moments captured while
-          reading (progress notes) and at the finish (RatingModal notes). Only
-          renders for collected books with at least one memory; owner-only by
-          construction since memories live on per-user state. */}
-      {(inLib || inCurrentlyReading) && bookMemories.length > 0 && (
-        <div className="bp-section">
-          <div className="bp-section__label">
-            {t('memory.sectionTitle')}
-            <span className="memory-private-chip">{t('memory.privateChip')}</span>
-          </div>
-          <div className="memory-thread">
-            {bookMemories.map((m) => (
-              <div key={m.id} className="memory-entry">
-                <div className="memory-entry__meta">
-                  {new Date(m.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
-                  {m.pagesAt != null && <> · {t('memory.pageAt', { page: m.pagesAt })}</>}
-                  {m.kind === 'finished' && <> · {t('memory.finishedTag')}</>}
+        {/* v0.44: Reading memory — private moments captured while reading and
+            at the finish. Owner-only by construction (per-user state). */}
+        {(inLib || inCurrentlyReading) && bookMemories.length > 0 && (
+          <section className="bp-section">
+            <h2 className="bp-section__title">
+              {t('memory.sectionTitle')} <span className="bp-section__aside">{t('memory.privateChip')}</span>
+            </h2>
+            <ol className="memory-thread">
+              {bookMemories.map((m) => (
+                <li key={m.id} className="memory-entry">
+                  <p className="memory-entry__meta">
+                    {[
+                      new Date(m.createdAt).toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' }),
+                      m.pagesAt != null && t('memory.pageAt', { page: m.pagesAt }),
+                      m.kind === 'finished' && t('memory.finishedTag'),
+                    ].filter(Boolean).join(', ')}
+                  </p>
+                  <p className="memory-entry__body">{m.body}</p>
                   <button
-                    className="memory-entry__delete"
-                    title={t('memory.delete')}
+                    type="button"
+                    className="btn-text memory-entry__delete"
                     onClick={async () => {
                       if (await confirm({ message: t('memory.deleteConfirm'), confirmLabel: t('common.delete'), danger: true })) {
                         deleteReadingMemory(currentlyReadingRow || libraryRow || display, m.id);
                       }
                     }}
                   >
-                    ×
+                    {t('memory.delete')}
                   </button>
-                </div>
-                <div className="memory-entry__body">{m.body}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Categories — a reader's own tags. Hidden for a signed-out visitor,
-          who has none and can add none ("No categories yet" was noise). */}
-      {isAuthed && (
-        <div className="bp-section">
-          <div className="bp-section__head" style={{ position: 'relative' }}>
-            <span className="bp-section__label">
-              {t('bookModal.categories')}
-              {categories.length > 0 && (
-                <span className="bp-section__count">· {categories.length}/10</span>
-              )}
-            </span>
-            {canAddCategories && !atCategoryCap && (
-              <button
-                className="btn-text"
-                onClick={() => { dismissCoachmark('bookpage-categories'); setAdderOpen((v) => !v); }}
-              >
-                {adderOpen ? t('bookModal.done') : t('bookModal.addCategory')}
-              </button>
-            )}
-            {/* v0.46: one-time hint — user categories are easy to miss */}
-            {canAddCategories && !atCategoryCap && categories.length === 0 && !adderOpen && (
-              <CoachMark
-                id="bookpage-categories"
-                placement="bottom"
-                title={t('coachmark.categoriesTitle')}
-                body={t('coachmark.categoriesBody')}
-              />
-            )}
-          </div>
-
-          {categories.length === 0 && !adderOpen ? (
-            <div className="bp-no-rating">
-              {t('categories.noCategories')}
-            </div>
-          ) : (
-            <div className="bp-cats">
-              {categories.map((c) => (
-                <CategoryPill
-                  key={c.categoryId}
-                  category={c}
-                  removing={pendingRemoveId === c.categoryId}
-                  canRemove={adderOpen}
-                  onRemove={() => handleRemoveCategory(c.categoryId)}
-                />
+                </li>
               ))}
+            </ol>
+          </section>
+        )}
+
+        {/* Categories — a reader's own tags; hidden for a visitor. */}
+        {isAuthed && (
+          <section className="bp-section">
+            <div className="bp-section__head">
+              <h2 className="bp-section__title">
+                {t('bookModal.categories')}
+                {categories.length > 0 && <span className="bp-section__aside">{t('bookPage.categoryCount', { count: categories.length, max: 10 })}</span>}
+              </h2>
+              {canAddCategories && !atCategoryCap && (
+                <button
+                  type="button"
+                  className="btn-text"
+                  onClick={() => { dismissCoachmark('bookpage-categories'); setAdderOpen((v) => !v); }}
+                >
+                  {adderOpen ? t('bookModal.done') : t('bookModal.addCategory')}
+                </button>
+              )}
+              {canAddCategories && !atCategoryCap && categories.length === 0 && !adderOpen && (
+                <CoachMark
+                  id="bookpage-categories"
+                  placement="bottom"
+                  title={t('coachmark.categoriesTitle')}
+                  body={t('coachmark.categoriesBody')}
+                />
+              )}
             </div>
-          )}
-          {adderOpen && canAddCategories && (
-            <div>
-              <CategoryAutocomplete
-                book={display}
-                existingIds={existingCategoryIds}
-                onCapHit={() => setAdderOpen(false)}
-              />
-              <div className="bp-cat-help">
-                {t('categories.removeHelp')}
+
+            {categories.length === 0 && !adderOpen ? (
+              <p className="bp-state__muted">{t('categories.noCategories')}</p>
+            ) : (
+              <ul className="bp-cats">
+                {categories.map((c) => (
+                  <CategoryPill
+                    key={c.categoryId}
+                    category={c}
+                    removing={pendingRemoveId === c.categoryId}
+                    canRemove={adderOpen}
+                    onRemove={() => handleRemoveCategory(c.categoryId)}
+                  />
+                ))}
+              </ul>
+            )}
+            {adderOpen && canAddCategories && (
+              <div>
+                <CategoryAutocomplete
+                  book={display}
+                  existingIds={existingCategoryIds}
+                  onCapHit={() => setAdderOpen(false)}
+                />
+                <p className="bp-cat-help">{t('categories.removeHelp')}</p>
               </div>
-            </div>
-          )}
-        </div>
-      )}
+            )}
+          </section>
+        )}
+      </div>
 
       {/* 2026-11-10: the Oracle, once, for a visitor — see OracleTeaser. */}
       {!isAuthed && !authPending && <OracleTeaser book={display} bookKey={canonicalKey || bookKey_} />}
