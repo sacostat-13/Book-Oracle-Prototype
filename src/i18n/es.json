@@ -262,7 +262,8 @@
     "goalWidgetSoFar": "leídos en {year} hasta ahora",
     "goalWidgetIntro": "Poné un número para el año y esta tarjeta te muestra si vas adelante o atrás.",
     "alsoReading": "También leyendo",
-    "glanceReading": "Leyendo ahora"
+    "glanceReading": "Leyendo ahora",
+    "friendsFeedError": "No pudimos cargar las lecturas de tus afines. Probá con Actualizar."
   },
   "currentlyReading": {
     "breadcrumb": "Inicio",
@@ -1241,7 +1242,7 @@
     "fieldNamePlaceholder": "Ej. Sociedad de literatura gótica",
     "fieldDescription": "Descripción",
     "fieldGenres": "Géneros",
-    "fieldOptional": "(opcional)",
+    "fieldOptional": "opcional",
     "fieldDescPlaceholder": "¿Qué leerá este grupo? ¿Para qué tipo de lectores es?",
     "cancel": "Cancelar",
     "creating": "Creando…",

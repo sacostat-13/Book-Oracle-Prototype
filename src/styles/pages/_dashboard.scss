@@ -795,6 +795,10 @@
   }
 }
 
+.db-goal__input {
+  width: 120px;
+}
+
 .db-goal__edit-form {
   display: flex;
   gap: var(--ro-space-3);
@@ -1289,6 +1293,8 @@
 }
 
 .db-settings {
+  &:focus { outline: none; }
+
   background: var(--ro-surface);
   border: 1px solid var(--ro-border-strong);
   border-radius: var(--ro-radius-xl);

@@ -18,6 +18,7 @@ import { useShelfGrouping } from '../hooks/useShelfGrouping';
 import { ShelfHeader, ShelfToolbar, ShelfSection, ShelfList, ShelfRow, NoMatch, LoadHint, bookMetaParts } from '../components/shelf/Shelf';
 import { useConfirm } from '../components/primitives/ConfirmDialog';
 import StarRating, { starString } from '../components/primitives/StarRating';
+import { parseIsoDate } from '../lib/util/dates';
 
 // v0.15 phase 2.5: two-dropdown filter (genres + categories) + Oracle genre grouping.
 // v0.16 DS pass: migrated to .lv-* / .btn-* / .select tokens.
@@ -123,7 +124,7 @@ export default function Library({ onOpenBook }) {
   function rowFor(b, i) {
     const open = () => onOpenBook?.(b);
     const meta = [
-      b.dateRead && t('shelf.readOn', { date: new Date(b.dateRead).toLocaleDateString(lang, { month: 'short', year: 'numeric' }) }),
+      b.dateRead && t('shelf.readOn', { date: parseIsoDate(b.dateRead)?.toLocaleDateString(lang, { month: 'short', year: 'numeric' }) }),
       ...bookMetaParts(b, genresByBookId[b.bookId], t),
       b.notes && t('shelf.tagHasNotes'),
       b.fromGoodreads && t('shelf.tagFromGoodreads'),

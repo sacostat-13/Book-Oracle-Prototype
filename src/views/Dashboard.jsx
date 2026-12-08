@@ -3,7 +3,7 @@
 // desk (the book in hand beside the Oracle's Spark), then the reader's widgets.
 // Styles live in pages/_dashboard.scss; the system is described in design.md.
 
-import { useMemo, useState, useCallback, useEffect } from 'react';
+import { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { useData } from '../contexts/DataContext';
 import { effectivePages, effectiveMinutes, isAudioEdition, formatMinutes } from '../lib/book/editions';
 import { RowListSkeleton } from '../components/Skeleton';
@@ -11,11 +11,12 @@ import { useRouter } from '../contexts/RouterContext';
 import { useT, useI18n } from '../contexts/I18nContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useOracleQuota } from '../contexts/OracleQuotaContext';
-import { callClaude, QuotaExceededError } from '../lib/oracle/claudeApi';
+import { callClaude } from '../lib/oracle/claudeApi';
 import { bookKey, openBookTab } from '../lib/book/bookHelpers';
 import { sample } from '../lib/util/random';
 import { monthlyReadingStreak, streakTemperature } from '../lib/scoring/readingStreak';
-import { parseIsoDate } from '../lib/util/dates';
+import { parseIsoDate, localDayKey, calendarDaysAgo } from '../lib/util/dates';
+import { rowLinkProps } from '../lib/util/a11y';
 import { buildTasteProfile } from '../lib/scoring/tasteProfile';
 import { suggestLevelFromTaste } from '../lib/scoring/levelNudge';
 import { goalDirective, describeTasteProfile } from '../lib/oracle/tastePrompt';
@@ -85,11 +86,15 @@ function resolveLayout(saved) {
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-function dayKey(d) { return d ? new Date(d).toISOString().slice(0, 10) : 'x'; }
+// Local calendar day (dates.js); toISOString() grouped by the UTC day.
+function dayKey(d) { return localDayKey(d) || 'x'; }
 
 function relativeDay(dateStr, t) {
   if (!dateStr) return '';
-  const diff = Math.floor((Date.now() - new Date(dateStr)) / 86400000);
+  // Calendar days, not 24-hour blocks: finished at 23:00 last night is
+  // "yesterday" this morning (dates.js).
+  const diff = calendarDaysAgo(dateStr);
+  if (diff == null) return '';
   if (diff === 0) return t('dashboard.today');
   if (diff === 1) return t('dashboard.yesterday');
   if (diff < 7) return t('dashboard.daysAgo', { count: diff });
@@ -121,7 +126,7 @@ function buildFeed(state) {
   for (const p of plans) {
     if (p.createdAt) events.push({ type: 'plan', date: p.createdAt, plan: p, key: 'p-' + (p._id || p.createdAt) });
   }
-  return events.sort((a, b) => new Date(b.date) - new Date(a.date));
+  return events.sort((a, b) => (parseIsoDate(b.date) || 0) - (parseIsoDate(a.date) || 0));
 }
 
 // ─── Sparkle SVG icon (Oracle sigil) ─────────────────────────────────────────
@@ -251,8 +256,8 @@ function OracleSparkWidget({ wishlist, go, t, profile, tasteProfile }) {
         goalDirective(profile?.goal),
       ].filter(Boolean).join(' ');
       const raw = await callClaude(
-        `${personalization ? personalization + '\n\n' : ''}From this wishlist, pick ONE book that would most pleasantly surprise me right now. Return ONLY JSON: { title, author, reason (max 20 words, evocative) }.\n\n${titles}`,
-        'You are a literary oracle. Be bold. Return only valid JSON, no markdown.',
+        `${personalization ? personalization + '\n\n' : ''}From this wishlist, pick ONE book that would most pleasantly surprise me right now. Return ONLY JSON: { title, author, reason }. The reason is one plain sentence (max 25 words) naming what in my reading or this wishlist the pick connects to. Be specific; no grand or mystical phrasing.\n\n${titles}`,
+        'You are the Oracle of a reading app: you offer guidance, the reader chooses. Return only valid JSON, no markdown.',
         { source: 'spark' } // v0.58: history label (schema_v44)
       );
       if (!raw) { setState('error'); return; }
@@ -266,12 +271,23 @@ function OracleSparkWidget({ wishlist, go, t, profile, tasteProfile }) {
       // adding it, and it has no rejection to observe — the metrics queries
       // exclude surface = 'spark' for that reason. Logged anyway so the
       // exclusion is a decision made against data rather than a gap.
-      const [sparkRecId] = await logRecommendations('spark', [parsed]);
+      // Logging is bookkeeping: if it fails, the reader still gets the pick
+      // their call paid for. It used to throw into the catch below and replace
+      // a good result with "Something went wrong."
+      let sparkRecId = null;
+      try {
+        [sparkRecId] = await logRecommendations('spark', [parsed]);
+      } catch (logErr) {
+        console.error('Spark: logRecommendations failed', logErr);
+      }
       setResult({ ...parsed, book: match || null, recommendationId: sparkRecId ?? null });
       setState('result');
-      refreshQuota?.();
     } catch (e) {
       setState(e?.code === 'quota_exceeded' ? 'quota' : 'error');
+    } finally {
+      // The call may have been spent even when parsing failed afterwards, so
+      // the badge refreshes either way.
+      refreshQuota?.();
     }
   }
 
@@ -373,10 +389,10 @@ function ReadingStatsWidget({ library, editions, currentlyReading, go, t, lang }
   const year = now.getFullYear();
   const total = library.length;
   const thisYearCount = library.filter(
-    (b) => b.dateRead && new Date(b.dateRead).getFullYear() === year
+    (b) => b.dateRead && parseIsoDate(b.dateRead)?.getFullYear() === year
   ).length;
   const twelveAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1);
-  const recent = library.filter((b) => b.dateRead && new Date(b.dateRead) >= twelveAgo);
+  const recent = library.filter((b) => b.dateRead && parseIsoDate(b.dateRead) >= twelveAgo);
   const pace = recent.length > 0 ? (recent.length / 12).toFixed(1) : null;
   // v0.65: count the pages the reader actually read, not the pages the
   // catalog's edition has. A reader working through Spanish translations was
@@ -453,7 +469,7 @@ function ReadingGoalWidget({ library, genresByBookId, readingGoalCount, setReadi
   const now = new Date();
   const year = now.getFullYear();
   const target = readingGoalCount;
-  const done = library.filter((b) => b.dateRead && new Date(b.dateRead).getFullYear() === year).length;
+  const done = library.filter((b) => b.dateRead && parseIsoDate(b.dateRead)?.getFullYear() === year).length;
   const daysInYear = ((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0) ? 366 : 365;
   const yearFrac = (Math.floor((now - new Date(year, 0, 1)) / 86400000) + 1) / daysInYear;
   const expected = target ? Math.round(target * yearFrac) : 0;
@@ -475,7 +491,7 @@ function ReadingGoalWidget({ library, genresByBookId, readingGoalCount, setReadi
   const topGenres = useMemo(() => {
     const counts = {};
     for (const b of library) {
-      if (!b.dateRead || new Date(b.dateRead).getFullYear() !== year) continue;
+      if (!b.dateRead || parseIsoDate(b.dateRead)?.getFullYear() !== year) continue;
       for (const g of (genresByBookId?.[b.bookId] || [])) {
         counts[g.name] = (counts[g.name] || 0) + 1;
       }
@@ -499,14 +515,13 @@ function ReadingGoalWidget({ library, genresByBookId, readingGoalCount, setReadi
         {editing ? (
           <div className="db-goal__edit-form">
             <input
-              className="input"
+              className="input db-goal__input"
               type="number" min="1" max="9999"
               placeholder={t('dashboard.goalWidgetPlaceholder')}
               defaultValue={target || ''}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && save()}
               autoFocus
-              style={{ width: 120 }}
             />
             <button className="btn-primary btn--sm" onClick={save}>{t('dashboard.goalWidgetSave')}</button>
             <button className="btn-tertiary btn--sm" onClick={() => setEditing(false)}>{t('common.cancel')}</button>
@@ -592,13 +607,23 @@ function ReadingGoalWidget({ library, genresByBookId, readingGoalCount, setReadi
 
 // ─── Series in Progress ────────────────────────────────────────────────────────
 function SeriesProgressWidget({ library, wishlist, readNext, go, t }) {
-  const allBooks = [...library, ...(wishlist || []), ...(readNext || [])];
+  // A book can sit on several shelves (read, and still on the wishlist or in
+  // Read Next); count each book once. The library lookup is a Set, not a
+  // library.some() scan per book per render.
+  const libraryKeys = new Set(library.map(bookKey));
+  const seen = new Set();
+  const allBooks = [...library, ...(wishlist || []), ...(readNext || [])].filter((b) => {
+    const k = bookKey(b);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
   const seriesMap = {};
   for (const b of allBooks) {
     if (!b.s?.name) continue;
     const n = b.s.name;
     if (!seriesMap[n]) seriesMap[n] = { name: n, total: b.s.total || null, read: 0, coverUrl: null };
-    if (library.some((l) => bookKey(l) === bookKey(b))) {
+    if (libraryKeys.has(bookKey(b))) {
       seriesMap[n].read++;
       if (!seriesMap[n].coverUrl && b.coverUrl) seriesMap[n].coverUrl = b.coverUrl;
     }
@@ -616,7 +641,7 @@ function SeriesProgressWidget({ library, wishlist, readNext, go, t }) {
           const pct = Math.round((s.read / s.total) * 100);
           return (
             <div key={s.name} className="db-series-row"
-              onClick={() => go('series-page', { seriesName: s.name, from: 'dashboard', fromLabel: t('dashboard.eyebrow') })}>
+              {...rowLinkProps(() => go('series-page', { seriesName: s.name, from: 'dashboard', fromLabel: t('dashboard.eyebrow') }))}>
               {s.coverUrl && <img src={s.coverUrl} alt={s.name} className="db-series-cover" />}
               <div className="db-series-body">
                 <div className="db-series-title">{s.name}</div>
@@ -680,7 +705,7 @@ function PlansWidget({ plans, go, t }) {
         {plans.map((plan, i) => (
           <div key={plan._id || i}
             className={`db-plan-row${i === 0 ? ' db-plan-row--current' : ''}`}
-            onClick={() => go('plan-view', { planId: plan._id })}>
+            {...rowLinkProps(() => go('plan-view', { planId: plan._id }))}>
             <div className="db-plan-body">
               {i === 0 && <div className="db-plan-current-label">{t('dashboard.currentPlanLabel')}</div>}
               <div className="db-plan-title">{plan.title || t('dashboard.untitledPlan')}</div>
@@ -713,7 +738,7 @@ function ClubsWidget({ clubs, summary, go, t }) {
           const hasBook = s?.current_book_title;
           return (
             <div key={c.id} className="db-club-row"
-              onClick={() => go('book-club-detail', { clubId: c.id })}>
+              {...rowLinkProps(() => go('book-club-detail', { clubId: c.id }))}>
 
               {hasBook && (
                 <CoverThumb book={{ coverUrl: s.current_book_cover, t: s.current_book_title }} width={44} />
@@ -931,7 +956,8 @@ function AIQuotaBar({ go, t, lang }) {
   // — showing "14 of 5" reads as a bug, so the display caps at the limit.
   const limit = quota.calls_limit ?? 5;
   const usedDisplay = Math.min(quota.calls_used ?? 0, limit);
-  const pct = Math.min(100, Math.round(((quota.calls_used ?? 0) / limit) * 100));
+  // A limit of 0 (an account with no allowance) is a full bar, not NaN.
+  const pct = limit > 0 ? Math.min(100, Math.round(((quota.calls_used ?? 0) / limit) * 100)) : 100;
   const resetDate = quota.reset_at
     ? quota.reset_at.toLocaleDateString(lang, { month: 'long', day: 'numeric' })
     : null;
@@ -944,7 +970,9 @@ function AIQuotaBar({ go, t, lang }) {
           {t(isDay ? 'dashboard.aiQuotaPro' : 'dashboard.aiQuotaFree', {
             used: usedDisplay,
             limit,
-            type: isPro ? t('dashboard.aiQuotaTypeDaily') : t('dashboard.aiQuotaTypeMonthly'),
+            // The message is chosen by the period, so the word must be too: an
+            // active subscriber on a monthly period read "daily calls".
+            type: isDay ? t('dashboard.aiQuotaTypeDaily') : t('dashboard.aiQuotaTypeMonthly'),
           })}
         </span>
       </div>
@@ -988,6 +1016,7 @@ function FriendsFeedWidget({ userId, hasFriends, go, t, lang, scope = 'both' }) 
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [updatedAt, setUpdatedAt] = useState(null);
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
     if (!userId || !hasFriends) return;
@@ -995,7 +1024,14 @@ function FriendsFeedWidget({ userId, hasFriends, go, t, lang, scope = 'both' }) 
     // scope comes from the reader's preference: 'follows' | 'mutuals' | 'both'.
     // Muted follows are dropped inside the query for every scope — that is what
     // separates a mute from an unfollow.
+    setFailed(false);
     try { const evs = await getFollowingFeedEvents(userId, { scope }); setEvents(evs); setUpdatedAt(new Date()); }
+    catch (e) {
+      // A network failure used to become an unhandled rejection and the
+      // widget simply stayed as it was. Say so, and keep Refresh working.
+      console.error('Kindred reading: getFollowingFeedEvents failed', e);
+      setFailed(true);
+    }
     finally { setLoading(false); }
   }, [userId, hasFriends, scope]);
 
@@ -1034,6 +1070,8 @@ function FriendsFeedWidget({ userId, hasFriends, go, t, lang, scope = 'both' }) 
 
       {loading && events.length === 0 ? (
         <RowListSkeleton count={3} />
+      ) : failed && events.length === 0 ? (
+        <p className="db-ff-empty-text">{t('dashboard.friendsFeedError')}</p>
       ) : events.length === 0 ? (
         <p className="db-ff-empty-text">{t('dashboard.friendsFeedEmpty')}</p>
       ) : (
@@ -1086,6 +1124,29 @@ const WIDGET_LABELS = {
 
 function WidgetSettings({ layout, onClose, onChange, t }) {
   const [local, setLocal] = useState(layout);
+  const panelRef = useRef(null);
+
+  // A modal dialog: focus moves in when it opens, Escape closes it, Tab stays
+  // inside it, and focus returns to the Customize button when it closes.
+  useEffect(() => {
+    const opener = document.activeElement;
+    const panel = panelRef.current;
+    panel?.focus();
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
+      if (e.key !== 'Tab' || !panel) return;
+      const items = panel.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      if (!items.length) return;
+      const first = items[0]; const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (opener && typeof opener.focus === 'function') opener.focus();
+    };
+  }, [onClose]);
 
   function toggle(id) {
     setLocal((l) => l.map((w) => w.id === id ? { ...w, visible: !w.visible } : w));
@@ -1104,13 +1165,14 @@ function WidgetSettings({ layout, onClose, onChange, t }) {
 
   return (
     <div className="db-settings-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="db-settings">
+      <div className="db-settings" ref={panelRef} role="dialog" aria-modal="true"
+        aria-labelledby="db-settings-title" tabIndex={-1}>
         <div className="db-settings__head">
           <div>
-            <h2 className="db-settings__title">{t('dashboard.widgetSettingsTitle')}</h2>
+            <h2 className="db-settings__title" id="db-settings-title">{t('dashboard.widgetSettingsTitle')}</h2>
             <div className="db-settings__sub">{t('dashboard.widgetSettingsSub')}</div>
           </div>
-          <button className="btn-icon" onClick={onClose} aria-label="Close">✕</button>
+          <button className="btn-icon" onClick={onClose} aria-label={t('common.close')}>✕</button>
         </div>
 
         <div className="db-settings__list">
@@ -1130,8 +1192,8 @@ function WidgetSettings({ layout, onClose, onChange, t }) {
                 {t(`dashboard.${WIDGET_LABELS[w.id] || w.id}`)}
               </span>
               <div className="db-settings__moves">
-                <button className="db-settings__move" onClick={() => move(w.id, -1)} disabled={i === 0} title="Up">↑</button>
-                <button className="db-settings__move" onClick={() => move(w.id, 1)} disabled={i === local.length - 1} title="Down">↓</button>
+                <button className="db-settings__move" onClick={() => move(w.id, -1)} disabled={i === 0} title={t('dashboard.widgetMoveUp')} aria-label={t('dashboard.widgetMoveUp')}>↑</button>
+                <button className="db-settings__move" onClick={() => move(w.id, 1)} disabled={i === local.length - 1} title={t('dashboard.widgetMoveDown')} aria-label={t('dashboard.widgetMoveDown')}>↓</button>
               </div>
             </div>
           ))}
@@ -1206,7 +1268,10 @@ export default function Dashboard({ onOpenBook }) {
     // v0.66: "Do I follow anyone" decides whether the feed widget has anything
     // to say, and that is one direction of user_follows.
     supabase.from('user_follows').select('followee_id', { count: 'exact', head: true })
-      .eq('follower_id', user.id).then(({ count }) => setFriendCount(count || 0));
+      .eq('follower_id', user.id).then(({ count, error }) => {
+        if (error) { console.error('Dashboard: follow count failed', error); return; }
+        setFriendCount(count || 0);
+      });
   }, [user]);
 
   useEffect(() => {
@@ -1226,7 +1291,7 @@ export default function Dashboard({ onOpenBook }) {
   );
   // Most recently started first: that one is the book in hand.
   const reading = useMemo(() => [...(state.currentlyReading || [])].sort(
-    (a, b) => new Date(b.startedAt || 0) - new Date(a.startedAt || 0)
+    (a, b) => (parseIsoDate(b.startedAt) || 0) - (parseIsoDate(a.startedAt) || 0)
   ), [state.currentlyReading]);
   const firstName = (state.profile?.displayName || state.profile?.display_name || '').split(' ')[0];
   // The level's name, not its number: "4 reader" said nothing.

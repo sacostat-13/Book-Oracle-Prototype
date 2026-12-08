@@ -8,7 +8,12 @@
 // Styles: components/_reading-log.scss.
 import { useI18n } from '../contexts/I18nContext';
 
-const dayKey = (d) => (d ? new Date(d).toISOString().slice(0, 10) : 'x');
+import { parseIsoDate, localDayKey, calendarDaysAgo } from '../lib/util/dates';
+import { rowLinkProps } from '../lib/util/a11y';
+
+// The reader's calendar day; toISOString() grouped by the UTC day, so an
+// evening in Costa Rica was filed under tomorrow.
+const dayKey = (d) => localDayKey(d) || 'x';
 
 /**
  * Today and yesterday in words; after that the date itself, as a diary would
@@ -16,8 +21,10 @@ const dayKey = (d) => (d ? new Date(d).toISOString().slice(0, 10) : 'x');
  * repeat ("2w ago" on two different days), which a log cannot afford.
  */
 export function logDate(dateStr, t, lang) {
-  const d = new Date(dateStr);
-  const diff = Math.floor((Date.now() - d) / 86400000);
+  const d = parseIsoDate(dateStr);
+  if (!d) return '';
+  // Calendar days, not 24-hour blocks; a future date reads as today.
+  const diff = calendarDaysAgo(d);
   if (diff === 0) return t('dashboard.today');
   if (diff === 1) return t('dashboard.yesterday');
   const opts = { month: 'short', day: 'numeric' };
@@ -39,7 +46,7 @@ export function LogRow({ date, prevDate, thumb, meta, onClick, children }) {
   return (
     <li
       className={`reading-log__row${newDay ? ' reading-log__row--day' : ''}${onClick ? ' reading-log__row--link' : ''}`}
-      onClick={onClick}
+      {...(onClick ? rowLinkProps(onClick) : {})}
     >
       <span className="reading-log__date">{newDay ? logDate(date, t, lang) : ''}</span>
       <span className="reading-log__thumb">{thumb}</span>

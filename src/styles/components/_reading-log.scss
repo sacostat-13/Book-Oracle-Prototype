@@ -38,6 +38,7 @@
 
   &--link {
     cursor: pointer;
+    @include tokens.ro-focus-ring(2px);
 
     &:hover .reading-log__title,
     &:hover .reading-log__name {

@@ -262,7 +262,8 @@
     "goalWidgetSoFar": "read in {year} so far",
     "goalWidgetIntro": "Set a number for the year and this card tracks whether you're ahead of it or behind.",
     "alsoReading": "Also reading",
-    "glanceReading": "Reading now"
+    "glanceReading": "Reading now",
+    "friendsFeedError": "Couldn't load your Kindred's reading. Try Refresh."
   },
   "currentlyReading": {
     "breadcrumb": "Dashboard",
@@ -1241,7 +1242,7 @@
     "fieldNamePlaceholder": "e.g. Gothic Lit Society",
     "fieldDescription": "Description",
     "fieldGenres": "Genres",
-    "fieldOptional": "(optional)",
+    "fieldOptional": "optional",
     "fieldDescPlaceholder": "What will this club read? What kind of readers is it for?",
     "cancel": "Cancel",
     "creating": "Creating…",

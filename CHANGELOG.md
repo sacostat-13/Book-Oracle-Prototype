@@ -9,6 +9,26 @@ Moved here from README.md on 2026-10-12 (code-health spike, item O1). Entries ar
 
 ---
 
+# v0.77 — Redesign: Dashboard and shelves (2026-12-08)
+
+First merge of the site redesign (`design/dashboard-impeccable`, PR #23). The locked system is `design.md`; the plan is `docs/redesign/PLAN.md`. **Reader-facing:** `releases.js` v0.77.
+
+**Design.** Phase 0 (shared foundations: labels in the body face, roman buttons, focus rings, folio, reading log, cover placeholder, empty state), the Dashboard (hero and shelf ledger, the desk with Also reading, a two-column grid of equal-height rows, one dated reading log for My activity and Kindred reading) and Phase 1 (Wishlist, Library, Read Next and Currently Reading on the shared `components/shelf`). Hallmark sloplint FAIL count on the CSS: 462 → 369.
+
+**Bugs fixed before merge** (ours plus a separate code audit):
+- Date-only columns (`read_at`, `started_at`) were parsed as UTC midnight, so west of UTC a book finished on the 5th counted and showed as the 4th (stats, goal, genres, feed order, Library "Read", reading log days). New `localDayKey` and `calendarDaysAgo` in `lib/util/dates.js`; "Yesterday" now means the previous calendar day, and future dates read as today.
+- Kindred reading showed "?" for every name (`reader` vs `friend`).
+- Spark: a failed `logRecommendations` replaced a good pick with an error; the quota badge now refreshes after every call. The prompt asks for one concrete sentence on what the pick connects to.
+- AI quota: the period word followed `isPro` instead of the period; a limit of 0 divided by zero.
+- Kindred reading: a failed fetch was an unhandled rejection; it now says so and Refresh still works. The follow-count query checks its error.
+- Series in progress counted a book twice when it sat on two shelves.
+- Keyboard: series, plan and club rows and linked log rows are focusable and answer Enter/Space (`lib/util/a11y.js`). Customize dashboard is a real modal (role, aria-modal, Escape, focus trap, focus returned); Close/Up/Down labels translated.
+- New club form read "((optional))".
+
+**Verify.** `eslint src` clean, `vite build` clean; Dashboard captured in dark/parchment, EN/ES, 1440 and 390, with the settings dialog open.
+
+---
+
 # v0.76 — Lemon Squeezy → Paddle (2026-12-01)
 
 Lemon Squeezy is shutting down: sign-ups closed 2026-11-16 and payment processing ends

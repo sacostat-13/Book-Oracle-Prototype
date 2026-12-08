@@ -21,3 +21,35 @@ export function parseIsoDate(value) {
     : new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
+
+/**
+ * The local calendar day of a date or timestamp, as "YYYY-MM-DD". Groups a
+ * reading log by the reader's day; `toISOString()` grouped by the UTC day, so
+ * an evening in Costa Rica landed on tomorrow.
+ *
+ * @param {string | Date | null | undefined} value
+ * @returns {string} '' for empty or unparseable input
+ */
+export function localDayKey(value) {
+  const d = value instanceof Date ? value : parseIsoDate(value);
+  if (!d || Number.isNaN(d.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/**
+ * Whole calendar days between a date and today, by the reader's calendar:
+ * finished at 23:00 last night is 1 ("yesterday"), not 0. Never negative, so a
+ * date in the future (clock skew, a typo) reads as today rather than "-1 days".
+ *
+ * @param {string | Date | null | undefined} value
+ * @returns {number | null} null for empty or unparseable input
+ */
+export function calendarDaysAgo(value) {
+  const d = value instanceof Date ? value : parseIsoDate(value);
+  if (!d || Number.isNaN(d.getTime())) return null;
+  const today = new Date();
+  const a = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const b = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.max(0, Math.round((a - b) / 86400000));
+}
