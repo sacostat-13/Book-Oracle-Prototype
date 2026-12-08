@@ -17,7 +17,6 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useT, useTNode } from '../contexts/I18nContext';
-import CornerBrackets from './CornerBrackets';
 import Tabs from './primitives/Tabs';
 import { trackEvent } from '../lib/api/funnel';
 
@@ -237,7 +236,6 @@ export default function SignInGate({ onClose, initialMode = 'signin', contextLin
         {onClose && (
           <button className="btn-icon sign-in-close" onClick={onClose} aria-label={t('common.close') || 'Close'}>✕</button>
         )}
-        <CornerBrackets />
         <div className="onb-eyebrow">{t('signIn.eyebrow')}</div>
         <h1 className="onb-title">
           {tNode('app.brand', { wishlist: <span className="accent">{t('app.brandAccent')}</span> })}

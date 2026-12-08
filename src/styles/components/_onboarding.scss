@@ -70,8 +70,8 @@
 }
 
 .onb-eyebrow {
-  @include tokens.ro-type(overline);
-  color: var(--ro-gold);
+  // v0.78: the step count, as a quiet label (design.md: no gold overlines).
+  @include tokens.ro-label(15px);
   text-align: center;
 }
 
@@ -88,9 +88,9 @@
 
 .onb-desc {
   font-family: var(--ro-font-body);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ro-muted);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ro-text-2);
   text-align: center;
   margin-top: 8px;
   max-width: 340px;
@@ -335,7 +335,7 @@
 .onb-stacks__title {
   font-family: var(--ro-font-body);
   font-weight: 600;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.25;
   color: var(--ro-text);
   display: -webkit-box;
@@ -346,7 +346,7 @@
 
 .onb-stacks__author {
   font-family: var(--ro-font-body);
-  font-size: 10px;
+  font-size: 14px;
   color: var(--ro-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -378,7 +378,7 @@
   background: transparent;
   color: var(--ro-muted);
   font-family: var(--ro-font-body);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background .15s, border-color .15s, color .15s;
@@ -450,7 +450,7 @@
   border-radius: 10px;
   background: var(--ro-field);
   color: var(--ro-text);
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-size: 14px;
 
   &:focus-visible {
@@ -558,10 +558,8 @@
   gap: 12px;
   margin: 22px 0;
   color: var(--ro-muted);
-  font-family: var(--ro-font-mono);
-  font-size: 11px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
 
   &::before,
   &::after {
@@ -607,10 +605,8 @@
   border-radius: 9px;
   background: transparent;
   color: var(--ro-muted);
-  font-family: var(--ro-font-mono);
-  font-size: 11px;
-  letter-spacing: .09em;
-  text-transform: uppercase;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
   cursor: pointer;
   transition: background .15s ease, color .15s ease;
 
@@ -638,7 +634,7 @@
   border-top: 1px solid var(--ro-border);
 
   .btn-text {
-    font-size: 11px;
+    font-size: 14px;
     color: var(--ro-muted);
 
     &:hover { color: var(--ro-gold-text); }
@@ -647,7 +643,7 @@
 
 .sign-in-legal__sep {
   color: var(--ro-border-strong);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1;
 }
 
@@ -674,9 +670,8 @@
 }
 
 .sign-in-hint {
-  font-family: var(--ro-font-mono);
-  font-size: 11px;
-  letter-spacing: .04em;
+  font-family: var(--ro-font-body);
+  font-size: 14px;
   color: var(--ro-muted);
   text-align: left;
 }
@@ -756,7 +751,7 @@
 }
 
 .import-toast__sub {
-  font-family: var(--ro-font-mono);
+  font-family: var(--ro-font-body);
   font-size: 12px;
   color: var(--ro-gold-text);
   margin-top: 3px;
@@ -779,7 +774,7 @@
 
 .import-toast__note {
   font-family: var(--ro-font-body);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--ro-muted);
 }

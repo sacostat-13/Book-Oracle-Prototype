@@ -101,12 +101,8 @@
 }
 
 .rn-version {
-  font-family: var(--ro-font-mono);
-  font-weight: 600;
-  font-size: 10px;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: var(--ro-gold);
+  // v0.78: the version or context line, a quiet label (was 10px mono caps).
+  @include tokens.ro-label(15px);
   margin-bottom: 0.4rem;
 }
 

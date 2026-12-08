@@ -1134,10 +1134,8 @@
 }
 
 .rating-modal__eyebrow {
-  font-family: var(--ro-font-body);
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--ro-gold);
+  // v0.78: context above a modal title, as a quiet label (not a gold overline).
+  @include tokens.ro-label(15px);
   text-align: center;
   margin-bottom: 0.5rem;
 }
