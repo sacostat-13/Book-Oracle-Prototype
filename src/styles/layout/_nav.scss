@@ -141,7 +141,7 @@ body.theme-parchment .nav-logo__img--light {
 
   &__badge {
     background: var(--ro-burgundy);
-    color: #F4EBD8;
+    color: var(--ro-accent-on);
     font-family: var(--ro-font-body);
     font-weight: 700;
     font-size: 13px;
@@ -349,7 +349,7 @@ body.theme-parchment .nav-logo__img--light {
     height: 16px;
     padding: 0 4px;
     background: var(--ro-burgundy);
-    color: #F4EBD8;
+    color: var(--ro-accent-on);
     font-family: var(--ro-font-body);
     font-weight: 700;
     font-size: 13px;
@@ -673,7 +673,7 @@ body.theme-parchment .nav-logo__img--light {
 
   &__badge {
     background: var(--ro-burgundy);
-    color: #F4EBD8;
+    color: var(--ro-accent-on);
     font-family: var(--ro-font-body);
     font-weight: 700;
     font-size: 13px;

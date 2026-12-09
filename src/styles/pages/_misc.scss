@@ -131,9 +131,7 @@
 .rn-item__tag {
   font-family: var(--ro-font-mono);
   font-weight: 600;
-  font-size: 9px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font-size: 12px;
   padding: 3px 6px;
   border-radius: var(--ro-radius-sm);
   flex-shrink: 0;
@@ -201,7 +199,6 @@
 .pu-progress-label {
   font-family: var(--ro-font-mono);
   font-size: 0.75rem;
-  letter-spacing: .06em;
   color: var(--ro-muted);
   margin-bottom: 1rem;
 }
@@ -456,8 +453,6 @@
 .bulk-status {
   font-family: var(--ro-font-mono);
   font-size: 0.65rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
   flex-shrink: 0;
 }
 
@@ -479,8 +474,6 @@
 .memory-recall__meta {
   font-family: var(--ro-font-mono);
   font-size: 0.65rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
   color: var(--ro-muted);
   margin-bottom: 4px;
 }
@@ -520,8 +513,6 @@
   gap: 4px;
   font-family: var(--ro-font-mono);
   font-size: 0.65rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
   color: var(--ro-dim);
   margin-bottom: 3px;
 }
@@ -555,8 +546,6 @@
 .memory-private-chip {
   font-family: var(--ro-font-mono);
   font-size: 0.6rem;
-  letter-spacing: .12em;
-  text-transform: uppercase;
   color: var(--ro-muted);
   border: 1px solid var(--ro-border-strong);
   border-radius: var(--ro-radius-pill, 999px);
@@ -613,8 +602,6 @@
 .cat-auto__tag {
   font-family: var(--ro-font-mono);
   font-size: 0.65rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
   color: var(--ro-gold-text);
 }
 
@@ -1019,9 +1006,7 @@
 
 .legal-updated {
   font-family: var(--ro-font-mono);
-  font-size: 10px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: var(--ro-dim);
   margin-bottom: 1.5rem;
 }
@@ -1137,22 +1122,6 @@
     color: var(--ro-text);
   }
 }
-
-// ══════════════════════════════════════════════════════════════════════════════
-// BOOK CARD / COVER / SHELF SCENE  (shared components)
-// ══════════════════════════════════════════════════════════════════════════════
-
-.book-card-placeholder {
-  background: linear-gradient(155deg, #3a2a1c, #1a100a);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.book-cover-placeholder {
-  @extend .book-card-placeholder;
-}
-
 .book-cover-label {
   font-family: var(--ro-font-display);
   font-style: italic;
@@ -1171,9 +1140,7 @@
   justify-content: space-between;
   gap: 1rem;
   font-family: var(--ro-font-mono);
-  font-size: 10px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: var(--ro-dim);
   flex-wrap: wrap;
 }
@@ -1192,7 +1159,6 @@
     opacity: .8;
   }
 }
-
 
 // ── v0.78: the changelog as a log (Changelog.jsx) ────────────────────────────
 .changelog-page {

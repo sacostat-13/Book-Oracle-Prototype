@@ -145,27 +145,6 @@
   @extend .bp-section__label;
   margin-bottom: var(--ro-space-3);
 }
-
-.pf-challenge__bar {
-  position: relative;
-  height: 8px;
-  border-radius: var(--ro-radius-pill);
-  background: var(--ro-ring-track);
-  overflow: visible; // marker sits on top of the rounded track
-}
-
-.pf-challenge__bar-fill {
-  height: 100%;
-  width: var(--pf-challenge-w, 0%);
-  border-radius: var(--ro-radius-pill);
-  background: var(--ro-gold);
-  transition: width .4s ease;
-
-  &--reached {
-    background: var(--ro-success);
-  }
-}
-
 .pf-challenge__marker {
   position: absolute;
   top: -3px;
@@ -544,7 +523,6 @@
   color: var(--ro-muted);
   white-space: nowrap;
 }
-
 
 // ── v0.52: Avatar picker ─────────────────────────────────────────────────────
 // Current avatar + actions row, then the twelve-sigil gallery. Choices are

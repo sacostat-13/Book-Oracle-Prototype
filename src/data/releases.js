@@ -16,9 +16,36 @@
 
 // The version label shown as "current" — keep in sync with package.json and
 // the README version line.
-export const CURRENT_VERSION = 'v0.78';
+export const CURRENT_VERSION = 'v0.79';
 
 export const RELEASES = [{
+    version: 'v0.79',
+    date: '2026-12-08',
+    // Navigation speed, the design audit and a lighter first download.
+    titleEn: 'Quicker between pages',
+    titleEs: 'Más rápido entre páginas',
+    bodyEn: [
+      'Moving between pages is quicker: the new page appears at the top straight away, instead of the old one scrolling up first.',
+      'Pages start loading when you point at a link or open a menu, so most clicks no longer wait for a download. A thin gold line shows when one still does.',
+      'A large library shows its first books at once and the rest a moment later.',
+      'The app downloads about a quarter less on first load.',
+      'Small labels across the app are easier to read, and disabled buttons now look disabled.',
+      'Your passage on the Dashboard shows how many months it covers, instead of "undefined months".',
+      'On the home page, the gold thread runs behind the companion and plan cards again, not across them.',
+      'The home page reads more easily: its paragraphs are set in the book face, the nine companions sit in a three-by-three grid, the Oracle\'s three example picks show their covers, and the first screen has a way in.',
+    ],
+    bodyEs: [
+      'Pasar de una página a otra es más rápido: la página nueva aparece arriba de una, en lugar de que la anterior se desplace primero.',
+      'Las páginas empiezan a cargarse cuando apuntás a un enlace o abrís un menú, así que la mayoría de los clics ya no espera una descarga. Una línea dorada fina avisa cuando todavía hace falta.',
+      'Una biblioteca grande muestra sus primeros libros enseguida y el resto un momento después.',
+      'La app descarga cerca de un cuarto menos en la primera carga.',
+      'Las etiquetas pequeñas de toda la app se leen mejor, y los botones desactivados ahora se ven desactivados.',
+      'Tu pasaje en el Panel muestra cuántos meses abarca, en lugar de "undefined months".',
+      'En la página de inicio, el hilo dorado vuelve a pasar por detrás de las tarjetas de compañeros y de planes, no por encima.',
+      'La página de inicio se lee mejor: sus párrafos usan la tipografía de los libros, los nueve compañeros forman una grilla de tres por tres, las tres sugerencias de ejemplo del Oráculo muestran sus portadas y la primera pantalla ya tiene una forma de entrar.',
+    ],
+  },
+  {
     version: 'v0.78',
     date: '2026-12-08',
     // Phases 2-8 of the redesign (design.md): the rest of the site.

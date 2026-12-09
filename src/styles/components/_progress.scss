@@ -11,26 +11,6 @@
   border-radius: var(--ro-radius-pill);
   overflow: hidden;
 }
-
-.progress__fill {
-  height: 100%;
-  width: 100%;
-  background: var(--ro-gold);
-  border-radius: var(--ro-radius-pill);
-  // Revealed with clip-path rather than sized with width, so the fill
-  // animates without layout and still takes the percentage pages pass in --val.
-  clip-path: inset(0 calc(100% - var(--val, 0%)) 0 0 round var(--ro-radius-pill));
-  transition: clip-path .4s ease;
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-
-  &--success {
-    background: var(--ro-success);
-  }
-}
-
 .progress--thin {
   height: 3px;
 }

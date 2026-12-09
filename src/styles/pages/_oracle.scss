@@ -121,29 +121,6 @@
   color: var(--ro-muted);
 }
 
-// ── Oracle prophecy panel (parchment card at bottom of results) ───────────────
-.rec-prophecy {
-  background: #F4EBD8;
-  border: 1px solid var(--ro-gold);
-  border-radius: 20px;
-  padding: 30px 34px;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .12);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.rec-prophecy__text {
-  font-family: var(--ro-font-display);
-  font-style: italic;
-  font-size: 24px;
-  line-height: 1.35;
-  text-align: center;
-  color: #241519;
-  max-width: 760px;
-}
-
 // ── Oracle flows (Fork, Categories, Similar) ──────────────────────────────────
 .oracle-page {
   display: flex;
@@ -242,7 +219,7 @@
   cursor: pointer;
   text-align: left;
   background: transparent;
-  transition: all .15s;
+  transition: border-color .15s, background-color .15s;
 
   &:hover {
     border-color: var(--ro-gold);

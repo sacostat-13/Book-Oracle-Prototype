@@ -19,9 +19,10 @@ $ro-burgundy:    #A8434C;  // secondary emphasis
 $ro-forest:      #5C8264;  // the READ pill, some covers
 
 // ---- Typography (serif voice + serif body + mono labels) ---
-$ro-font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif; // display / the Oracle's voice
-$ro-font-body:    'EB Garamond', Georgia, 'Times New Roman', serif;      // body, headings, buttons (italic for emphasis)
-$ro-font-mono:    'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace; // code, ISBNs, measurements only (design.md)
+// v0.79: the families live once, in _themes.scss; these point at them.
+$ro-font-display: var(--ro-font-display); // display / the Oracle's voice
+$ro-font-body:    var(--ro-font-body);      // body, headings, buttons (italic for emphasis)
+$ro-font-mono:    var(--ro-font-mono); // code, ISBNs, measurements only (design.md)
 
 // Type ramp  (name: (size, line-height, weight, family))
 $ro-type: (

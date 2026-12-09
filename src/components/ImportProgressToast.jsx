@@ -59,7 +59,7 @@ export default function ImportProgressToast() {
                 {t('onboarding.import.saving', { done, total })}
               </div>
               <div className="import-toast__track">
-                <div className="import-toast__fill" style={{ width: `${pct}%` }} />
+                <div className="import-toast__fill" style={{ '--pct': `${pct}%` }} />
               </div>
               {/* Says "keep using the app", not "leave this open" — now true. */}
               <div className="import-toast__note">{t('onboarding.import.keepBrowsing')}</div>

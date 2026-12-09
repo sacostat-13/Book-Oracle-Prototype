@@ -1,4 +1,6 @@
 import { lazy, Suspense, useState, useRef, useEffect } from 'react';
+import { PAGE_IMPORTS, preloadNavPages } from './lib/router/pages';
+import NavProgress from './components/NavProgress';
 import { bookKey, openBookTab } from './lib/book/bookHelpers';
 import { canonicalUrl } from './lib/util/siteUrl';
 import { useAuth } from './contexts/AuthContext';
@@ -25,59 +27,73 @@ import PublicBar from './components/PublicBar';
 
 import Onboarding from './views/Onboarding';
 import Dashboard from './views/Dashboard';
-import Landing from './views/Landing';
+// v0.79: Landing (and gsap, which only it animates with) is no longer in the
+// bundle every signed-in reader downloads. A visitor doesn't pay the round
+// trip that comment below warns about: with no stored session we start the
+// download the moment this module runs, alongside React's first render.
+const loadLanding = () => import('./views/Landing');
+function hasStoredSession() {
+  try {
+    return Object.keys(window.localStorage).some((k) => k.startsWith('sb-') && k.endsWith('-auth-token'));
+  } catch {
+    return false;
+  }
+}
+if (typeof window !== 'undefined' && !hasStoredSession()) loadLanding();
+const Landing = lazy(loadLanding);
 import BookPage from './views/BookPage';
 // v0.28: book clubs
 import Footer from './components/Footer';
 
 // Pages load on demand (code-health spike L6): each lazy page is its own chunk,
 // fetched the first time it is opened. Kept eager on purpose:
-//   Landing, Dashboard — the first screen for visitors / signed-in readers;
-//     lazy would add a second round trip before anything paints.
+//   Dashboard — the first screen for signed-in readers; lazy would add a
+//     second round trip before anything paints. (Landing went lazy in v0.79
+//     with an early start for visitors; see loadLanding above.)
 //   BookPage — the most-opened page, and the target of the cover morph
 //     (coverMorph.js renders it synchronously and waits ≤450 ms for its cover).
 //   Onboarding — the first screen after sign-up.
 // Navigations run in a transition (RouterContext), so the current page stays on
 // screen while the next chunk downloads; the Suspense fallback in App only
 // shows on a cold first load.
-const Stacks = lazy(() => import('./views/Stacks'));
-const Wishlist = lazy(() => import('./views/Wishlist'));
-const Library = lazy(() => import('./views/Library'));
-const ReadNext = lazy(() => import('./views/ReadNext'));
-const CurrentlyReading = lazy(() => import('./views/CurrentlyReading'));
-const Profile = lazy(() => import('./views/Profile'));
-const ReaderProfile = lazy(() => import('./views/ReaderProfile'));
-const Kindred = lazy(() => import('./views/Kindred'));
-const About = lazy(() => import('./views/About'));
-const Changelog = lazy(() => import('./views/Changelog'));
-const Privacy = lazy(() => import('./views/Privacy'));
-const Terms = lazy(() => import('./views/Terms'));
-const Refund = lazy(() => import('./views/Refund'));
-const NotFound = lazy(() => import('./views/NotFound'));
-const SitemapPage = lazy(() => import('./views/SitemapPage'));
-const OracleFork = lazy(() => import('./views/OracleFork'));
-const OracleCategories = lazy(() => import('./views/OracleCategories'));
-const OracleSimilar = lazy(() => import('./views/OracleSimilar'));
-const OracleAsk = lazy(() => import('./views/OracleAsk'));
-const PlanCreate = lazy(() => import('./views/PlanCreate'));
-const PlanList = lazy(() => import('./views/PlanList'));
-const PlanView = lazy(() => import('./views/PlanView'));
-const ListView = lazy(() => import('./views/ListView'));
-const Lists = lazy(() => import('./views/Lists'));
-const CuratedLists = lazy(() => import('./views/CuratedLists'));
-const ListDirectory = lazy(() => import('./views/ListDirectory'));
-const ListDetail = lazy(() => import('./views/ListDetail'));
-const SeriesPage = lazy(() => import('./views/SeriesPage'));
-const BookClubs = lazy(() => import('./views/BookClubs'));
-const ClubDirectory = lazy(() => import('./views/ClubDirectory'));
-const BookClubCreate = lazy(() => import('./views/BookClubCreate'));
-const BookClubDetail = lazy(() => import('./views/BookClubDetail'));
-const SessionCreate = lazy(() => import('./views/SessionCreate'));
-const SessionDetail = lazy(() => import('./views/SessionDetail'));
-const JoinClub = lazy(() => import('./views/JoinClub'));
-const GenresIndex = lazy(() => import('./views/GenresIndex'));
-const FamilyPage = lazy(() => import('./views/FamilyPage'));
-const GenrePage = lazy(() => import('./views/GenrePage'));
+const Stacks = lazy(PAGE_IMPORTS['stacks']);
+const Wishlist = lazy(PAGE_IMPORTS['wishlist']);
+const Library = lazy(PAGE_IMPORTS['library']);
+const ReadNext = lazy(PAGE_IMPORTS['read-next']);
+const CurrentlyReading = lazy(PAGE_IMPORTS['currently-reading']);
+const Profile = lazy(PAGE_IMPORTS['profile']);
+const ReaderProfile = lazy(PAGE_IMPORTS['reader-profile']);
+const Kindred = lazy(PAGE_IMPORTS['kindred']);
+const About = lazy(PAGE_IMPORTS['about']);
+const Changelog = lazy(PAGE_IMPORTS['changelog']);
+const Privacy = lazy(PAGE_IMPORTS['privacy']);
+const Terms = lazy(PAGE_IMPORTS['terms']);
+const Refund = lazy(PAGE_IMPORTS['refund']);
+const NotFound = lazy(PAGE_IMPORTS['not-found']);
+const SitemapPage = lazy(PAGE_IMPORTS['sitemap']);
+const OracleFork = lazy(PAGE_IMPORTS['oracle']);
+const OracleCategories = lazy(PAGE_IMPORTS['oracle-categories']);
+const OracleSimilar = lazy(PAGE_IMPORTS['oracle-similar']);
+const OracleAsk = lazy(PAGE_IMPORTS['oracle-ask']);
+const PlanCreate = lazy(PAGE_IMPORTS['plan-create']);
+const PlanList = lazy(PAGE_IMPORTS['plan-list']);
+const PlanView = lazy(PAGE_IMPORTS['plan-view']);
+const ListView = lazy(PAGE_IMPORTS['list-view']);
+const Lists = lazy(PAGE_IMPORTS['lists-mine']);
+const CuratedLists = lazy(PAGE_IMPORTS['lists']);
+const ListDirectory = lazy(PAGE_IMPORTS['lists-discover']);
+const ListDetail = lazy(PAGE_IMPORTS['list-detail']);
+const SeriesPage = lazy(PAGE_IMPORTS['series-page']);
+const BookClubs = lazy(PAGE_IMPORTS['book-clubs']);
+const ClubDirectory = lazy(PAGE_IMPORTS['club-directory']);
+const BookClubCreate = lazy(PAGE_IMPORTS['book-club-create']);
+const BookClubDetail = lazy(PAGE_IMPORTS['book-club-detail']);
+const SessionCreate = lazy(PAGE_IMPORTS['session-create']);
+const SessionDetail = lazy(PAGE_IMPORTS['session-detail']);
+const JoinClub = lazy(PAGE_IMPORTS['join-club']);
+const GenresIndex = lazy(PAGE_IMPORTS['genres-index']);
+const FamilyPage = lazy(PAGE_IMPORTS['family-page']);
+const GenrePage = lazy(PAGE_IMPORTS['genre-page']);
 
 // Overlays that must work on EVERY screen a reader can act on. They used to be
 // mounted only in the main shell at the bottom of AppRoutes, so the early-return
@@ -95,6 +111,7 @@ const GenrePage = lazy(() => import('./views/GenrePage'));
 export default function App() {
   return (
     <AuthPromptProvider>
+      <NavProgress />
       <Suspense fallback={<BookLoader fullHeight />}>
         <AppRoutes />
       </Suspense>
@@ -113,6 +130,14 @@ function AppRoutes() {
   const { user, loading: authLoading, recoveringPassword } = useAuth();
   const { openAuth } = useAuthPrompt();
   const t = useT();
+
+  // v0.79: once a signed-in reader's first screen is up, load the pages the
+  // nav leads to while the browser is idle (lib/router/pages.js).
+  const signedIn = !authLoading && !!user;
+  useEffect(() => {
+    if (!signedIn) return;
+    preloadNavPages(['wishlist', 'library', 'currently-reading', 'read-next', 'profile', 'oracle', 'plan-list', 'lists', 'book-clubs', 'kindred', 'stacks']);
+  }, [signedIn]);
 
   // Visitor funnel (2026-11-10): a signed-out visitor's pages, nothing else.
   useVisitorFunnel(route, user, authLoading);
@@ -489,7 +514,9 @@ function AppRoutes() {
     if (route.name === 'dashboard') {
       return (
         <div className="app">
-          <Landing />
+          <Suspense fallback={<div className="landing-pending" aria-busy="true" />}>
+            <Landing />
+          </Suspense>
           <Toast />
         </div>
       );

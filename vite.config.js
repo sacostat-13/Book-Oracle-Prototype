@@ -111,6 +111,10 @@ function avatarManifest() {
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(readAppVersion()),
+    // v0.79: the release label itself (with its "v"), for src/data/version.js,
+    // so the nav and DataContext know the version without importing every
+    // release's notes (releases.js) into the main bundle.
+    __RELEASE_VERSION__: JSON.stringify(`v${readCurrentVersionFromReleases()}`),
   },
 
   // Watch all SCSS partials in subdirectories so HMR triggers on any style change

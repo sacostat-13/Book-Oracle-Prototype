@@ -64,6 +64,18 @@ const COMPACT_WIDGETS = new Set([
   'currently-reading', 'oracle-spark', 'reading-stats', 'reading-goal', 'series-progress', 'streak',
 ]);
 
+// v0.79: "{n} books · {m} months". The months were read from plan.timeline,
+// which no plan has, so every passage said "undefined months". Derived from
+// the books' month numbers instead, as PlanView does; a passage without months
+// gets the book count alone.
+function planMetaLine(plan, t) {
+  const books = plan.books || [];
+  const months = books.some((b) => b.month) ? Math.max(...books.map((b) => b.month || 1)) : 0;
+  return months > 0
+    ? t('plans.summaryMonths', { count: books.length, months })
+    : t('plans.summaryBooks', { count: books.length });
+}
+
 function groupLayout(visible) {
   const groups = [];
   for (const w of visible) {
@@ -730,7 +742,7 @@ function PlansWidget({ plans, go, t }) {
               {i === 0 && <div className="db-plan-current-label">{t('dashboard.currentPlanLabel')}</div>}
               <div className="db-plan-title">{plan.title || t('dashboard.untitledPlan')}</div>
               <div className="db-plan-meta">
-                {t('dashboard.planMeta', { count: (plan.books || []).length, months: plan.timeline })}
+                {planMetaLine(plan, t)}
               </div>
             </div>
             <div className="db-plan-cta">{t('dashboard.viewPlan')}</div>
@@ -865,7 +877,7 @@ function feedRowProps(ev, { onOpenBook, go, t }) {
             <span className="reading-log__name">{plan.title || t('dashboard.untitledPlan')}</span>
           </p>
           <p className="reading-log__sub">
-            {t('dashboard.planMeta', { count: (plan.books || []).length, months: plan.timeline })}
+            {planMetaLine(plan, t)}
           </p>
         </>
       ),

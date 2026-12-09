@@ -1263,3 +1263,8 @@
 
   @include tokens.ro-down(mobile) { padding: 40px var(--ro-gutter-mobile) 64px; }
 }
+
+// v0.79: holds the page while the lazy Landing chunk arrives (App.jsx).
+.landing-pending {
+  min-height: 100vh;
+}

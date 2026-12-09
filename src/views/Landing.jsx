@@ -167,7 +167,7 @@ export default function Landing() {
       <LandingNav onOpenAuth={setAuthMode} dark={theme === 'dark'} />
 
       {/* Act I — The Spread (pinned theater) */}
-      <ActSpread />
+      <ActSpread onOpenAuth={setAuthMode} />
 
       {/* Act II — Rite I: The Suggestion */}
       <RiteSuggestion anchorRef={rite1Ref} />

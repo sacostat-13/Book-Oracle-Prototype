@@ -38,7 +38,7 @@ export const THREAD_IGNITE_PROGRESS = 0.88;
 const CARD_COUNT = 5;
 const CHOSEN = 2; // center card of the fan
 
-export default function ActSpread() {
+export default function ActSpread({ onOpenAuth }) {
   const t = useT();
   const rootRef = useRef(null);
   const stageRef = useRef(null);
@@ -272,6 +272,11 @@ export default function ActSpread() {
         </p>
 
         <div className="lps-stage-copy lps-stage-copy--below" ref={hintRef}>
+          {/* v0.79: a way in from the first screen, for visitors already sold.
+              It leaves with the scroll hint as the spread begins. */}
+          <button type="button" className="lps-hero-cta" onClick={() => onOpenAuth?.('signup')}>
+            {t('landing.act1.cta')}
+          </button>
           <span className="lps-hint">{t('landing.act1.scrollHint')}</span>
         </div>
 

@@ -3,7 +3,7 @@
 // Mobile: wordmark + ☰ → full-screen overlay menu (DS mobmenu pattern)
 // Zero inline styles — all classes from layout/_nav.scss.
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useData } from '../contexts/DataContext';
 import { useRouter } from '../contexts/RouterContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -11,13 +11,18 @@ import { useI18n } from '../contexts/I18nContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useNotifications, notificationLabel, notificationRoute } from '../hooks/useNotifications';
 import AnnouncementModal from './AnnouncementModal';
-import ReleaseNotesModal from './ReleaseNotesModal';
-import { CURRENT_VERSION, currentRelease } from '../data/releases';
+import { CURRENT_VERSION } from '../data/version';
 import NavSearch from './NavSearch';
 import ScanModal from './ScanModal';
 import { useT } from '../contexts/I18nContext';
 import { useClickOutside } from '../hooks/useClickOutside';
 import { useScrollLock } from '../hooks/useScrollLock';
+import { preloadRoute } from '../lib/router/pages';
+
+// v0.79: the release notes (every release, both languages) load only when the
+// what's-new modal or the announcement check needs them, not on every boot.
+const loadReleases = () => import('../data/releases');
+const ReleaseNotesModal = lazy(() => import('./ReleaseNotesModal'));
 
 
 // ── SVG icons ─────────────────────────────────────────────────────────────────
@@ -106,6 +111,18 @@ export default function Nav({ onPreviewBook, guestMode = false }) {
   const [socialOpen, setSocialOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
+
+  // v0.79: opening a menu says where the reader is about to go; start loading
+  // those pages' code now, so the click itself doesn't wait for a download.
+  useEffect(() => {
+    if (booksOpen) ['wishlist', 'library', 'currently-reading', 'read-next', 'plan-list'].forEach(preloadRoute);
+  }, [booksOpen]);
+  useEffect(() => {
+    if (socialOpen) ['lists', 'book-clubs', 'kindred'].forEach(preloadRoute);
+  }, [socialOpen]);
+  useEffect(() => {
+    if (userOpen) ['profile', 'about'].forEach(preloadRoute);
+  }, [userOpen]);
   const [activeAnnouncement, setActiveAnnouncement] = useState(null);
   const [releaseOpen, setReleaseOpen] = useState(false);
   // Scanning is a global affordance: a reader standing in a bookshop should
@@ -115,6 +132,7 @@ export default function Nav({ onPreviewBook, guestMode = false }) {
   // to be found behind the sparkle.
   const [announceOpen, setAnnounceOpen] = useState(false);
   const announceChecked = useRef(false);
+  const announcedReleaseRef = useRef(null);
 
   // v0.71: the dashboard's "I know the book I want" asks for the search box.
   // Desktop focuses the bar in place; below the nav breakpoint the bar is
@@ -180,23 +198,29 @@ export default function Nav({ onPreviewBook, guestMode = false }) {
   // by the Supabase load before it could persist. Every new tab, again.
   useEffect(() => {
     if (announceChecked.current) return;
-    if (guestMode || !user || !dataHydrated || !state.onboarded) return;
-    const release = currentRelease();
-    if (!release?.major) return;
+    if (guestMode || !user || !dataHydrated || !state.onboarded) return undefined;
     const devReplay = import.meta.env.DEV && devReplayNonce > 0;
-    if (!devReplay && state.lastSeenVersion === CURRENT_VERSION) return;
-    // Any open dialog — every modal renders role="dialog" aria-modal="true"
-    // (primitives/Modal, ScanModal). Not a class name: Modal's are hashed.
-    if (document.querySelector('[aria-modal="true"]')) return;
-    announceChecked.current = true;
-    setAnnounceOpen(true);
-    // The dev replay deliberately does not mark it seen, so ?whatsnew=reset
-    // stays repeatable instead of being a one-shot you have to undo in SQL.
-    if (!devReplay) markReleasesSeen();
+    if (!devReplay && state.lastSeenVersion === CURRENT_VERSION) return undefined;
+    let cancelled = false;
+    loadReleases().then(({ currentRelease }) => {
+      if (cancelled || announceChecked.current) return;
+      const release = currentRelease();
+      announcedReleaseRef.current = release;
+      if (!release?.major) return;
+      // Any open dialog — every modal renders role="dialog" aria-modal="true"
+      // (primitives/Modal, ScanModal). Not a class name: Modal's are hashed.
+      if (document.querySelector('[aria-modal="true"]')) return;
+      announceChecked.current = true;
+      setAnnounceOpen(true);
+      // The dev replay deliberately does not mark it seen, so ?whatsnew=reset
+      // stays repeatable instead of being a one-shot you have to undo in SQL.
+      if (!devReplay) markReleasesSeen();
+    }).catch(() => {});
+    return () => { cancelled = true; };
   }, [guestMode, user, dataHydrated, state.onboarded, state.lastSeenVersion, markReleasesSeen, devReplayNonce]);
 
   function takeAnnouncementCta() {
-    const action = currentRelease()?.ctaAction;
+    const action = announcedReleaseRef.current?.ctaAction;
     setAnnounceOpen(false);
     // Scanning is a modal, not a route — the CTA opens it directly, so the
     // reader goes from reading about it to doing it in one tap.
@@ -359,6 +383,7 @@ export default function Nav({ onPreviewBook, guestMode = false }) {
           <button
             className={`nav-oracle${route.name === 'oracle' ? ' is-active' : ''}`}
             onClick={() => nav('oracle')}
+            onPointerEnter={() => preloadRoute('oracle')}
             aria-label="The Oracle"
           >
             <span className="nav-oracle__icon"><IconOracle /></span>
@@ -372,6 +397,7 @@ export default function Nav({ onPreviewBook, guestMode = false }) {
           <button
             className={`nav-stacks${route.name === 'stacks' ? ' is-active' : ''}`}
             onClick={() => nav('stacks')}
+            onPointerEnter={() => preloadRoute('stacks')}
           >
             {t('nav.stacks')}
           </button>
@@ -409,6 +435,7 @@ export default function Nav({ onPreviewBook, guestMode = false }) {
           <button
             className="nav-whatsnew"
             onClick={openReleases}
+            onPointerEnter={() => { import('./ReleaseNotesModal'); }}
             aria-label={t('nav.whatsNew')}
             title={t('nav.whatsNew')}
           >
@@ -605,16 +632,18 @@ export default function Nav({ onPreviewBook, guestMode = false }) {
       {activeAnnouncement && (
         <AnnouncementModal announcement={activeAnnouncement} onClose={() => setActiveAnnouncement(null)} />
       )}
-      {releaseOpen && (
-        <ReleaseNotesModal onClose={() => setReleaseOpen(false)} />
-      )}
-      {announceOpen && (
-        <ReleaseNotesModal
-          announce
-          onCta={takeAnnouncementCta}
-          onClose={() => setAnnounceOpen(false)}
-        />
-      )}
+      <Suspense fallback={null}>
+        {releaseOpen && (
+          <ReleaseNotesModal onClose={() => setReleaseOpen(false)} />
+        )}
+        {announceOpen && (
+          <ReleaseNotesModal
+            announce
+            onCta={takeAnnouncementCta}
+            onClose={() => setAnnounceOpen(false)}
+          />
+        )}
+      </Suspense>
       {scanOpen && <ScanModal onClose={() => setScanOpen(false)} />}
     </>
   );
