@@ -82,10 +82,10 @@ function buildEmail({
   const actorLabel =
     actor ?.display_name || (actor ?.username ? `@${actor.username}` : 'Someone');
   const clubLink = data ?.club_id ?
-    `${appUrl}/#book-club-detail?clubId=${data.club_id}` :
+    `${appUrl}/clubs/${data.club_id}` :
     appUrl;
   const sessionLink = data ?.session_id ?
-    `${appUrl}/#session-detail?sessionId=${data.session_id}` :
+    `${appUrl}/sessions/${data.session_id}` :
     clubLink;
   const kindredLink = `${appUrl}/kindred`;
 

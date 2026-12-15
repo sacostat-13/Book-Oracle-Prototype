@@ -12,6 +12,7 @@
 //   recentBooks — books from past sessions for Oracle context (title, author)
 
 import { useState, useEffect, useCallback } from 'react';
+import { useData } from '../contexts/DataContext';
 import { useClubs } from '../hooks/useClubs';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/api/supabase';
@@ -271,6 +272,7 @@ function CreatePollForm({ onAdd, onCancel }) {
 export default function ClubPolls({ clubId, clubName, clubGenres = [], isAdmin, recentBooks = [], onCreateSession }) {
   const t = useT();
   const confirm = useConfirm();
+  const { showToast } = useData();
   const { createPoll, castVote, closePoll, deletePoll } = useClubs();
   // v0.58: hoisted out of fetchOracleSuggestions / handleOracleSuggest, which
   // were calling hooks outside render.
@@ -322,6 +324,7 @@ export default function ClubPolls({ clubId, clubName, clubGenres = [], isAdmin, 
   async function handleCreate({ question, options, isOraclePick }) {
     const poll = await createPoll({ clubId, question, options, isOraclePick });
     if (poll) { setShowCreate(false); await loadPolls(); }
+    else showToast(t('clubs.saveError'), true);
   }
 
   async function handleOracleSuggest() {

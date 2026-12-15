@@ -16,7 +16,7 @@ import ChipToggleGroup from '../components/primitives/ChipToggleGroup';
 import Breadcrumb from '../components/Breadcrumb';
 
 export default function BookClubCreate() {
-  const { state } = useData();
+  const { state, showToast } = useData();
   const { createClub } = useClubs();
   const { go } = useRouter();
   const t = useT();
@@ -53,6 +53,7 @@ export default function BookClubCreate() {
     });
     setSaving(false);
     if (club) go('book-club-detail', { clubId: club.id });
+    else showToast(t('clubs.createError'), true);
   }
 
   return (

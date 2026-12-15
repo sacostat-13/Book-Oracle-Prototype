@@ -4,6 +4,7 @@
 // fake setState that applies updates to a plain object.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
 
 const db = vi.hoisted(() => ({ calls: [], replies: [] }));
 
@@ -303,4 +304,29 @@ describe('club actions', () => {
     db.replies.push({ data: null, error: { message: 'x' } });
     expect(await a.rejectJoinRequest('r')).toBeNull();
   });
+});
+
+// v0.79.1: a database trigger was rejecting every membership, and createClub
+// ignored it: the club was listed, and "not found" when its creator opened it.
+it('createClub takes the club back when its creator cannot be added', async () => {
+  const h = harness();
+  db.replies = [
+    { data: { id: 'c9', name: 'Night Readers' }, error: null },
+    { data: null, error: { code: '42703', message: 'record "new" has no field "added_by"' } },
+  ];
+  const club = await createClubActions({ user: USER, setState: h.setState }).createClub({ name: 'Night Readers', genreIds: ['g1'] });
+  expect(club).toBeNull();
+  expect(h.store.clubs).toEqual([]);
+  expect(db.calls.map((c) => [c.table, c.ops[0][0]])).toEqual([
+    ['book_clubs', 'insert'], ['book_club_members', 'insert'], ['book_clubs', 'delete'],
+  ]);
+});
+
+// The four club triggers named columns their tables don't have. This pins the
+// names the fix relies on; `npx supabase db lint` checks the live database.
+it('club trigger functions use the real column names', () => {
+  const sql = readFileSync('supabase/migrations/20261215120000_club_triggers_fix.sql', 'utf8').replace(/--[^\n]*/g, '');
+  expect(sql).toMatch(/add column if not exists added_by/);
+  expect(sql).not.toMatch(/new\.status|sq\.question|votes_count/);
+  expect(sql.match(/exception when others then/g)).toHaveLength(4);
 });

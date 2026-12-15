@@ -39,8 +39,8 @@ export function createClubActions({ user, setState }) {
 
   /**
    * Create a club, make the reader its admin, tag it. Resolves to the new
-   * index entry, or null if the club insert failed (tag failures are ignored,
-   * as before).
+   * index entry, or null if the club or its first member could not be saved
+   * (tag failures are ignored).
    */
   async function createClub({
     name, description, genreIds = [],
@@ -49,7 +49,14 @@ export function createClubActions({ user, setState }) {
     if (!user) return null;
     const { data, error } = await api.insertClub({ name, description, visibility, joinMode, maxMembers });
     if (error) { console.error('createClub failed', error); return null; }
-    await api.insertMember(data.id, user.id, 'admin');
+    const { error: memberError } = await api.insertMember(data.id, user.id, 'admin');
+    if (memberError) {
+      // A club its creator isn't in can't be opened by anyone. Take it back
+      // and report the failure, rather than list a club that says "not found".
+      console.error('createClub: adding the creator failed', memberError);
+      await api.deleteClubRow(data.id);
+      return null;
+    }
     if (genreIds.length > 0) await api.insertClubGenres(data.id, genreIds);
     if (moods.length > 0) await api.insertClubMoods(data.id, moods);
     const newClub = api.clubFromCreatedRow(data);

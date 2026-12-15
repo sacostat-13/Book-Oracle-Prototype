@@ -11,6 +11,7 @@
 //   book       — { title, author, description } for Oracle context
 
 import { useState, useEffect, useCallback } from 'react';
+import { useData } from '../contexts/DataContext';
 import { useClubs } from '../hooks/useClubs';
 import { supabase } from '../lib/api/supabase';
 import { callClaude, QuotaExceededError } from '../lib/oracle/claudeApi';
@@ -193,6 +194,7 @@ function QuestionBlock({ question, isAdmin, onPostAnswer, onDelete, onEditCommen
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function SessionDiscussion({ sessionId, clubId, isAdmin, book = {} }) {
+  const { showToast } = useData();
   const { postComment, deleteComment, editComment, addQuestion, deleteQuestion } = useClubs();
   const t = useT();
   const confirm = useConfirm();
@@ -237,12 +239,12 @@ export default function SessionDiscussion({ sessionId, clubId, isAdmin, book = {
 
   async function handlePostComment(body, parentId = null) {
     const comment = await postComment({ sessionId, clubId, body, parentId });
-    if (comment) await loadDiscussion();
+    if (comment) await loadDiscussion(); else showToast(t('clubs.saveError'), true);
   }
 
   async function handlePostAnswer(body, questionId) {
     const comment = await postComment({ sessionId, clubId, body, questionId });
-    if (comment) await loadDiscussion();
+    if (comment) await loadDiscussion(); else showToast(t('clubs.saveError'), true);
   }
 
   async function handleDeleteComment(commentId) {
@@ -258,6 +260,7 @@ export default function SessionDiscussion({ sessionId, clubId, isAdmin, book = {
   async function handleAddQuestion(body, position) {
     const q = await addQuestion({ sessionId, clubId, body, position });
     if (q) { setShowAddQuestion(false); await loadDiscussion(); }
+    else showToast(t('clubs.saveError'), true);
   }
 
   async function handleDeleteQuestion(questionId) {
