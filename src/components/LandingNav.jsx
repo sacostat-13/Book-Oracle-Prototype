@@ -11,6 +11,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from '../contexts/RouterContext';
 import { useT } from '../contexts/I18nContext';
 import LandingToggles from './LandingToggles';
+import { CAN_SELL_PRO } from '../lib/native/platform';
 
 export default function LandingNav({ onOpenAuth, dark = false }) {
   const { route, go } = useRouter();
@@ -35,10 +36,11 @@ export default function LandingNav({ onOpenAuth, dark = false }) {
     }
   }
 
+  // v0.80: no pricing in the store apps (see CAN_SELL_PRO).
   const sections = [
     { id: 'lp-features', label: t('landing.nav.features') },
-    { id: 'lp-pricing', label: t('landing.nav.pricing') },
-  ];
+    CAN_SELL_PRO && { id: 'lp-pricing', label: t('landing.nav.pricing') },
+  ].filter(Boolean);
 
   return (
     <nav className={`lp-nav${scrolled ? ' lp-nav--scrolled' : ''}`} role="navigation" aria-label="Main navigation">

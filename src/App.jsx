@@ -44,6 +44,7 @@ const Landing = lazy(loadLanding);
 import BookPage from './views/BookPage';
 // v0.28: book clubs
 import Footer from './components/Footer';
+import { IS_NATIVE_APP } from './lib/native/platform';
 
 // Pages load on demand (code-health spike L6): each lazy page is its own chunk,
 // fetched the first time it is opened. Kept eager on purpose:
@@ -511,7 +512,9 @@ function AppRoutes() {
   // asked to commit. Every other authenticated route still gates on sign-in
   // as before — there is no guest/offline bypass beyond '/'.
   if (!user) {
-    if (route.name === 'dashboard') {
+    // v0.80: the store apps open straight on sign-in. Landing is the marketing
+    // site, prices included, which an app may not show (CAN_SELL_PRO).
+    if (route.name === 'dashboard' && !IS_NATIVE_APP) {
       return (
         <div className="app">
           <Suspense fallback={<div className="landing-pending" aria-busy="true" />}>

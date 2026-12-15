@@ -500,6 +500,9 @@ export default async (req) => {
       status: 200,
       headers: {
         'Content-Type': 'image/png',
+        // v0.80: the store apps fetch() this PNG from capacitor://localhost to
+        // hand it to the share sheet. It is a public image, so any origin.
+        'Access-Control-Allow-Origin': '*',
         'Cache-Control': q.v ? 'public, max-age=31536000, immutable' : 'public, max-age=86400',
       },
     });

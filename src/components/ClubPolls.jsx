@@ -22,6 +22,7 @@ import { useT } from '../contexts/I18nContext';
 import { useProLimits } from '../hooks/useProLimits';
 import { useOracleQuota } from '../contexts/OracleQuotaContext';
 import { useConfirm } from './primitives/ConfirmDialog';
+import { CAN_SELL_PRO } from '../lib/native/platform';
 
 // ── Oracle suggestion flow ────────────────────────────────────────────────────
 
@@ -369,7 +370,8 @@ export default function ClubPolls({ clubId, clubName, clubGenres = [], isAdmin, 
             <button
               className="btn btn-accent"
               onClick={isPro ? handleOracleSuggest : goUpgrade}
-              disabled={oracleLoading}
+              // v0.80: nothing to upgrade to inside the store apps (CAN_SELL_PRO)
+              disabled={oracleLoading || (!isPro && !CAN_SELL_PRO)}
               title={isPro ? undefined : t('pro.clubOracleHint')}
             >
               {oracleLoading ? t('polls.oracleThinking') : isPro ? t('polls.oracleSuggestsBtn') : `✦ ${t('pro.clubOracleLocked')}`}

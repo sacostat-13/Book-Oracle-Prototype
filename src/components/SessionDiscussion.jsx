@@ -21,6 +21,7 @@ import { useOracleQuota } from '../contexts/OracleQuotaContext';
 import { useProLimits } from '../hooks/useProLimits';
 import { fetchTitlesByUserId } from '../lib/achievements/readerRanks';
 import { useConfirm } from './primitives/ConfirmDialog';
+import { CAN_SELL_PRO } from '../lib/native/platform';
 
 // ── Oracle question suggestion fetch ─────────────────────────────────────────
 
@@ -319,7 +320,8 @@ export default function SessionDiscussion({ sessionId, clubId, isAdmin, book = {
                 <button
                   className="btn-text"
                   onClick={isPro ? handleOracleSuggest : goUpgrade}
-                  disabled={oracleLoading}
+                  // v0.80: nothing to upgrade to inside the store apps (CAN_SELL_PRO)
+                  disabled={oracleLoading || (!isPro && !CAN_SELL_PRO)}
                   title={isPro ? undefined : t('pro.clubOracleHint')}
                 >
                   {oracleLoading ? t('discussion.oracleThinking') : isPro ? t('discussion.oracleSuggestsBtn') : `✦ ${t('pro.clubOracleLocked')}`}

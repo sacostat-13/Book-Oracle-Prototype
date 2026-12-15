@@ -35,6 +35,8 @@
   align-items: flex-start;
   justify-content: center;
   padding: var(--ro-space-6) var(--ro-gutter-mobile);
+  // v0.80: full-screen gates (SignInGate, Onboarding) start below the status bar.
+  padding-top: calc(var(--ro-space-6) + env(safe-area-inset-top, 0px));
 
   // v0.39.5: modifier for contexts where this wrapper is nested below Nav
   // and above Footer (e.g. NotFound.jsx, rendered via App.jsx's legalViews

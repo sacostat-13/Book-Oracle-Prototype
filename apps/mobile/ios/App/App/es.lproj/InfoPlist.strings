@@ -1,0 +1,2 @@
+/* Se muestra cuando el escáner de ISBN pide la cámara por primera vez. */
+"NSCameraUsageDescription" = "The Books Oracle usa la cámara solo para leer el código ISBN del libro que estás agregando.";

@@ -9,8 +9,8 @@
 
 import { useEffect, useState } from 'react';
 import { useT } from '../contexts/I18nContext';
-import { useProLimits } from '../hooks/useProLimits';
 import { fetchAnthologyInsights } from '../lib/api/anthologyInsights';
+import UpgradeCta from './UpgradeCta';
 
 function Small({ value, k, t }) {
   if (value == null) return <span className="anth-insights__few">{t('insights.fewer', { k })}</span>;
@@ -19,7 +19,6 @@ function Small({ value, k, t }) {
 
 export default function AnthologyInsights({ listCount = 0 }) {
   const t = useT();
-  const { goUpgrade } = useProLimits();
   const [data, setData] = useState(null);
 
   useEffect(() => {
@@ -40,9 +39,7 @@ export default function AnthologyInsights({ listCount = 0 }) {
         <p className="anth-insights__lead">
           {publicLists.length === 0 ? t('insights.freeNoPublic') : t('insights.freeLead', { count: views30 })}
         </p>
-        <button type="button" className="btn-tertiary btn--sm" onClick={goUpgrade}>
-          ✦ {t('insights.freeCta')}
-        </button>
+        <UpgradeCta className="btn-tertiary btn--sm">✦ {t('insights.freeCta')}</UpgradeCta>
       </section>
     );
   }

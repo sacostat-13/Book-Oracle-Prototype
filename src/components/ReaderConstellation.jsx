@@ -26,6 +26,7 @@ import { useProLimits } from '../hooks/useProLimits';
 import { canUseWebGL, readColorVar, isParchment } from '../lib/device/webgl';
 import { buildSky, THREAD_MAX } from './constellation/buildSky';
 import { starString } from './primitives/StarRating';
+import UpgradeCta from './UpgradeCta';
 
 const MIN_STARS = 3;
 const TIP_LINGER_MS = 350;
@@ -41,7 +42,7 @@ export default function ReaderConstellation() {
   const { lang } = useI18n();
   const { go } = useRouter();
   const { loading: quotaLoading } = useOracleQuota();
-  const { isPro, goUpgrade } = useProLimits();
+  const { isPro } = useProLimits();
   const glimpse = !isPro;
   const hostRef = useRef(null);
   const apiRef = useRef(null);
@@ -212,7 +213,7 @@ export default function ReaderConstellation() {
                     <cite className="rc__tip-title">{t('profile.constellationUnnamed')}</cite>
                     <span className="rc__tip-meta">{sky.families[star.family]?.name}</span>
                     <span className="rc__tip-author">{t('profile.constellationUnnamedBody')}</span>
-                    <button type="button" className="rc__tip-open" onClick={goUpgrade}>{t('pro.gate.upgrade')} →</button>
+                    <UpgradeCta className="rc__tip-open">{t('pro.gate.upgrade')} →</UpgradeCta>
                   </>
                 ) : (
                   <>
@@ -235,7 +236,7 @@ export default function ReaderConstellation() {
           {glimpse && unnamed > 0 && (
             <div className="rc__pro">
               <p>{t('profile.constellationGlimpseMore', { n: unnamed })}</p>
-              <button type="button" className="btn-primary btn--sm" onClick={goUpgrade}>{t('pro.gate.upgrade')}</button>
+              <UpgradeCta>{t('pro.gate.upgrade')}</UpgradeCta>
             </div>
           )}
 

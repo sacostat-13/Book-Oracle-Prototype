@@ -26,13 +26,14 @@ import { buildShelfSignature, normalizeTitle } from '../lib/oracle/oraclePrompt'
 import { buildTasteProfile } from '../lib/scoring/tasteProfile';
 import { describeTasteProfile } from '../lib/oracle/tastePrompt';
 import { loadReading, saveReading } from '../lib/oracle/oracleReadings';
+import UpgradeCta from './UpgradeCta';
 
 export default function OracleLongReading({ book, reason = null }) {
   const t = useT();
   const { lang } = useI18n();
   const { state } = useData();
   const { handleQuotaError, onCallSucceeded, confirmOracleCall } = useOracleQuota();
-  const { isPro, goUpgrade } = useProLimits();
+  const { isPro } = useProLimits();
   const { user } = useAuth();
   const { go } = useRouter();
 
@@ -72,9 +73,7 @@ export default function OracleLongReading({ book, reason = null }) {
   if (!isPro) {
     return (
       <div className="oracle-long oracle-long--locked">
-        <button type="button" className="btn-text btn--sm" onClick={goUpgrade}>
-          {t('pro.longReadingLocked')}
-        </button>
+        <UpgradeCta className="btn-text btn--sm">{t('pro.longReadingLocked')}</UpgradeCta>
       </div>
     );
   }

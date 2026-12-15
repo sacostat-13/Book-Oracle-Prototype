@@ -876,6 +876,13 @@
     "reimportGoodreads": "Re-import Goodreads CSV",
     "resetConfirm": "This will delete your entire local library, wishlist, and reading history. Are you sure?",
     "resetProfile": "Reset profile & start over",
+    "deleteAccount": "Delete account",
+    "deletingAccount": "Deleting…",
+    "deleteAccountHint": "Deletes your account and everything in it, for good. Reset profile above keeps the account and empties it instead.",
+    "confirmDeleteAccount": "This deletes your account, your library, wishlist, passages, anthologies and reading history, and signs you out. Clubs you run close for their members. If you have Pro, it is cancelled now. This cannot be undone. Delete your account?",
+    "deleteAccountDone": "Your account has been deleted.",
+    "deleteAccountFailed": "Your account could not be deleted. Nothing was removed. Please try again.",
+    "deleteAccountBillingFailed": "Your Pro subscription could not be cancelled, so nothing was deleted. Please try again in a few minutes.",
     "notSet": "Not set",
     "createOwnPlan": "Create my own passage",
     "fromProfile": "Profile",
@@ -2143,12 +2150,12 @@
   "privacy": {
     "breadcrumbs": "Privacy Policy",
     "title": "Privacy <span class=\"accent\">Policy</span>",
-    "lastUpdated": "Last updated: November 25, 2026",
+    "lastUpdated": "Last updated: December 15, 2026",
     "whoWeAreTitle": "Who we are",
     "whoWeArePara1": "The Books Oracle (accessible at thebooksoracle.com) is a personal reading companion application operated by an individual developer based in Costa Rica. ",
     "whoWeArePara2": "For privacy - related questions: support @thebooksoracle.com",
     "whatDataWeCollectTitle": "What data we collect",
-    "whatDataWeCollectPara1": "<strong >Account data.</strong> When you sign in with Google, we receive your name, email address, and profile photo. We store these to identify your account.",
+    "whatDataWeCollectPara1": "<strong >Account data.</strong> When you create an account with your email, we store your email address. When you sign in with Google, we receive your name, email address, and profile photo. When you sign in with Apple, we receive the name and email address you choose to share, which may be a private relay address from Apple. We store these to identify your account.",
     "whatDataWeCollectPara2": "<strong >Reading data.</strong> Your library, wishlist, read-next queue, ratings, notes, reading dates, and progress belong to you and are stored in your account.",
     "whatDataWeCollectPara3": "<strong>Usage data.</strong> We keep a record of each time you use an Oracle feature — which part of the app it came from and when — so you can see where your quota went, and so we can enforce free-tier limits and monitor infrastructure costs. This record contains no content: not the question you asked, and not the book you were looking at. You can read your own history under Profile → Subscription.",
     "whatDataWeCollectPara4": "<strong >Subscription data.</strong> If you subscribe to Pro, we store your Paddle customer ID and subscription ID. We never store card numbers or payment details — all payment processing is handled by Paddle.",
@@ -2161,9 +2168,9 @@
     "dataStorageTitle": "Data storage and security",
     "dataStoragePara1": "Your data is stored in Supabase (PostgreSQL on AWS) with row-level security policies ensuring users can only access their own data. All data is transmitted over HTTPS. Service role credentials are stored only in server-side environment variables and are never exposed to the client.",
     "thirdPartyTitle": "Third-party services",
-    "thirdPartyPara1": "We use: Google OAuth (sign-in only), Supabase (database), Anthropic Claude (AI features), Paddle (payments — Merchant of Record), Netlify (hosting), Hardcover / OpenLibrary (book metadata).",
+    "thirdPartyPara1": "We use: Google and Apple sign-in (sign-in only), Supabase (database), Anthropic Claude (AI features), Paddle (payments — Merchant of Record), Netlify (hosting), Hardcover / OpenLibrary (book metadata).",
     "yourRightsTitle": "Your rights",
-    "yourRightsPara1": "You can delete your account and all data at any time from Profile → Reset profile. You can request a copy of your data or ask us to delete specific records by emailing support@thebooksoracle.com. We respond within 30 days. EEA users have GDPR rights including access, rectification, erasure, and portability.",
+    "yourRightsPara1": "You can delete your account and all its data at any time from Profile → Account → Delete account, on the website or in the app. Reset profile, in the same place, empties your account without deleting it. You can request a copy of your data or ask us to delete specific records by emailing support@thebooksoracle.com. We respond within 30 days. EEA users have GDPR rights including access, rectification, erasure, and portability.",
     "cookiesTitle": "Cookies",
     "cookiesPara1": "The app uses browser localStorage and sessionStorage to cache reading data locally for performance. When you open someone's shared Anthology, it also keeps a random visitor number in this browser so the curator can see how many different people it reached — the number is not linked to your account and never shown to anyone. Visit statistics use a random number in sessionStorage that is deleted when you close the tab, and a note in localStorage of where your first visit came from, kept for 7 days. If you press \"Save\" on a book before you have an account, that book is kept in localStorage for up to 2 hours so it can be added to your shelf after you sign up. With Do Not Track or Global Privacy Control turned on, nothing is counted. These are not advertising cookies and do not track you across other sites. No third-party tracking cookies are set.",
     "childrenTitle": "Children",
@@ -2492,6 +2499,7 @@
     "problemAlt": "You can still type an ISBN or add one from a photo below."
   },
   "pro": {
+    "partOfPro": "Part of Pro",
     "gate": {
       "upgrade": "See Pro",
       "clubs": {

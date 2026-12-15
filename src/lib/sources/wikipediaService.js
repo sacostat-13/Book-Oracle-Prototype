@@ -2,8 +2,9 @@
 // shape — or null when nothing useful was found.
 
 import { cleanTitle, cleanAuthor } from '../book/bookHelpers';
+import { functionUrl } from '../native/platform';
 
-const ENDPOINT = '/.netlify/functions/wikipedia';
+const ENDPOINT = functionUrl('wikipedia');
 
 // Look up a BOOK by title (and optional author). v0.10.
 export async function wikipediaLookup(title, author, lang = 'en') {

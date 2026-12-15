@@ -876,6 +876,13 @@
     "reimportGoodreads": "Re-importar CSV de Goodreads",
     "resetConfirm": "Esto eliminará tu biblioteca, lista de deseos e historial de lectura. ¿Estás seguro/a?",
     "resetProfile": "Reiniciar perfil",
+    "deleteAccount": "Eliminar cuenta",
+    "deletingAccount": "Eliminando…",
+    "deleteAccountHint": "Elimina tu cuenta y todo lo que tiene, para siempre. Reiniciar perfil, más arriba, conserva la cuenta y la vacía.",
+    "confirmDeleteAccount": "Esto elimina tu cuenta, tu biblioteca, tu Lista de Deseos, tus pasajes, tus antologías y tu historial de lectura, y cierra tu sesión. Los clubes que administrás se cierran para sus miembros. Si tenés Pro, se cancela ahora. No se puede deshacer. ¿Eliminar tu cuenta?",
+    "deleteAccountDone": "Tu cuenta fue eliminada.",
+    "deleteAccountFailed": "No se pudo eliminar tu cuenta. No se borró nada. Probá de nuevo.",
+    "deleteAccountBillingFailed": "No se pudo cancelar tu suscripción Pro, así que no se borró nada. Probá de nuevo en unos minutos.",
     "notSet": "No configurado",
     "createOwnPlan": "Crear mi propio pasaje",
     "fromProfile": "Perfil",
@@ -2143,12 +2150,12 @@
   "privacy": {
     "breadcrumbs": "Política de privacidad",
     "title": "<span class=\"accent\">Política</span> de privacidad",
-    "lastUpdated": "Última actualización: 25 de noviembre de 2026",
+    "lastUpdated": "Última actualización: 15 de diciembre de 2026",
     "whoWeAreTitle": "Quiénes somos",
     "whoWeArePara1": "The Books Oracle (accesible en thebooksoracle.com) es una aplicación de acompañamiento de lectura personal operada por un desarrollador individual basado en Costa Rica.",
     "whoWeArePara2": "Para preguntas relacionadas con la privacidad: support@thebooksoracle.com",
     "whatDataWeCollectTitle": "Qué datos recopilamos",
-    "whatDataWeCollectPara1": "<strong>Datos de la cuenta.</strong> Cuando inicias sesión con Google, recibimos tu nombre, dirección de correo electrónico y foto de perfil. Almacenamos estos datos para identificar tu cuenta.",
+    "whatDataWeCollectPara1": "<strong>Datos de la cuenta.</strong> Cuando creas una cuenta con tu correo, guardamos tu dirección de correo electrónico. Cuando inicias sesión con Google, recibimos tu nombre, dirección de correo electrónico y foto de perfil. Cuando inicias sesión con Apple, recibimos el nombre y el correo que elijas compartir, que puede ser una dirección privada de reenvío de Apple. Almacenamos estos datos para identificar tu cuenta.",
     "whatDataWeCollectPara2": "<strong>Datos de lectura.</strong> Tu biblioteca, lista de deseos, cola de próximas lecturas, calificaciones, notas, fechas de lectura y progreso te pertenecen y se almacenan en tu cuenta.",
     "whatDataWeCollectPara3": "<strong>Datos de uso.</strong> Guardamos un registro de cada vez que usás una función del Oráculo — de qué parte de la app salió y cuándo — para que puedas ver en qué se fue tu cuota, y para aplicar los límites del plan gratuito y controlar los costos de infraestructura. Ese registro no contiene contenido: ni la pregunta que hiciste, ni el libro que estabas mirando. Podés consultar tu propio historial en Perfil → Suscripción.",
     "whatDataWeCollectPara4": "<strong>Datos de suscripción.</strong> Si te suscribís a Pro, almacenamos tu ID de cliente de Paddle y tu ID de suscripción. Nunca almacenamos números de tarjeta ni datos de pago; todo el procesamiento de pagos lo gestiona Paddle.",
@@ -2161,9 +2168,9 @@
     "dataStorageTitle": "Almacenamiento y seguridad de datos",
     "dataStoragePara1": "Tus datos se almacenan en Supabase (PostgreSQL en AWS) con políticas de seguridad a nivel de fila (RLS) que garantizan que los usuarios solo puedan acceder a sus propios datos. Todos los datos se transmiten a través de HTTPS. Las credenciales de rol de servicio se almacenan únicamente en variables de entorno del lado del servidor y nunca se exponen al cliente.",
     "thirdPartyTitle": "Servicios de terceros",
-    "thirdPartyPara1": "Utilizamos: Google OAuth (solo inicio de sesión), Supabase (base de datos), Anthropic Claude (funciones de IA), Paddle (pagos — comerciante oficial), Netlify (alojamiento), Hardcover / OpenLibrary (metadatos de libros).",
+    "thirdPartyPara1": "Utilizamos: inicio de sesión de Google y de Apple (solo inicio de sesión), Supabase (base de datos), Anthropic Claude (funciones de IA), Paddle (pagos — comerciante oficial), Netlify (alojamiento), Hardcover / OpenLibrary (metadatos de libros).",
     "yourRightsTitle": "Tus derechos",
-    "yourRightsPara1": "Puedes eliminar tu cuenta y todos tus datos en cualquier momento desde Perfil → Restablecer perfil. Puedes solicitar una copia de tus datos o pedirnos que eliminemos registros específicos enviando un correo electrónico a support@thebooksoracle.com. Responderemos en un plazo de 30 días. Los usuarios del EEE (Espacio Económico Europeo) tienen los derechos del RGPD, incluidos el acceso, la rectificación, la supresión y la portabilidad.",
+    "yourRightsPara1": "Puedes eliminar tu cuenta y todos sus datos en cualquier momento desde Perfil → Cuenta → Eliminar cuenta, en el sitio o en la app. Reiniciar perfil, en el mismo lugar, vacía tu cuenta sin eliminarla. Puedes solicitar una copia de tus datos o pedirnos que eliminemos registros específicos enviando un correo electrónico a support@thebooksoracle.com. Responderemos en un plazo de 30 días. Los usuarios del EEE (Espacio Económico Europeo) tienen los derechos del RGPD, incluidos el acceso, la rectificación, la supresión y la portabilidad.",
     "cookiesTitle": "Cookies",
     "cookiesPara1": "La aplicación usa localStorage y sessionStorage del navegador para guardar en caché los datos de lectura localmente por motivos de rendimiento. Cuando abrís una Antología compartida por otra persona, también guarda un número de visitante aleatorio en este navegador para que quien la curó pueda ver a cuántas personas distintas llegó — ese número no está vinculado a tu cuenta y nunca se le muestra a nadie. Las estadísticas de visitas usan un número aleatorio en sessionStorage que se borra al cerrar la pestaña, y una nota en localStorage sobre desde dónde llegó tu primera visita, que se guarda 7 días. Si tocás «Guardar» en un libro antes de tener cuenta, ese libro se guarda en localStorage hasta 2 horas, para poder agregarlo a tu estante cuando te registres. Con No rastrear o Global Privacy Control activados, no se cuenta nada. No son cookies publicitarias y no te rastrean en otros sitios. No se configuran cookies de rastreo de terceros.",
     "childrenTitle": "Menores",
@@ -2492,6 +2499,7 @@
     "problemAlt": "Igual podés escribir un ISBN o agregarlo desde una foto acá abajo."
   },
   "pro": {
+    "partOfPro": "Parte de Pro",
     "gate": {
       "upgrade": "Ver Pro",
       "clubs": {

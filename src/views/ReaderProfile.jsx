@@ -36,6 +36,7 @@ import { RowListSkeleton, CoverGridSkeleton } from '../components/Skeleton';
 import StarRating from '../components/primitives/StarRating';
 import CoverThumb from '../components/CoverThumb';
 import Breadcrumb from '../components/Breadcrumb';
+import { publicOrigin } from '../lib/native/platform';
 
 const PAGE_SIZE = 48;
 
@@ -563,7 +564,7 @@ export default function FriendProfile() {
           <div className="pf-overline">{t('kindred.shareProfile')}</div>
           <div className="panel pf-value-row">
             <code className="pf-username-url" style={{ flex: 1, wordBreak: "break-all" }}>
-              {window.location.origin}/u/{profile.username}
+              {publicOrigin()}/u/{profile.username}
             </code>
             <button
               className="btn-tertiary btn--sm"

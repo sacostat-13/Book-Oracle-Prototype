@@ -5,6 +5,7 @@
 import { useRouter } from '../contexts/RouterContext';
 import { useI18n } from '../contexts/I18nContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { CAN_SELL_PRO } from '../lib/native/platform';
 
 const IconFacebook = () => (
   <svg viewBox="0 0 24 24" aria-hidden><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H8v-2.9h2.4V9.8c0-2.4 1.4-3.7 3.6-3.7 1 0 2.1.2 2.1.2v2.3h-1.2c-1.2 0-1.5.7-1.5 1.5v1.8h2.6l-.4 2.9h-2.2v7A10 10 0 0 0 22 12z" /></svg>
@@ -40,8 +41,9 @@ export default function Footer({ guestMode = false }) {
     // you MANAGE a plan, not where you read what the plans are. Pricing lives
     // on About; the anchor param drives the deep-link scroll it already
     // supports (see the effect in views/About.jsx).
-    { label: t('footer.pricing') || 'Pricing', route: 'about', params: { anchor: 'pricing' } },
-  ];
+    // v0.80: not in the store apps, which may not sell Pro (CAN_SELL_PRO).
+    CAN_SELL_PRO && { label: t('footer.pricing') || 'Pricing', route: 'about', params: { anchor: 'pricing' } },
+  ].filter(Boolean);
 
   const legalLinks = [
     { label: t('footer.privacy') || 'Privacy Policy', route: 'privacy' },

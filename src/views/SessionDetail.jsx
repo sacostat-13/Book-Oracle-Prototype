@@ -20,6 +20,7 @@ import BookMark from '../components/BookMark';
 import BookThumb from '../components/BookThumb';
 import Breadcrumb from '../components/Breadcrumb';
 import { parseIsoDate } from '../lib/util/dates';
+import { publicOrigin } from '../lib/native/platform';
 
 // ── Shared sub-components ─────────────────────────────────────────────────────
 
@@ -385,8 +386,8 @@ export default function SessionDetail() {
                 bookAuthor: book.author || '',
                 coverUrl: book.cover_url || null,
                 url: club?.visibility === 'public'
-                  ? `${window.location.origin}/clubs/${clubId}`
-                  : window.location.origin,
+                  ? `${publicOrigin()}/clubs/${clubId}`
+                  : publicOrigin(),
               })}
             >
               {t('share.shareSessionDone')}

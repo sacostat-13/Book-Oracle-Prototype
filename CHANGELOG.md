@@ -9,6 +9,65 @@ Moved here from README.md on 2026-10-12 (code-health spike, item O1). Entries ar
 
 ---
 
+# v0.80 — Android and iPhone apps; Sign in with Apple; account deletion (2026-12-15)
+
+**Reader-facing:** `releases.js` v0.80 (Sign in with Apple, Delete account, status-bar fix).
+**Before deploying:** enable the Apple provider in Supabase (`apps/mobile/README.md` → *Sign in with Apple*), or
+*Continue with Apple* shows Supabase's "provider is not enabled" error. Then `npm run push:db`
+(`20261215130000_account_deletion_fk.sql`) — run `npx supabase migration list` first and report what's pending.
+
+## Store apps (`apps/mobile`)
+- Capacitor 9 project for Android and iOS, modelled on ServiVecino's `apps/vecino`: the interface is packaged
+  inside the app (`build-web.mjs` → `www/`), not loaded from the site, for Apple's guideline 4.2.
+- `src/lib/native/platform.js` decides where things point. `IS_NATIVE_APP` is true only for the packaged origins
+  (`https://localhost`, `capacitor://localhost`). `functionUrl()` replaces every literal `/.netlify/functions/…`
+  (11 call sites); `publicOrigin()` replaces `window.location.origin` in shared links (8 sites, plus
+  `shareService.SHARE_ORIGIN`); `siteAssetUrl()` loads share-card art from the site, because `public/cards` is 87 MB.
+- CORS: `_shared/auth.js` admits the two app origins. `share-card.mjs` sends `Access-Control-Allow-Origin: *` on
+  its PNG, which the apps `fetch()` for the share sheet.
+- Auth: Google and Apple open in the system browser (Google refuses OAuth in web views) and come back through
+  `com.thebooksoracle.app://auth-callback`, as do email links. `nativeAuth.js` parses implicit (`#access_token`)
+  and PKCE (`?code`) callbacks and raises the password-reset screen from `type=recovery`, because `setSession`
+  never emits `PASSWORD_RECOVERY`.
+- `shareShim.js`: Android's web view has no `navigator.share`; in the apps it is backed by `@capacitor/share`,
+  and files go through the cache directory.
+- Pro: `CAN_SELL_PRO` is false in the apps. New `UpgradeCta` replaces 10 upgrade buttons (the two club Oracle buttons are disabled instead) and shows a
+  *✦ Part of Pro* note in the apps; About's pricing, Footer's pricing link, LandingNav's pricing anchor, Profile's
+  checkout and portal buttons and the `_ptxn` Paddle loader are web-only. Signed-out readers in the apps start on
+  sign-in instead of Landing.
+- No service worker or `PWAUpdatePrompt` in the apps; no install-to-home-screen section.
+- Workflows `oracle-android.yml` (signed `.aab` + `.apk`) and `oracle-ios.yml` (archive, sign, upload to
+  TestFlight), manual only, from ServiVecino's. Setup: `apps/mobile/store/PLAY.md`, `APPSTORE.md`.
+- Icons and launch screens from `docs/brand/svg` (`apps/mobile/make-assets.sh`).
+- Root `package.json` gains `@capacitor/core`, `app`, `browser`, `share`, `filesystem` (+4 KB gzipped on the main
+  chunk; the plugins load only inside the apps).
+
+## Sign in with Apple
+- `AuthContext`: one `signInWithProvider()` for Google and Apple; `signInWithApple` exported. SignInGate shows
+  *Continue with Apple* under Google. All redirect targets go through `authRedirectUrl()`.
+- The nav's signed-out *Sign in* opened Google directly; it now opens the sign-in window.
+
+## Account deletion
+- `netlify/functions/delete-account.js`: verifies the JWT, cancels a live Paddle subscription immediately (aborts
+  if that fails), deletes the auth user with the admin API, awaits both.
+- Migration `20261215130000_account_deletion_fk.sql`: `club_join_requests.resolved_by` was the one reference to
+  `auth.users` with no `ON DELETE`, which would have failed the delete for any admin who ever resolved a request.
+  Now `SET NULL`. Clubs a deleted reader owns are removed (`book_clubs.created_by` cascades); the confirmation says so.
+- Profile → Account: `DeleteAccountSection` under *Reset profile*. Privacy policy updated (Apple sign-in, deletion path).
+
+## Also
+- Safe area: `.topnav`, `.mobile-menu`, `.lp-nav` and `.onboarding-wrap` pad by `env(safe-area-inset-top)`, so the
+  bar no longer sits under the status bar in the apps or a home-screen install (reported 2026-12-01).
+
+## Verify
+- `npm run verify` (new: `tests/native-app.test.js` — web defaults, callback parsing, app CORS, no literal
+  function URLs in `src/`).
+- Website: Sign in → *Continue with Apple*; Profile → Account → *Delete account* with a throwaway account (and once
+  with a sandbox Pro subscription, which must end up cancelled in Paddle).
+- Apps: run both workflows once the secrets are in; install the test APK and the TestFlight build.
+
+---
+
 # v0.79.1 — Book clubs fixed; DataContext split into domains; Paddle webhook (2026-12-15)
 
 **Reader-facing** (the book clubs part): `releases.js` v0.79.1.

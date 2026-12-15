@@ -17,6 +17,7 @@ import AnthologyInsights from '../components/AnthologyInsights'; // v0.74
 // How many covers to show per list before collapsing into a "+N more" box.
 const COVER_PREVIEW = 6;
 import { useConfirm } from '../components/primitives/ConfirmDialog';
+import { publicOrigin } from '../lib/native/platform';
 
 function CreateListModal({ genres, onSave, onClose }) {
   const [title, setTitle] = useState('');
@@ -130,7 +131,7 @@ export default function Lists() {
   function copyLink(list, e) {
     e.stopPropagation();
     navigator.clipboard.writeText(
-      `${window.location.origin}/l/${list.id}?lang=${lang}`
+      `${publicOrigin()}/l/${list.id}?lang=${lang}`
     );
   }
 

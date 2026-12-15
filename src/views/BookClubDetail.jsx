@@ -19,6 +19,7 @@ import { parseIsoDate } from '../lib/util/dates';
 import { rowLinkProps } from '../lib/util/a11y';
 import { ShelfHeader } from '../components/shelf/Shelf';
 import RowMenu from '../components/shelf/RowMenu';
+import { publicOrigin } from '../lib/native/platform';
 
 /**
  * A session's window in the reader's calendar days. The last day counts in
@@ -102,7 +103,7 @@ export default function BookClubDetail() {
     return () => { cancelled = true; };
   }, [detail]);
 
-  function joinUrl(token) { return `${window.location.origin}/join/${token}`; }
+  function joinUrl(token) { return `${publicOrigin()}/join/${token}`; }
 
   async function copyJoinLink() {
     const token = detail?.club?.join_token || stateClub?.joinToken;
