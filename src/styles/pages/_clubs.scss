@@ -14,12 +14,6 @@
 // BOOK CLUBS LIST
 // ══════════════════════════════════════════════════════════════════════════════
 
-.clubs-page {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
 .clubs-empty-text {
   color: var(--ro-muted);
   font-size: 0.95rem;
@@ -27,40 +21,82 @@
   font-family: var(--ro-font-body);
 }
 
-.clubs-list {
-  // display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-bottom: 2rem;
-  margin-top: 1rem;
-}
-
-.club-card {
-  @extend %widget-surface;
-  border-radius: var(--ro-radius-lg);
-  padding: 20px 22px;
+// Rows on the shelf pieces (components/_shelf.scss). The whole row is the link.
+.club-row {
+  @include tokens.ro-focus-ring(2px);
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  transition: border-color .15s;
+  align-items: center;
 
+  // Same 44px column as a book on a shelf, centred on a short row.
+  > .cover-thumb {
+    align-self: center;
+  }
 
-
-  &:hover {
-    border-color: var(--ro-gold);
+  &:hover .club-row__name {
+    color: var(--ro-gold-text);
   }
 }
 
-// Row of buttons above the clubs list (New club / Discover clubs) —
-// .clubs-list itself keeps its commented-out display:flex for the card
-// stack below, so this is scoped narrowly to the actions row only.
-.clubs-list__actions {
-  display: flex;
-  gap: var(--ro-space-3);
-  flex-wrap: wrap;
-      max-width: 300px;
+.club-row__name {
+  margin: 0;
+  font-family: var(--ro-font-display); // roman: a club's name is not a work
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--ro-text);
+}
 
+.club-row__book,
+.club-row__desc {
+  margin: 2px 0 0;
+  max-width: 44rem;
+  font-family: var(--ro-font-body);
+  font-size: 16px;
+  color: var(--ro-text-2);
+
+  cite {
+    font-style: italic; // the book
+  }
+}
+
+.club-row__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.club-row__faces {
+  flex-shrink: 0;
+
+  @include tokens.ro-down(mobile) {
+    display: none;
+  }
+}
+
+.club-member {
+  padding: var(--ro-space-3) 0;
+
+  // One line on phones too: there is no book and no button to make room for.
+  @include tokens.ro-down(mobile) {
+    flex-wrap: nowrap;
+    align-items: center;
+
+    .shelf-row__body {
+      flex-basis: 0;
+    }
+  }
+}
+
+.club-member__name {
+  font-family: var(--ro-font-body);
+  font-size: 17px;
+  color: var(--ro-text);
+}
+
+.club-member__you,
+.club-member__role {
+  @include tokens.ro-label;
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -437,12 +473,6 @@
   }
 }
 
-.club-card__name {
-  font-family: var(--ro-font-display);
-  font-size: 1.2rem;
-  color: var(--ro-text);
-}
-
 .club-card__badge {
   font-family: var(--ro-font-body);
   font-weight: 600;
@@ -461,21 +491,6 @@
     color: var(--ro-muted);
     opacity: .4;
   }
-}
-
-.club-card__desc {
-  font-size: 0.88rem;
-  color: var(--ro-muted);
-  line-height: 1.5;
-  font-family: var(--ro-font-body);
-}
-
-.club-card__meta {
-  font-family: var(--ro-font-body);
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--ro-dim);
-  margin-top: 6px;
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

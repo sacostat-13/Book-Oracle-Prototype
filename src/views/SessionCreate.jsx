@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useData } from '../contexts/DataContext';
+import { useClubs } from '../hooks/useClubs';
 import { useRouter } from '../contexts/RouterContext';
 import { useT, useTNode } from '../contexts/I18nContext';
 import { supabase } from '../lib/api/supabase';
@@ -16,12 +17,13 @@ import { localDayKey } from '../lib/util/dates';
 
 export default function SessionCreate() {
   const { state, showToast, upsertBookOnServer, showShareMoment } = useData();
+  const { clubs } = useClubs();
   const { go, route } = useRouter();
   const t = useT();
   const tNode = useTNode();
 
   const clubId = route.params?.clubId;
-  const club = (state.clubs || []).find((c) => c.id === clubId);
+  const club = clubs.find((c) => c.id === clubId);
   // The reader's calendar day; toISOString() gave tomorrow after 18:00 in Costa Rica.
   const today = localDayKey(new Date());
   const fourWeeks = localDayKey(new Date(Date.now() + 28 * 24 * 60 * 60 * 1000));

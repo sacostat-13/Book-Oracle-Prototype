@@ -30,6 +30,7 @@
 
 .shelf-head__actions {
   display: flex;
+  align-items: center;
   gap: var(--ro-space-3);
   flex-wrap: wrap;
 }

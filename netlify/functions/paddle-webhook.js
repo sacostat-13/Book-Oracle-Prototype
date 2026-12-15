@@ -4,7 +4,8 @@
 //
 // Register in Paddle → Developer tools → Notifications (or run
 // `node scripts/paddle-setup.mjs --apply`):
-//   URL:    https://thebooksoracle.com/.netlify/functions/paddle-webhook
+//   URL:    https://www.thebooksoracle.com/.netlify/functions/paddle-webhook
+//           (www: the bare domain redirects, and Paddle counts that as a failure)
 //   Events: subscription.created, subscription.updated, subscription.activated,
 //           subscription.canceled, subscription.past_due, subscription.paused,
 //           subscription.resumed, subscription.trialing, transaction.completed
@@ -25,7 +26,7 @@
 // 500 so Paddle retries (processing is idempotent). An event we can't tie to a
 // reader returns 200 with a warning, since a retry can't fix that.
 
-import { verifyPaddleSignature, paddleStatusToAppStatus } from './_shared/paddle.js';
+import { verifyPaddleSignature, paddleStatusToAppStatus, parseSignatureHeader } from './_shared/paddle.js';
 import { billingConfigured, getBillingBy, upsertBilling, setSubscriptionStatus } from './_shared/billing.js';
 
 const SUBSCRIPTION_EVENTS = new Set([
@@ -77,7 +78,9 @@ const ok = (body = { received: true }) => ({ statusCode: 200, body: JSON.stringi
 export async function handler(event) {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method not allowed' };
 
-  const secret = process.env.PADDLE_WEBHOOK_SECRET;
+  // Pasting into Netlify's UI easily brings quotes or a trailing space along;
+  // either one breaks every signature.
+  const secret = String(process.env.PADDLE_WEBHOOK_SECRET || '').trim().replace(/^["']|["']$/g, '').trim();
   if (!secret || !billingConfigured()) {
     console.error('paddle-webhook: missing PADDLE_WEBHOOK_SECRET or Supabase service env');
     return { statusCode: 500, body: 'Server misconfigured' };
@@ -87,7 +90,18 @@ export async function handler(event) {
   const sigHeader = event.headers?.['paddle-signature'] || event.headers?.['Paddle-Signature'];
   if (!sigHeader) return { statusCode: 400, body: 'Missing Paddle-Signature header' };
   if (!verifyPaddleSignature(rawBody, sigHeader, secret)) {
-    console.error('paddle-webhook: invalid signature');
+    // Enough to tell a wrong secret from a mangled body or a stale replay.
+    // Of the secret itself, only its length and last four characters.
+    const { ts, h1 } = parseSignatureHeader(sigHeader);
+    console.error('paddle-webhook: invalid signature', JSON.stringify({
+      secretLooksLikePaddle: secret.startsWith('pdl_ntfset_'),
+      secretLength: secret.length,
+      secretTail: secret.slice(-4),
+      signatureAgeSec: ts ? Math.round(Date.now() / 1000 - Number(ts)) : null,
+      h1Count: h1.length,
+      bodyBytes: Buffer.byteLength(rawBody, 'utf8'),
+      base64: Boolean(event.isBase64Encoded),
+    }));
     return { statusCode: 400, body: 'Invalid signature' };
   }
 

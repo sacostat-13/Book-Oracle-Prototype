@@ -20,3 +20,11 @@ describe('release notes', () => {
     }
   }
 });
+
+// A misspelt field renders an empty What's New, and nothing else notices.
+it('the newest release has a title and bullets in both languages', () => {
+  const r = RELEASES[0];
+  expect(r.titleEn && r.titleEs).toBeTruthy();
+  expect(r.bodyEn.length).toBeGreaterThan(0);
+  expect(r.bodyEs).toHaveLength(r.bodyEn.length);
+});

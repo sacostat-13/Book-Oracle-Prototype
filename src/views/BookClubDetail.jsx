@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useData } from '../contexts/DataContext';
+import { useClubs } from '../hooks/useClubs';
 import { useRouter } from '../contexts/RouterContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useT, useI18n } from '../contexts/I18nContext';
@@ -12,22 +13,28 @@ import ShareModal from '../components/ShareModal';
 import { clubShareUrl } from '../lib/share/shareService';
 import { fetchTitlesByUserId, titleLabel } from '../lib/achievements/readerRanks';
 import Avatar from '../components/Avatar';
-import BookMark from '../components/BookMark';
 import { useConfirm } from '../components/primitives/ConfirmDialog';
 import Breadcrumb from '../components/Breadcrumb';
 import { parseIsoDate } from '../lib/util/dates';
 import { rowLinkProps } from '../lib/util/a11y';
+import { ShelfHeader } from '../components/shelf/Shelf';
+import RowMenu from '../components/shelf/RowMenu';
+
+/**
+ * A session's window in the reader's calendar days. The last day counts in
+ * full: active until 23:59:59 local, not until it begins.
+ */
+function sessionWindow(session) {
+  const start = parseIsoDate(session.starts_at) || new Date(session.starts_at);
+  const endDay = parseIsoDate(session.ends_at) || new Date(session.ends_at);
+  const end = new Date(endDay.getFullYear(), endDay.getMonth(), endDay.getDate(), 23, 59, 59);
+  const now = new Date();
+  return { isActive: now >= start && now <= end, isPast: now > end };
+}
 
 function SessionCard({ session, onClick, t }) {
   const { lang } = useI18n();
-  const now = new Date();
-  // starts_at / ends_at are dates: read as the reader's calendar days.
-  const start = parseIsoDate(session.starts_at) || new Date(session.starts_at);
-  const endDay = parseIsoDate(session.ends_at) || new Date(session.ends_at);
-  // The last day counts in full: active until 23:59:59 local, not 00:00.
-  const end = new Date(endDay.getFullYear(), endDay.getMonth(), endDay.getDate(), 23, 59, 59);
-  const isActive = now >= start && now <= end;
-  const isPast = now > end;
+  const { isActive, isPast } = sessionWindow(session);
   // In the app's language, not the browser's (the dates printed in English
   // for a Spanish reader on an English browser).
   const fmtDate = (d) => (parseIsoDate(d) || new Date(d)).toLocaleDateString(lang, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -55,7 +62,8 @@ function SessionCard({ session, onClick, t }) {
 }
 
 export default function BookClubDetail() {
-  const { state, deleteClub, leaveClub, regenerateJoinToken, showToast } = useData();
+  const { showToast } = useData();
+  const { clubs, deleteClub, leaveClub, regenerateJoinToken } = useClubs();
   const { go, route } = useRouter();
   const { user } = useAuth();
   const t = useT();
@@ -67,16 +75,18 @@ export default function BookClubDetail() {
   const [titlesByUserId, setTitlesByUserId] = useState({});
   const [loading, setLoading] = useState(true);
   const [linkCopied, setLinkCopied] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  // The request failing is not the same as the club not being there.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [shareOpen, setShareOpen] = useState(false); // v0.43: public clubs only
 
-  const stateClub = (state.clubs || []).find((c) => c.id === clubId);
+  const stateClub = clubs.find((c) => c.id === clubId);
 
   const loadDetail = useCallback(async () => {
     if (!clubId) return;
     setLoading(true);
     const { data, error } = await supabase.rpc('get_club_detail', { p_club_id: clubId });
     setLoading(false);
+    setLoadFailed(!!error);
     if (error) { console.error('get_club_detail failed', error); return; }
     setDetail(data);
   }, [clubId]);
@@ -128,7 +138,14 @@ export default function BookClubDetail() {
     go('book-clubs');
   }
 
-  async function handleDelete() { await deleteClub(clubId); go('book-clubs'); }
+  async function handleDelete() {
+    if (!(await confirm({
+      title: t('clubs.deleteClub'), message: t('clubs.deleteClubConfirm'),
+      confirmLabel: t('clubs.confirmDeleteYes'), danger: true,
+    }))) return;
+    await deleteClub(clubId);
+    go('book-clubs');
+  }
 
   if (loading) {
     return (
@@ -149,9 +166,9 @@ export default function BookClubDetail() {
         ]}
       />
         <div className="empty-state">
-          <div className="ornament"><BookMark animate /></div>
-          <div className="empty-state-title">{t('clubs.clubNotFound')}</div>
-          <div className="empty-state-text">{t('clubs.clubNotFoundText')}</div>
+          <div className="empty-state-title">{t(loadFailed ? 'clubs.loadFailed' : 'clubs.clubNotFound')}</div>
+          <div className="empty-state-text">{t(loadFailed ? 'clubs.loadFailedText' : 'clubs.clubNotFoundText')}</div>
+          {loadFailed && <button className="btn-primary" onClick={loadDetail}>{t('clubs.tryAgain')}</button>}
           <button className="btn-secondary" onClick={() => go('book-clubs')}>{t('clubs.backToClubs')}</button>
         </div>
       </>
@@ -161,9 +178,15 @@ export default function BookClubDetail() {
   const { club, members, sessions, genres, caller_role } = detail;
   const isAdmin = caller_role === 'admin';
   const isCreator = club.created_by === user?.id;
-  const now = new Date();
-  const activeSession = (sessions || []).find((s) => { const start = new Date(s.starts_at); const end = new Date(s.ends_at); return now >= start && now <= end; });
+  const activeSession = (sessions || []).find((s) => sessionWindow(s).isActive);
   const otherSessions = (sessions || []).filter((s) => s.id !== activeSession?.id);
+
+  const clubMenu = [
+    isAdmin && { label: t('clubs.regenerateLink'), onSelect: handleRegenerateToken },
+    isCreator
+      ? { label: t('clubs.deleteClub'), onSelect: handleDelete, danger: true }
+      : { label: t('clubs.leaveClub'), onSelect: handleLeave, danger: true },
+  ].filter(Boolean);
 
   return (
     <>
@@ -175,34 +198,30 @@ export default function BookClubDetail() {
         ]}
       />
 
-      <div className="page-head">
-        <h1 className="page-head__title">{club.name}</h1>
-        {club.description && <p className="club-form__desc">{club.description}</p>}
-        {genres?.length > 0 && (
-          <div className="club-form__genre-row">
-            {genres.map((g) => <span key={g.id} className="chip">{g.name}</span>)}
-          </div>
-        )}
-      </div>
-
-      <div className="bp-actions">
-        <button className="btn-tertiary btn--sm" onClick={copyJoinLink}>{linkCopied ? t('clubs.linkCopied') : t('clubs.copyJoinLink')}</button>
-        {/* v0.43: share — only public clubs render a link preview / are
-            joinable by strangers, so gate the button on visibility. The
-            join link above stays the path for private invitations. */}
-        {club.visibility === 'public' && (
-          <button className="btn-tertiary btn--sm" onClick={() => setShareOpen(true)}>
-            {t('share.shareClub')}
-          </button>
-        )}
-        {isAdmin && (
+      {/* One primary action; everything rarer, Delete included, is in the menu. */}
+      <ShelfHeader
+        title={club.name}
+        lead={club.description}
+        actions={(
           <>
-            <button className="btn-primary btn--sm" onClick={() => go('session-create', { clubId })}>{t('clubs.newSession')}</button>
-            <button className="btn-secondary btn--sm" onClick={handleRegenerateToken}>{t('clubs.regenerateLink')}</button>
+            {club.visibility === 'public' && (
+              // v0.43: only public clubs have a preview and can be joined by
+              // strangers. The join link is the path for private invitations.
+              <button type="button" className="btn-secondary" onClick={() => setShareOpen(true)}>{t('share.shareClub')}</button>
+            )}
+            <button type="button" className="btn-secondary" onClick={copyJoinLink}>{linkCopied ? t('clubs.linkCopied') : t('clubs.copyJoinLink')}</button>
+            {isAdmin && (
+              <button type="button" className="btn-primary" onClick={() => go('session-create', { clubId })}>{t('clubs.newSession')}</button>
+            )}
+            <RowMenu label={t('shelf.moreActions', { title: club.name })} items={clubMenu} />
           </>
         )}
-        {!isCreator && <button className="btn-secondary btn--sm" onClick={handleLeave}>{t('clubs.leaveClub')}</button>}
-      </div>
+      />
+      {genres?.length > 0 && (
+        <div className="club-form__genre-row">
+          {genres.map((g) => <span key={g.id} className="chip">{g.name}</span>)}
+        </div>
+      )}
 
       {activeSession && (
         <div className="db-section">
@@ -214,12 +233,9 @@ export default function BookClubDetail() {
       )}
 
       <section className="db-section">
-        <div className="club-card__head">
-          <h2 className="session-section-label">
-            {activeSession ? t('clubs.pastSessions') : t('clubs.sessions')}
-          </h2>
-          {isAdmin && <button className="btn-tertiary btn--sm" onClick={() => go('session-create', { clubId })}>{t('clubs.newSessionBtn')}</button>}
-        </div>
+        <h2 className="session-section-label">
+          {activeSession ? t('clubs.otherSessions') : t('clubs.sessions')}
+        </h2>
         {(activeSession ? otherSessions : sessions).length === 0 ? (
           <div className="session-no-comments">
             {isAdmin ? t('clubs.noSessionsAdmin') : t('clubs.noSessions')}
@@ -245,54 +261,32 @@ export default function BookClubDetail() {
         <h2 className="session-section-label">
           {t('clubs.membersSection', { count: members?.length ?? 0 })}
         </h2>
-        <div className="pf-series-list">
+        <ul className="shelf-list">
           {(members || []).map((m) => {
             const isSelf = m.user_id === user?.id;
+            const name = m.display_name || t('clubs.anonymousReader');
+            const menu = isAdmin && !isSelf ? [
+              m.role === 'member' && { label: t('clubs.makeAdmin'), onSelect: () => handlePromoteMember(m.user_id) },
+              { label: t('clubs.removeMember'), onSelect: () => handleRemoveMember(m.user_id, name), danger: true },
+            ].filter(Boolean) : [];
             return (
-              <div key={m.id} className="session-card__head">
-                <Avatar displayName={m.display_name} avatarUrl={m.avatar_url} />
-                <div className="session-card__body">
-                  <span className="club-member-row__display">{m.display_name || t('clubs.anonymousReader')}</span>
+              <li key={m.id} className="shelf-row club-member">
+                <Avatar displayName={name} avatarUrl={m.avatar_url} size={36} />
+                <div className="shelf-row__body">
+                  <span className="club-member__name">{name}</span>
+                  {isSelf && <span className="club-member__you">{' '}{t('clubs.you')}</span>}
                   {/* v0.51: earned Reader Title beside the member's name */}
                   {titleLabel(titlesByUserId[m.user_id], t) && (
-                    <span className="reader-title reader-title--inline">{titleLabel(titlesByUserId[m.user_id], t)}</span>
+                    <p className="shelf-row__meta"><span>{titleLabel(titlesByUserId[m.user_id], t)}</span></p>
                   )}
-                  {isSelf && <span className="lv-hl-muted">{' '}{t('clubs.you')}</span>}
                 </div>
-                <span className={`club-card__badge${m.role === 'admin' ? ' club-card__badge--active' : ''}`}>
-                  {m.role === 'admin' ? t('clubs.roleAdmin') : t('clubs.roleMember')}
-                </span>
-                {isAdmin && !isSelf && (
-                  <div className="club-card__actions">
-                    {m.role === 'member' && <button className="btn-text" onClick={() => handlePromoteMember(m.user_id)}>{t('clubs.makeAdmin')}</button>}
-                    <button className="btn-text" onClick={() => handleRemoveMember(m.user_id, m.display_name)}>{t('clubs.removeMember')}</button>
-                  </div>
-                )}
-              </div>
+                {m.role === 'admin' && <span className="club-member__role">{t('clubs.roleAdmin')}</span>}
+                <RowMenu label={t('shelf.moreActions', { title: name })} items={menu} />
+              </li>
             );
           })}
-        </div>
+        </ul>
       </section>
-
-      {isCreator && (
-        <>
-          <hr className="session-divider" />
-          <section className="db-section">
-            <div className="session-section-label t-error">
-              {t('clubs.dangerZone')}
-            </div>
-            {!confirmDelete ? (
-              <button className="btn-danger btn--sm" onClick={() => setConfirmDelete(true)}>{t('clubs.deleteClub')}</button>
-            ) : (
-              <div className="bp-actions">
-                <span className="clubs-empty-text">{t('clubs.deleteClubConfirm')}</span>
-                <button className="btn-danger btn--sm" onClick={handleDelete}>{t('clubs.confirmDeleteYes')}</button>
-                <button className="btn-text" onClick={() => setConfirmDelete(false)}>{t('clubs.cancel')}</button>
-              </div>
-            )}
-          </section>
-        </>
-      )}
 
       {/* v0.43: page-share modal (public clubs only — button is gated above) */}
       {shareOpen && (

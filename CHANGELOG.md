@@ -9,6 +9,84 @@ Moved here from README.md on 2026-10-12 (code-health spike, item O1). Entries ar
 
 ---
 
+# v0.79.1 — Book clubs fixed; DataContext split into domains; Paddle webhook (2026-12-15)
+
+**Reader-facing** (the book clubs part): `releases.js` v0.79.1.
+**Run the migration before or right after deploying:** `npm run push:db` (`20261215120000_club_triggers_fix.sql`). Until it
+runs, clubs stay broken; the app now says so instead of listing a club that can't be opened.
+
+## Book clubs: everything that adds a member, question, reply or poll was failing
+Reported as: create a club, get "Club not found", and see it in the list anyway.
+- **Root cause.** The notification triggers on four tables named columns those tables don't have: `NEW.added_by` on
+  `book_club_members`, `NEW.question` (and an unjoined alias) on `session_questions`, `question` on `session_comments`, and
+  `NEW.status` on `club_polls`. A trigger that raises rolls back the row it fired for. `join_public_club()`,
+  `approve_join_request()` and `promote_from_waitlist()` also wrote the missing `added_by`. So creating a club left one with no
+  members, and joining, asking, replying and polling were refused. Already in the schema snapshot of 2026-08-06.
+- **Why it stayed hidden.** `createClub` ignored the membership error, and the discussion and poll forms did nothing on failure.
+- **Migration.** Adds `book_club_members.added_by`; rewrites the four functions, each of which now logs a warning rather than
+  undoing the action if a notification fails; adds creators back to the clubs they couldn't open. Idempotent.
+- **App.** `createClub` takes the club back and reports the failure. Failed comments, questions and polls show a message. A club
+  that fails to load says so and offers a retry, apart from "not found".
+- **Emails.** Club and session links used the old `#hash` addresses, which open the home page. Now `/clubs/:id` and `/sessions/:id`.
+- A session's last day now counts as the current session on the club page, as it already did on the session's own label.
+
+**Checked** by replaying every migration into a scratch Postgres 16 and running each action under RLS as three readers, before
+(all refused) and after. `plpgsql_check` over every function finds no other real error. `npx supabase db lint` runs the same
+check on the live database; worth doing after any change to a function.
+
+## Book clubs: pages
+- **Book Clubs** uses the shelf pieces: actions beside the title, clubs as rows in one surface. Each row shows what the club is
+  reading (or read last, or reads next), its members and whether you run it. Active clubs first. `useClubSummaries()` is shared
+  with the Dashboard widget.
+- **A club's page:** one primary action (New session); replace link, leave and delete are in the menu. The full-width red Delete
+  button and "Danger zone" are gone. Members are rows with their actions in a menu.
+
+## DataContext split (code-health Sprint 4, L1/L2)
+`DataContext.jsx` goes from 3,613 to 179 lines and only wires domains together. The why, and the rules for changing it,
+are in [ARCHITECTURE: The data provider](docs/reference/ARCHITECTURE.md#the-data-provider).
+- `contexts/data/`: state shape, loading, caches, saving preferences.
+- `contexts/domains/`: `notices`, `catalog`, `shelves`, `accomplishments`, `memories`, `reading`, `imports`, `categories`,
+  `profile`, `plans`, `vault` (callbacks moved verbatim into hooks, called in the original order), plus `lists` and `clubs`
+  (rewritten as factories over pure state transitions).
+- `lib/api/listsApi.js`, `clubsApi.js`: every Supabase request and row mapping for those two. `hooks/useLists.js` and
+  `useClubs.js` are what views import; 18 views and components moved to them. `bookRowToClient` is in `lib/book/bookRow.js`.
+- `useData()` exposes exactly the same names.
+
+**Where it came from.** Written on `sprint4-domains` (2026-10-13/14) and never merged, though later notes called it v0.72.6.
+This is that work on top of v0.79, with what `main` gained since ported into the new modules: `progress_updated_at` and its
+two-step column fallback, `addedToShelfAt`, the reader's calendar day, and the version from `data/version.js`.
+**Left behind on purpose:** Sprint 4's split of Dashboard and Profile. Both pages were redesigned in v0.77 and v0.78, so it
+needs redoing against the new ones.
+
+**How it was checked.** `tests/data-provider.test.jsx` was re-recorded against the *unsplit* v0.79 provider first, and grew
+from 91 cases to 196: the exposed names, both missing-column fallbacks, the calendar day, and every Anthology and club action
+when it succeeds, is refused, and runs signed out. All 196 match after the split. A line comparison of old and new code
+differs only in imports, wiring and dependency lists. 30 pages as a guest and signed in, and 5 write actions, gave the same
+text, pixels and requests as `main` in Chrome with a stubbed backend.
+
+## Paddle webhook
+- Quotes or spaces pasted around `PADDLE_WEBHOOK_SECRET` in Netlify no longer break every signature.
+- A failed signature logs why: whether the secret looks like a Paddle one, its length and last four characters, the
+  signature's age, and the body size. The full secret is never logged.
+- The setup notes in `paddle-webhook.js` and `paddle.js` name the **www** host. The bare domain redirects, and Paddle counts
+  a redirect as a failed delivery.
+
+## Docs and tests
+- `ARCHITECTURE.md`: new data provider section; the data model now covers everything through v0.79 (it stopped around
+  v0.42); server functions and scheduled jobs listed. Corrected: clubs have a public directory, join links are `/join/:token`,
+  and categorization runs nightly instead of from a button.
+- The Sprint 3 entry below was still headed "Unreleased"; it shipped as v0.72.5.
+- `tests/domains.test.js` (23 tests), seven webhook handler tests. Dev only: `jsdom`, `@testing-library/react`, `@testing-library/dom`.
+- `.gitattributes` keeps snapshot files in LF, so they match on Windows.
+
+## Verify
+- `npm run push:db`, then `npm run verify`.
+- Open the club that said "not found". Create a club, open it, start a session, ask a question, start a poll. Join it from another account by link.
+- Signed in: finish a book, log progress, add to and remove from an Anthology, open a club session and comment. Reload: it's all still there.
+- Paddle → Notifications → resend a recent event: it returns 200.
+
+---
+
 # v0.79 — Navigation, design audit and a lighter bundle (2026-12-08)
 
 ## Navigation
@@ -378,7 +456,7 @@ onboarding shows the kept book → finish → back on the book page with it on t
 
 ---
 
-# Unreleased — Sprint 3: structure and the maths in code
+# v0.72.5 — Structure and the maths in code: Sprint 3 (2026-10-13)
 
 Sprint 3 of the 2026-10-12 code-health spike (§3). Internal: no reader-facing behaviour changes, so no
 `releases.js` entry. Every refactored formula is compared against a frozen copy of the v0.72.4 code

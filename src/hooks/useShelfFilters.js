@@ -144,7 +144,7 @@ export function useShelfFilters(books, { genresByBookId, getCategoriesForBook, s
   // which is unusable.
   //
   // Gender uses agChecked, NOT ag. `ag` collapses 'unknown' and never-checked
-  // into undefined (bookRowToClient in DataContext.jsx), so a shelf where the
+  // into undefined (bookRowToClient in lib/book/bookRow.js), so a shelf where the
   // Oracle honestly answered "no reliable signal" for 700 books would look
   // identical to one it has never seen. agChecked reads
   // author_gender_checked_at, which is stamped either way.
