@@ -1,5 +1,5594 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`Anthologies and clubs: is refused > addBookToList 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "insert",
+          {
+            "book_id": "b-reb",
+            "list_id": "l1",
+            "position": 1,
+          },
+        ],
+      ],
+      "table": "list_items",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > addBookToList: uncatalogued 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > addQuestion 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "insert",
+          {
+            "body": "Why?",
+            "club_id": "c1",
+            "created_by": "u1",
+            "position": 2,
+            "session_id": "s1",
+          },
+        ],
+        [
+          "select",
+        ],
+        [
+          "single",
+        ],
+      ],
+      "table": "session_questions",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: addQuestion failed",
+  ],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: is refused > approveJoinRequest 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_request_id": "q1",
+      },
+      "ops": [],
+      "rpc": "approve_join_request",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: approveJoinRequest failed",
+  ],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: is refused > castVote 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_option_id": "o1",
+        "p_poll_id": "p1",
+      },
+      "ops": [],
+      "rpc": "cast_vote",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: castVote failed",
+  ],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: is refused > closePoll 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "closed": true,
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "p1",
+        ],
+      ],
+      "table": "club_polls",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > createClub 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "insert",
+          {
+            "description": "D",
+            "join_mode": "approval",
+            "max_members": 8,
+            "name": "N",
+            "visibility": "public",
+          },
+        ],
+        [
+          "select",
+        ],
+        [
+          "single",
+        ],
+      ],
+      "table": "book_clubs",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: createClub failed",
+  ],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: is refused > createList 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "insert",
+          {
+            "description": "Leaves",
+            "is_public": false,
+            "title": "Autumn",
+            "user_id": "u1",
+          },
+        ],
+        [
+          "select",
+          "*",
+        ],
+        [
+          "single",
+        ],
+      ],
+      "table": "lists",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: is refused > createPoll 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "insert",
+          {
+            "closes_at": null,
+            "club_id": "c1",
+            "is_oracle_pick": true,
+            "question": "Next?",
+          },
+        ],
+        [
+          "select",
+        ],
+        [
+          "single",
+        ],
+      ],
+      "table": "club_polls",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: createPoll failed",
+  ],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: is refused > deleteClub 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "id",
+          "c1",
+        ],
+      ],
+      "table": "book_clubs",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: {"code":"42501","message":"refused"}",
+  ],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > deleteComment 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "id",
+          "m1",
+        ],
+      ],
+      "table": "session_comments",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: deleteComment failed",
+  ],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > deleteList 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "id",
+          "l1",
+        ],
+        [
+          "eq",
+          "user_id",
+          "u1",
+        ],
+      ],
+      "table": "lists",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [],
+  "logs": [
+    "error: {"code":"42501","message":"refused"}",
+  ],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > deletePoll 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "id",
+          "p1",
+        ],
+      ],
+      "table": "club_polls",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > deleteQuestion 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "id",
+          "k1",
+        ],
+      ],
+      "table": "session_questions",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > editComment 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "body": "Edited",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "m1",
+        ],
+        [
+          "eq",
+          "created_by",
+          "u1",
+        ],
+      ],
+      "table": "session_comments",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: editComment failed",
+  ],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > fetchClubJoinRequests 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "select",
+          "id, user_id, status, created_at, profile:profiles(display_name, username, avatar_url)",
+        ],
+        [
+          "eq",
+          "club_id",
+          "c1",
+        ],
+        [
+          "in",
+          "status",
+          [
+            "pending_approval",
+            "waitlisted",
+          ],
+        ],
+        [
+          "order",
+          "created_at",
+          {
+            "ascending": true,
+          },
+        ],
+      ],
+      "table": "club_join_requests",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: fetchClubJoinRequests failed",
+  ],
+  "result": [],
+}
+`;
+
+exports[`Anthologies and clubs: is refused > fetchFollowedLists 1`] = `
+{
+  "calls": [
+    {
+      "args": undefined,
+      "ops": [],
+      "rpc": "get_followed_lists",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: get_followed_lists failed",
+  ],
+  "result": [],
+}
+`;
+
+exports[`Anthologies and clubs: is refused > followList 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_list_id": "l9",
+      },
+      "ops": [],
+      "rpc": "follow_list",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: followList failed",
+  ],
+  "result": false,
+}
+`;
+
+exports[`Anthologies and clubs: is refused > joinPublicClub 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_club_id": "c2",
+      },
+      "ops": [],
+      "rpc": "join_public_club",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: joinPublicClub failed",
+  ],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: is refused > leaveClub 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "club_id",
+          "c1",
+        ],
+        [
+          "eq",
+          "user_id",
+          "u1",
+        ],
+      ],
+      "table": "book_club_members",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: {"code":"42501","message":"refused"}",
+  ],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > markListSeen 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_list_id": "l9",
+      },
+      "ops": [],
+      "rpc": "mark_list_seen",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > postComment 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "insert",
+          {
+            "body": "Hello",
+            "club_id": "c1",
+            "created_by": "u1",
+            "parent_id": null,
+            "question_id": null,
+            "session_id": "s1",
+          },
+        ],
+        [
+          "select",
+        ],
+        [
+          "single",
+        ],
+      ],
+      "table": "session_comments",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: postComment failed",
+  ],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: is refused > postComment: blank 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: is refused > regenerateJoinToken 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_club_id": "c1",
+      },
+      "ops": [],
+      "rpc": "regenerate_join_token",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: is refused > rejectJoinRequest 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_request_id": "q1",
+      },
+      "ops": [],
+      "rpc": "reject_join_request",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: rejectJoinRequest failed",
+  ],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: is refused > removeBookFromList 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "list_id",
+          "l1",
+        ],
+        [
+          "eq",
+          "book_id",
+          "b-dra",
+        ],
+      ],
+      "table": "list_items",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: {"code":"42501","message":"refused"}",
+  ],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > searchPublicClubs 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_genre_ids": null,
+        "p_moods": null,
+        "p_open_only": false,
+        "p_query": "night",
+        "p_sort": "activity",
+      },
+      "ops": [],
+      "rpc": "search_public_clubs",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: searchPublicClubs failed",
+  ],
+  "result": [],
+}
+`;
+
+exports[`Anthologies and clubs: is refused > searchPublicLists 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_genre_ids": null,
+        "p_moods": null,
+        "p_query": "goth",
+        "p_sort": "followers",
+      },
+      "ops": [],
+      "rpc": "search_public_lists",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: searchPublicLists failed",
+  ],
+  "result": [],
+}
+`;
+
+exports[`Anthologies and clubs: is refused > setListGenres 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "list_id",
+          "l1",
+        ],
+      ],
+      "table": "list_genres",
+    },
+    {
+      "ops": [
+        [
+          "insert",
+          [
+            {
+              "genre_id": "g1",
+              "list_id": "l1",
+            },
+            {
+              "genre_id": "g2",
+              "list_id": "l1",
+            },
+          ],
+        ],
+      ],
+      "table": "list_genres",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: setListGenres failed",
+  ],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > setListMoods 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "list_id",
+          "l1",
+        ],
+      ],
+      "table": "list_moods",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: {"code":"42501","message":"refused"}",
+  ],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > unfollowList 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_list_id": "l9",
+      },
+      "ops": [],
+      "rpc": "unfollow_list",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: unfollowList failed",
+  ],
+  "result": false,
+}
+`;
+
+exports[`Anthologies and clubs: is refused > updateClub 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "max_members": 5,
+            "name": "Renamed",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "c1",
+        ],
+      ],
+      "table": "book_clubs",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "maxMembers": 5,
+      "name": "Renamed",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: {"code":"42501","message":"refused"}",
+  ],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: is refused > updateList 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "isPublic": true,
+            "title": "New",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "l1",
+        ],
+        [
+          "eq",
+          "user_id",
+          "u1",
+        ],
+      ],
+      "table": "lists",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [
+    "error: updateList failed:",
+  ],
+  "result": {
+    "error": {
+      "code": "42501",
+      "message": "refused",
+    },
+  },
+}
+`;
+
+exports[`Anthologies and clubs: signed out > addBookToList 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > addBookToList: uncatalogued 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > addQuestion 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: signed out > approveJoinRequest 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: signed out > castVote 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: signed out > closePoll 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > createClub 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: signed out > createList 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: signed out > createPoll 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: signed out > deleteClub 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > deleteComment 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > deleteList 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > deletePoll 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > deleteQuestion 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > editComment 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > fetchClubJoinRequests 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": [],
+}
+`;
+
+exports[`Anthologies and clubs: signed out > fetchFollowedLists 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": [],
+}
+`;
+
+exports[`Anthologies and clubs: signed out > followList 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": false,
+}
+`;
+
+exports[`Anthologies and clubs: signed out > joinPublicClub 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: signed out > leaveClub 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > markListSeen 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > postComment 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: signed out > postComment: blank 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: signed out > regenerateJoinToken 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: signed out > rejectJoinRequest 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: signed out > removeBookFromList 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > searchPublicClubs 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_genre_ids": null,
+        "p_moods": null,
+        "p_open_only": false,
+        "p_query": "night",
+        "p_sort": "activity",
+      },
+      "ops": [],
+      "rpc": "search_public_clubs",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": [],
+}
+`;
+
+exports[`Anthologies and clubs: signed out > searchPublicLists 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_genre_ids": null,
+        "p_moods": null,
+        "p_query": "goth",
+        "p_sort": "followers",
+      },
+      "ops": [],
+      "rpc": "search_public_lists",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": [],
+}
+`;
+
+exports[`Anthologies and clubs: signed out > setListGenres 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > setListMoods 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > unfollowList 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": false,
+}
+`;
+
+exports[`Anthologies and clubs: signed out > updateClub 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: signed out > updateList 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": {
+    "error": {
+      "message": "signed_out",
+    },
+  },
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > addBookToList 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "insert",
+          {
+            "book_id": "b-reb",
+            "list_id": "l1",
+            "position": 1,
+          },
+        ],
+      ],
+      "table": "list_items",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+        {
+          "_listPos": 1,
+          "a": "Daphne du Maurier",
+          "bookId": "b-reb",
+          "c": 3,
+          "g": "Gothic",
+          "p": 4,
+          "pp": 300,
+          "t": "Rebecca",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > addBookToList: uncatalogued 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > addQuestion 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "insert",
+          {
+            "body": "Why?",
+            "club_id": "c1",
+            "created_by": "u1",
+            "position": 2,
+            "session_id": "s1",
+          },
+        ],
+        [
+          "select",
+        ],
+        [
+          "single",
+        ],
+      ],
+      "table": "session_questions",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": {
+    "created_at": "2026-10-13",
+    "id": "new",
+    "join_token": "t",
+    "name": "N",
+    "title": "Autumn",
+  },
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > approveJoinRequest 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_request_id": "q1",
+      },
+      "ops": [],
+      "rpc": "approve_join_request",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "approved",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > castVote 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_option_id": "o1",
+        "p_poll_id": "p1",
+      },
+      "ops": [],
+      "rpc": "cast_vote",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": [],
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > closePoll 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "closed": true,
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "p1",
+        ],
+      ],
+      "table": "club_polls",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > createClub 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "insert",
+          {
+            "description": "D",
+            "join_mode": "approval",
+            "max_members": 8,
+            "name": "N",
+            "visibility": "public",
+          },
+        ],
+        [
+          "select",
+        ],
+        [
+          "single",
+        ],
+      ],
+      "table": "book_clubs",
+    },
+    {
+      "ops": [
+        [
+          "insert",
+          {
+            "club_id": "new",
+            "role": "admin",
+            "user_id": "u1",
+          },
+        ],
+      ],
+      "table": "book_club_members",
+    },
+    {
+      "ops": [
+        [
+          "insert",
+          [
+            {
+              "club_id": "new",
+              "genre_id": "g1",
+            },
+          ],
+        ],
+      ],
+      "table": "book_club_genres",
+    },
+    {
+      "ops": [
+        [
+          "insert",
+          [
+            {
+              "club_id": "new",
+              "mood": "cozy",
+            },
+          ],
+        ],
+      ],
+      "table": "book_club_moods",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "callerRole": "admin",
+      "createdAt": "2026-10-13",
+      "createdBy": undefined,
+      "description": undefined,
+      "id": "new",
+      "joinMode": undefined,
+      "joinToken": "t",
+      "maxMembers": undefined,
+      "name": "N",
+      "visibility": undefined,
+    },
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": {
+    "callerRole": "admin",
+    "createdAt": "2026-10-13",
+    "createdBy": undefined,
+    "description": undefined,
+    "id": "new",
+    "joinMode": undefined,
+    "joinToken": "t",
+    "maxMembers": undefined,
+    "name": "N",
+    "visibility": undefined,
+  },
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > createList 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "insert",
+          {
+            "description": "Leaves",
+            "is_public": false,
+            "title": "Autumn",
+            "user_id": "u1",
+          },
+        ],
+        [
+          "select",
+          "*",
+        ],
+        [
+          "single",
+        ],
+      ],
+      "table": "lists",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [],
+      "created_at": "2026-10-13",
+      "id": "new",
+      "join_token": "t",
+      "name": "N",
+      "title": "Autumn",
+    },
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": {
+    "books": [],
+    "created_at": "2026-10-13",
+    "id": "new",
+    "join_token": "t",
+    "name": "N",
+    "title": "Autumn",
+  },
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > createPoll 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "insert",
+          {
+            "closes_at": null,
+            "club_id": "c1",
+            "is_oracle_pick": true,
+            "question": "Next?",
+          },
+        ],
+        [
+          "select",
+        ],
+        [
+          "single",
+        ],
+      ],
+      "table": "club_polls",
+    },
+    {
+      "ops": [
+        [
+          "insert",
+          [
+            {
+              "book_author": null,
+              "book_id": "b-dra",
+              "cover_url": null,
+              "label": "Dracula",
+              "poll_id": "new",
+              "position": 0,
+            },
+            {
+              "book_author": null,
+              "book_id": null,
+              "cover_url": null,
+              "label": "Rebecca",
+              "poll_id": "new",
+              "position": 1,
+            },
+          ],
+        ],
+      ],
+      "table": "poll_options",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": {
+    "created_at": "2026-10-13",
+    "id": "new",
+    "join_token": "t",
+    "name": "N",
+    "title": "Autumn",
+  },
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > deleteClub 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "id",
+          "c1",
+        ],
+      ],
+      "table": "book_clubs",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > deleteComment 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "id",
+          "m1",
+        ],
+      ],
+      "table": "session_comments",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > deleteList 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "id",
+          "l1",
+        ],
+        [
+          "eq",
+          "user_id",
+          "u1",
+        ],
+      ],
+      "table": "lists",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > deletePoll 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "id",
+          "p1",
+        ],
+      ],
+      "table": "club_polls",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > deleteQuestion 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "id",
+          "k1",
+        ],
+      ],
+      "table": "session_questions",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > editComment 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "body": "Edited",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "m1",
+        ],
+        [
+          "eq",
+          "created_by",
+          "u1",
+        ],
+      ],
+      "table": "session_comments",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > fetchClubJoinRequests 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "select",
+          "id, user_id, status, created_at, profile:profiles(display_name, username, avatar_url)",
+        ],
+        [
+          "eq",
+          "club_id",
+          "c1",
+        ],
+        [
+          "in",
+          "status",
+          [
+            "pending_approval",
+            "waitlisted",
+          ],
+        ],
+        [
+          "order",
+          "created_at",
+          {
+            "ascending": true,
+          },
+        ],
+      ],
+      "table": "club_join_requests",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": [],
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > fetchFollowedLists 1`] = `
+{
+  "calls": [
+    {
+      "args": undefined,
+      "ops": [],
+      "rpc": "get_followed_lists",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": [],
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > followList 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_list_id": "l9",
+      },
+      "ops": [],
+      "rpc": "follow_list",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": true,
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > joinPublicClub 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_club_id": "c2",
+      },
+      "ops": [],
+      "rpc": "join_public_club",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "pending_approval",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > leaveClub 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "club_id",
+          "c1",
+        ],
+        [
+          "eq",
+          "user_id",
+          "u1",
+        ],
+      ],
+      "table": "book_club_members",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > markListSeen 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_list_id": "l9",
+      },
+      "ops": [],
+      "rpc": "mark_list_seen",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > postComment 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "insert",
+          {
+            "body": "Hello",
+            "club_id": "c1",
+            "created_by": "u1",
+            "parent_id": null,
+            "question_id": null,
+            "session_id": "s1",
+          },
+        ],
+        [
+          "select",
+        ],
+        [
+          "single",
+        ],
+      ],
+      "table": "session_comments",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": {
+    "created_at": "2026-10-13",
+    "id": "new",
+    "join_token": "t",
+    "name": "N",
+    "title": "Autumn",
+  },
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > postComment: blank 1`] = `
+{
+  "calls": [],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": null,
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > regenerateJoinToken 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_club_id": "c1",
+      },
+      "ops": [],
+      "rpc": "regenerate_join_token",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "fresh",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "fresh",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > rejectJoinRequest 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_request_id": "q1",
+      },
+      "ops": [],
+      "rpc": "reject_join_request",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "approved",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > removeBookFromList 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "list_id",
+          "l1",
+        ],
+        [
+          "eq",
+          "book_id",
+          "b-dra",
+        ],
+      ],
+      "table": "list_items",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > searchPublicClubs 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_genre_ids": null,
+        "p_moods": null,
+        "p_open_only": false,
+        "p_query": "night",
+        "p_sort": "activity",
+      },
+      "ops": [],
+      "rpc": "search_public_clubs",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": [],
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > searchPublicLists 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_genre_ids": null,
+        "p_moods": null,
+        "p_query": "goth",
+        "p_sort": "followers",
+      },
+      "ops": [],
+      "rpc": "search_public_lists",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": [],
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > setListGenres 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "list_id",
+          "l1",
+        ],
+      ],
+      "table": "list_genres",
+    },
+    {
+      "ops": [
+        [
+          "insert",
+          [
+            {
+              "genre_id": "g1",
+              "list_id": "l1",
+            },
+            {
+              "genre_id": "g2",
+              "list_id": "l1",
+            },
+          ],
+        ],
+      ],
+      "table": "list_genres",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [
+        "g1",
+        "g2",
+      ],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > setListMoods 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "delete",
+        ],
+        [
+          "eq",
+          "list_id",
+          "l1",
+        ],
+      ],
+      "table": "list_moods",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > unfollowList 1`] = `
+{
+  "calls": [
+    {
+      "args": {
+        "p_list_id": "l9",
+      },
+      "ops": [],
+      "rpc": "unfollow_list",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": true,
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > updateClub 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "max_members": 5,
+            "name": "Renamed",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "c1",
+        ],
+      ],
+      "table": "book_clubs",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "maxMembers": 5,
+      "name": "Renamed",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": false,
+      "moods": [],
+      "title": "Gothic",
+    },
+  ],
+  "logs": [],
+  "result": "<undefined>",
+}
+`;
+
+exports[`Anthologies and clubs: succeeds > updateList 1`] = `
+{
+  "calls": [
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "isPublic": true,
+            "title": "New",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "l1",
+        ],
+        [
+          "eq",
+          "user_id",
+          "u1",
+        ],
+      ],
+      "table": "lists",
+    },
+    {
+      "ops": [
+        [
+          "update",
+          {
+            "favorite_genres": [],
+            "preferences": {
+              "coachmarksSeen": [],
+              "currentMood": [],
+              "dashboardLayout": null,
+              "displayTitle": null,
+              "favoriteGenres": [],
+              "feedScope": "both",
+              "goal": undefined,
+              "goodreadsImported": undefined,
+              "lastSeenVersion": "0.1.0",
+              "levelNudgeDismissed": 0,
+              "onboarded": true,
+              "oracleMode": "wishlist",
+              "readNext": [],
+              "readingGoalCount": 10,
+              "readingLevel": 3,
+              "shelfSortMode": "recent",
+            },
+            "updated_at": "2026-10-13T15:00:00.000Z",
+          },
+        ],
+        [
+          "eq",
+          "id",
+          "u1",
+        ],
+      ],
+      "table": "profiles",
+    },
+  ],
+  "clubs": [
+    {
+      "description": "",
+      "id": "c1",
+      "joinToken": "old",
+      "name": "Night Readers",
+      "role": "admin",
+    },
+  ],
+  "lists": [
+    {
+      "books": [
+        {
+          "_listPos": 0,
+          "a": "Bram Stoker",
+          "bookId": "b-dra",
+          "c": 3,
+          "g": "Horror",
+          "p": 3,
+          "pp": 300,
+          "t": "Dracula",
+        },
+      ],
+      "description": "",
+      "genreIds": [],
+      "id": "l1",
+      "isPublic": true,
+      "moods": [],
+      "title": "New",
+    },
+  ],
+  "logs": [],
+  "result": {
+    "error": null,
+  },
+}
+`;
+
 exports[`guest actions > addCategoryToBook 1`] = `
 {
   "calls": [],
@@ -1663,7 +7252,7 @@ exports[`guest actions > profile setters 1`] = `
     ],
     "editionsByBookId": {},
     "genresByBookId": {},
-    "lastSeenVersion": "v0.72.4",
+    "lastSeenVersion": "v-test",
     "library": [
       {
         "a": "Octavia E. Butler",
@@ -2195,6 +7784,7 @@ exports[`guest actions > runGoodreadsImport 1`] = `
       },
       {
         "a": "A. S. Byatt",
+        "addedToShelfAt": "2026-10-13T15:00:00.000Z",
         "pp": 300,
         "startedAt": "2026-10-13",
         "t": "Possession",
@@ -2736,7 +8326,7 @@ exports[`guest actions > setOnboarded(false) then true 1`] = `
     "dashboardLayout": null,
     "editionsByBookId": {},
     "genresByBookId": {},
-    "lastSeenVersion": "v0.72.4",
+    "lastSeenVersion": "v-test",
     "library": [
       {
         "a": "Octavia E. Butler",
@@ -2898,6 +8488,7 @@ exports[`guest actions > startReading 1`] = `
       },
       {
         "a": "Daphne du Maurier",
+        "addedToShelfAt": "2026-10-13T15:00:00.000Z",
         "bookId": "b-reb",
         "c": 3,
         "g": "Gothic",
@@ -3067,6 +8658,7 @@ exports[`guest actions > updateListeningProgress 1`] = `
         "pagesRead": 40,
         "pp": 300,
         "progressMinutes": 93,
+        "progressUpdatedAt": "2026-10-13T15:00:00.000Z",
         "startedAt": "2026-10-01",
         "t": "Dracula",
       },
@@ -3308,6 +8900,7 @@ exports[`guest actions > updateReadingProgress with a page-count override 1`] = 
         "p": 3,
         "pagesRead": 120,
         "pp": 300,
+        "progressUpdatedAt": "2026-10-13T15:00:00.000Z",
         "startedAt": "2026-10-01",
         "t": "Dracula",
         "userPageCount": 410,
@@ -3389,6 +8982,7 @@ exports[`guest actions > updateReadingProgress without override 1`] = `
         "p": 3,
         "pagesRead": 55,
         "pp": 300,
+        "progressUpdatedAt": "2026-10-13T15:00:00.000Z",
         "startedAt": "2026-10-01",
         "t": "Dracula",
       },
@@ -6779,7 +12373,7 @@ exports[`loading > signed in, a shelf query fails: falls back to localStorage an
       "ops": [
         [
           "select",
-          "started_at, pages_read, user_page_count, progress_minutes, book:books(*, position_in_series, series:series(*))",
+          "started_at, created_at, pages_read, user_page_count, progress_minutes, progress_updated_at, book:books(*, position_in_series, series:series(*))",
         ],
         [
           "eq",
@@ -7300,7 +12894,7 @@ exports[`loading > signed in, fresh: every table is read and mapped into state 1
       "ops": [
         [
           "select",
-          "started_at, pages_read, user_page_count, progress_minutes, book:books(*, position_in_series, series:series(*))",
+          "started_at, created_at, pages_read, user_page_count, progress_minutes, progress_updated_at, book:books(*, position_in_series, series:series(*))",
         ],
         [
           "eq",
@@ -7574,6 +13168,7 @@ exports[`loading > signed in, fresh: every table is read and mapped into state 1
     "currentlyReading": [
       {
         "a": "Bram Stoker",
+        "addedToShelfAt": null,
         "ag": undefined,
         "agChecked": false,
         "bookId": "b-dra",
@@ -7591,6 +13186,7 @@ exports[`loading > signed in, fresh: every table is read and mapped into state 1
         "pagesRead": 40,
         "pp": undefined,
         "progressMinutes": null,
+        "progressUpdatedAt": null,
         "s": {
           "fromHardcover": false,
           "fromOpenLibrary": false,
@@ -10368,7 +15964,7 @@ exports[`signed-in actions > profile setters 1`] = `
               "feedScope": "both",
               "goal": "explore",
               "goodreadsImported": undefined,
-              "lastSeenVersion": "v0.72.4",
+              "lastSeenVersion": "v-test",
               "levelNudgeDismissed": 0,
               "onboarded": true,
               "oracleMode": "vault",
@@ -10429,7 +16025,7 @@ exports[`signed-in actions > profile setters 1`] = `
         },
       ],
     },
-    "lastSeenVersion": "v0.72.4",
+    "lastSeenVersion": "v-test",
     "library": [
       {
         "a": "Octavia E. Butler",
@@ -11462,6 +17058,7 @@ exports[`signed-in actions > runGoodreadsImport 1`] = `
       },
       {
         "a": "A. S. Byatt",
+        "addedToShelfAt": "2026-10-13T15:00:00.000Z",
         "bookId": "bk:Possession",
         "pp": 300,
         "startedAt": "2026-10-13",
@@ -12194,7 +17791,7 @@ exports[`signed-in actions > setOnboarded(false) then true 1`] = `
               "feedScope": "both",
               "goal": undefined,
               "goodreadsImported": undefined,
-              "lastSeenVersion": "v0.72.4",
+              "lastSeenVersion": "v-test",
               "levelNudgeDismissed": 0,
               "onboarded": true,
               "oracleMode": "wishlist",
@@ -12248,7 +17845,7 @@ exports[`signed-in actions > setOnboarded(false) then true 1`] = `
         },
       ],
     },
-    "lastSeenVersion": "v0.72.4",
+    "lastSeenVersion": "v-test",
     "library": [
       {
         "a": "Octavia E. Butler",
@@ -12444,6 +18041,7 @@ exports[`signed-in actions > startReading 1`] = `
       },
       {
         "a": "Daphne du Maurier",
+        "addedToShelfAt": "2026-10-13T15:00:00.000Z",
         "bookId": "b-reb",
         "c": 3,
         "g": "Gothic",
@@ -12660,6 +18258,7 @@ exports[`signed-in actions > updateListeningProgress 1`] = `
         "pagesRead": 40,
         "pp": 300,
         "progressMinutes": 93,
+        "progressUpdatedAt": "2026-10-13T15:00:00.000Z",
         "startedAt": "2026-10-01",
         "t": "Dracula",
       },
@@ -13055,6 +18654,7 @@ exports[`signed-in actions > updateReadingProgress with a page-count override 1`
         "p": 3,
         "pagesRead": 120,
         "pp": 300,
+        "progressUpdatedAt": "2026-10-13T15:00:00.000Z",
         "startedAt": "2026-10-01",
         "t": "Dracula",
         "userPageCount": 410,
@@ -13201,6 +18801,7 @@ exports[`signed-in actions > updateReadingProgress without override 1`] = `
         "p": 3,
         "pagesRead": 55,
         "pp": 300,
+        "progressUpdatedAt": "2026-10-13T15:00:00.000Z",
         "startedAt": "2026-10-01",
         "t": "Dracula",
       },
@@ -13649,4 +19250,211 @@ exports[`signed-in actions > upsertDiscoveredBook 1`] = `
   },
   "toast": null,
 }
+`;
+
+exports[`surface and v0.77 behaviour > loads currently_reading when the database lacks progress_updated_at 1`] = `
+{
+  "currentlyReading": [
+    {
+      "a": "Bram Stoker",
+      "addedToShelfAt": "2026-10-01T08:00:00Z",
+      "ag": undefined,
+      "agChecked": false,
+      "bookId": "b-dra",
+      "c": undefined,
+      "coverUrl": undefined,
+      "d": undefined,
+      "fy": undefined,
+      "g": undefined,
+      "goodreadsId": undefined,
+      "hardcoverId": undefined,
+      "isbn": undefined,
+      "language": undefined,
+      "originalLanguage": undefined,
+      "p": undefined,
+      "pagesRead": 40,
+      "pp": undefined,
+      "progressMinutes": null,
+      "progressUpdatedAt": null,
+      "s": undefined,
+      "source": undefined,
+      "startedAt": "2026-10-01",
+      "status": "unreviewed",
+      "t": "Dracula",
+      "userPageCount": null,
+      "verifiedAt": null,
+      "verifiedBy": null,
+      "verifiedSource": null,
+    },
+  ],
+  "logs": [
+    "warn: [schema] progress_updated_at is missing — falling back to the previous query shape. Apply the pending migration; until then this column reads as null.",
+  ],
+  "selects": [
+    [
+      "select",
+      "started_at, created_at, pages_read, user_page_count, progress_minutes, progress_updated_at, book:books(*, position_in_series, series:series(*))",
+    ],
+    [
+      "select",
+      "started_at, created_at, pages_read, user_page_count, progress_minutes, book:books(*, position_in_series, series:series(*))",
+    ],
+  ],
+}
+`;
+
+exports[`surface and v0.77 behaviour > loads currently_reading when the database lacks progress_updated_at and progress_minutes 1`] = `
+{
+  "currentlyReading": [
+    {
+      "a": "Bram Stoker",
+      "addedToShelfAt": "2026-10-01T08:00:00Z",
+      "ag": undefined,
+      "agChecked": false,
+      "bookId": "b-dra",
+      "c": undefined,
+      "coverUrl": undefined,
+      "d": undefined,
+      "fy": undefined,
+      "g": undefined,
+      "goodreadsId": undefined,
+      "hardcoverId": undefined,
+      "isbn": undefined,
+      "language": undefined,
+      "originalLanguage": undefined,
+      "p": undefined,
+      "pagesRead": 40,
+      "pp": undefined,
+      "progressMinutes": null,
+      "progressUpdatedAt": null,
+      "s": undefined,
+      "source": undefined,
+      "startedAt": "2026-10-01",
+      "status": "unreviewed",
+      "t": "Dracula",
+      "userPageCount": null,
+      "verifiedAt": null,
+      "verifiedBy": null,
+      "verifiedSource": null,
+    },
+  ],
+  "logs": [
+    "warn: [schema] progress_updated_at is missing — falling back to the previous query shape. Apply the pending migration; until then this column reads as null.",
+    "warn: [schema] progress_minutes is missing — falling back to the previous query shape. Apply the pending migration; until then this column reads as null.",
+  ],
+  "selects": [
+    [
+      "select",
+      "started_at, created_at, pages_read, user_page_count, progress_minutes, progress_updated_at, book:books(*, position_in_series, series:series(*))",
+    ],
+    [
+      "select",
+      "started_at, created_at, pages_read, user_page_count, progress_minutes, book:books(*, position_in_series, series:series(*))",
+    ],
+    [
+      "select",
+      "started_at, created_at, pages_read, user_page_count, book:books(*, position_in_series, series:series(*))",
+    ],
+  ],
+}
+`;
+
+exports[`surface and v0.77 behaviour > useData() exposes exactly these names 1`] = `
+[
+  "accomplishments",
+  "accomplishmentsBackfilling",
+  "addBookToList",
+  "addCategoryToBook",
+  "addQuestion",
+  "addReadingMemory",
+  "addToReadNext",
+  "addToWishlist",
+  "approveJoinRequest",
+  "bulkAddToLibrary",
+  "bulkAddToWishlist",
+  "cacheBookFields",
+  "castVote",
+  "closePoll",
+  "clubs",
+  "coachmarksSeen",
+  "createClub",
+  "createList",
+  "createPoll",
+  "dataHydrated",
+  "deleteClub",
+  "deleteComment",
+  "deleteList",
+  "deletePlan",
+  "deletePoll",
+  "deleteQuestion",
+  "deleteReadingMemory",
+  "dismissCoachmark",
+  "dismissImportJob",
+  "dismissShareMoment",
+  "editComment",
+  "fetchClubJoinRequests",
+  "fetchFollowedLists",
+  "finishReading",
+  "followList",
+  "getCategoriesForBook",
+  "importGoodreads",
+  "importJob",
+  "joinPublicClub",
+  "lastSeenVersion",
+  "leaveClub",
+  "lists",
+  "loadVault",
+  "loading",
+  "markAsRead",
+  "markListSeen",
+  "markReleasesSeen",
+  "memoriesForBook",
+  "plans",
+  "postComment",
+  "regenerateJoinToken",
+  "rejectJoinRequest",
+  "removeBookFromList",
+  "removeCategoryFromBook",
+  "removeFromCurrentlyReading",
+  "removeFromLibrary",
+  "removeFromReadNext",
+  "removeFromWishlist",
+  "resetAll",
+  "runGoodreadsImport",
+  "saveReaderEdition",
+  "searchCategories",
+  "searchPublicClubs",
+  "searchPublicLists",
+  "seedWishlistIfNeeded",
+  "setBookGenres",
+  "setCurrentPlan",
+  "setDashboardLayout",
+  "setListGenres",
+  "setListMoods",
+  "setOnboarded",
+  "setOracleMode",
+  "setProfile",
+  "setReadingGoalCount",
+  "setShelfSortMode",
+  "shareAccomplishment",
+  "shareMoment",
+  "showShareMoment",
+  "showToast",
+  "startReading",
+  "state",
+  "toast",
+  "unfollowList",
+  "updateAvatar",
+  "updateClub",
+  "updateDisplayName",
+  "updateList",
+  "updateListeningProgress",
+  "updatePrivacyPrefs",
+  "updateReadBook",
+  "updateReadingProgress",
+  "updateUsername",
+  "upsertBookOnServer",
+  "upsertDiscoveredBook",
+  "vault",
+]
 `;

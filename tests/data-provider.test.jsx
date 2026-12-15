@@ -64,6 +64,9 @@ vi.mock('../src/contexts/AuthContext.jsx', () => ({
   useAuth: () => ({ user: auth.user, loading: auth.loading }),
 }));
 
+// Frozen, so a release bump does not rewrite these snapshots.
+vi.mock('../src/data/version', () => ({ CURRENT_VERSION: 'v-test' }));
+
 const { DataProvider, useData } = await import('../src/contexts/DataContext.jsx');
 
 // ── harness ─────────────────────────────────────────────────────────────────
@@ -208,6 +211,127 @@ describe('loading', () => {
     expect(snapshot()).toMatchSnapshot();
   });
 });
+
+// ── added 2026-12-15, before the split landed on v0.79 ──────────────────────
+// What the October recording did not cover: the exposed surface, the migration
+// fallbacks, the v0.77 progress fields, and the reader's calendar day.
+describe('surface and v0.77 behaviour', () => {
+  it('useData() exposes exactly these names', async () => {
+    await mount({ signedIn: false });
+    expect(Object.keys(api.current).sort()).toMatchSnapshot();
+  });
+
+  for (const [label, missing] of [
+    ['progress_updated_at', ['progress_updated_at']],
+    ['progress_updated_at and progress_minutes', ['progress_updated_at', 'progress_minutes']],
+  ]) {
+    it(`loads currently_reading when the database lacks ${label}`, async () => {
+      db.handler = (c) => {
+        if (c.table !== 'currently_reading') return undefined;
+        const cols = c.ops.find((o) => o[0] === 'select')?.[1] || '';
+        const lacking = missing.find((m) => cols.includes(m));
+        if (lacking) return { data: null, error: { code: '42703', message: `column currently_reading.${lacking} does not exist` } };
+        return { data: [{ started_at: '2026-10-01', created_at: '2026-10-01T08:00:00Z', pages_read: 40, book: { id: 'b-dra', title: 'Dracula', author: 'Bram Stoker' } }], error: null };
+      };
+      await mount({ signedIn: true, seed: null, viaCache: false });
+      expect({
+        currentlyReading: api.current.state.currentlyReading,
+        selects: db.calls.filter((c) => c.table === 'currently_reading').map((c) => c.ops[0]),
+        logs,
+      }).toMatchSnapshot();
+    });
+  }
+
+  it('maps progress_updated_at and created_at onto the open book', async () => {
+    db.handler = (c) => (c.table === 'currently_reading'
+      ? { data: [{ started_at: '2026-10-01', created_at: '2026-10-01T08:00:00Z', pages_read: 40, progress_minutes: 12, progress_updated_at: '2026-10-12T20:00:00Z', book: { id: 'b-dra', title: 'Dracula', author: 'Bram Stoker' } }], error: null }
+      : undefined);
+    await mount({ signedIn: true, seed: null, viaCache: false });
+    expect(api.current.state.currentlyReading[0]).toMatchObject({
+      progressMinutes: 12, progressUpdatedAt: '2026-10-12T20:00:00Z', addedToShelfAt: '2026-10-01T08:00:00Z',
+    });
+  });
+
+  it('logging the same page number does not make it the book in hand', async () => {
+    await mount({ signedIn: false });
+    await run((d) => d.updateReadingProgress(DRACULA, 40));
+    expect(api.current.state.currentlyReading[0].progressUpdatedAt).toBeUndefined();
+  });
+
+  // 02:00 UTC on the 13th is the evening of the 12th in Costa Rica. getDate()
+  // is stubbed so this holds in every time zone the tests run in.
+  it("stamps the reader's calendar day, not the UTC day", async () => {
+    vi.setSystemTime(new Date('2026-10-13T02:00:00Z'));
+    vi.spyOn(Date.prototype, 'getDate').mockReturnValue(12);
+    await mount({ signedIn: false });
+    await run((d) => d.markAsRead(PIRANESI));
+    await run((d) => d.startReading(REBECCA));
+    expect(api.current.state.library.find((b) => b.t === 'Piranesi').dateRead).toBe('2026-10-12');
+    expect(api.current.state.currentlyReading.find((b) => b.t === 'Rebecca').startedAt).toBe('2026-10-12');
+  });
+});
+
+// Anthologies and clubs, through the provider: every action when it succeeds,
+// when the server refuses, and signed out.
+const LIST = { id: 'l1', title: 'Gothic', description: '', isPublic: false, genreIds: [], moods: [], books: [{ ...DRACULA, _listPos: 0 }] };
+const CLUB = { id: 'c1', name: 'Night Readers', description: '', role: 'admin', joinToken: 'old' };
+const SOCIAL = {
+  createList: (d) => d.createList('Autumn', 'Leaves'),
+  updateList: (d) => d.updateList('l1', { title: 'New', isPublic: true }),
+  deleteList: (d) => d.deleteList('l1'),
+  addBookToList: (d) => d.addBookToList('l1', REBECCA),
+  'addBookToList: uncatalogued': (d) => d.addBookToList('l1', PIRANESI),
+  removeBookFromList: (d) => d.removeBookFromList('l1', 'b-dra'),
+  setListGenres: (d) => d.setListGenres('l1', ['g1', 'g1', 'g2']),
+  setListMoods: (d) => d.setListMoods('l1', ['cozy', 'not-a-mood']),
+  followList: (d) => d.followList('l9'),
+  unfollowList: (d) => d.unfollowList('l9'),
+  markListSeen: (d) => d.markListSeen('l9'),
+  fetchFollowedLists: (d) => d.fetchFollowedLists(),
+  searchPublicLists: (d) => d.searchPublicLists({ query: 'goth' }),
+  createClub: (d) => d.createClub({ name: 'N', description: 'D', genreIds: ['g1'], moods: ['cozy'], visibility: 'public', joinMode: 'approval', maxMembers: 8 }),
+  updateClub: (d) => d.updateClub('c1', { name: 'Renamed', maxMembers: 5 }),
+  deleteClub: (d) => d.deleteClub('c1'),
+  leaveClub: (d) => d.leaveClub('c1'),
+  regenerateJoinToken: (d) => d.regenerateJoinToken('c1'),
+  searchPublicClubs: (d) => d.searchPublicClubs({ query: 'night' }),
+  joinPublicClub: (d) => d.joinPublicClub('c2'),
+  fetchClubJoinRequests: (d) => d.fetchClubJoinRequests('c1'),
+  approveJoinRequest: (d) => d.approveJoinRequest('q1'),
+  rejectJoinRequest: (d) => d.rejectJoinRequest('q1'),
+  postComment: (d) => d.postComment({ sessionId: 's1', clubId: 'c1', body: ' Hello ' }),
+  'postComment: blank': (d) => d.postComment({ sessionId: 's1', clubId: 'c1', body: ' ' }),
+  deleteComment: (d) => d.deleteComment('m1'),
+  editComment: (d) => d.editComment('m1', ' Edited '),
+  addQuestion: (d) => d.addQuestion({ sessionId: 's1', clubId: 'c1', body: ' Why? ', position: 2 }),
+  deleteQuestion: (d) => d.deleteQuestion('k1'),
+  createPoll: (d) => d.createPoll({ clubId: 'c1', question: 'Next?', options: [{ label: 'Dracula', bookId: 'b-dra' }, { label: 'Rebecca' }], isOraclePick: true }),
+  castVote: (d) => d.castVote('p1', 'o1'),
+  closePoll: (d) => d.closePoll('p1'),
+  deletePoll: (d) => d.deletePoll('p1'),
+};
+for (const mode of ['succeeds', 'is refused', 'signed out']) {
+  describe(`Anthologies and clubs: ${mode}`, () => {
+    for (const [name, fn] of Object.entries(SOCIAL)) {
+      it(name, async () => {
+        await mount({ signedIn: mode !== 'signed out', seed: { ...BASE, lists: [LIST], clubs: [CLUB] } });
+        db.handler = (c) => {
+          if (mode === 'is refused') return { data: null, error: { code: '42501', message: 'refused' } };
+          if (c.rpc === 'regenerate_join_token') return { data: 'fresh', error: null };
+          if (c.rpc === 'join_public_club') return { data: { status: 'pending_approval' }, error: null };
+          if (c.rpc?.endsWith('join_request')) return { data: { status: 'approved' }, error: null };
+          if (c.rpc === 'follow_list') return { data: true, error: null };
+          if (c.ops.some((o) => o[0] === 'single')) return { data: { id: 'new', title: 'Autumn', name: 'N', created_at: '2026-10-13', join_token: 't' }, error: null };
+          return undefined;
+        };
+        let result;
+        try { result = await run(fn); } catch (e) { result = `threw: ${e.message}`; }
+        const { lists, clubs } = api.current.state;
+        expect({ result: result === undefined ? '<undefined>' : result, lists, clubs, logs, calls: db.calls }).toMatchSnapshot();
+      });
+    }
+  });
+}
 
 // ── actions, for a guest and for a signed-in reader ─────────────────────────
 const ACTIONS = {
