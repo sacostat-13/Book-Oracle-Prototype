@@ -193,7 +193,7 @@ Read Next has no table: it lives in `profiles.preferences`.
 | Table | Purpose |
 |---|---|
 | `book_clubs` | `visibility` (`private` / `public`), `join_mode` (`auto` / `approval`), `max_members`, and the `join_token` for invite links. |
-| `book_club_members` | Membership and role (`member` / `admin`). |
+| `book_club_members` | Membership and role (`member` / `admin`). `added_by` is null when the reader joined by themselves. |
 | `book_club_genres`, `book_club_moods` | Tags used by the directory. |
 | `club_join_requests` | Pending and waitlisted requests for public clubs. |
 | `book_club_sessions` | One book, a date range and admin notes. |
@@ -364,6 +364,12 @@ their `currently_reading` row for that book.
 **Discussion and polls.** `SessionDiscussion` and `ClubPolls` fetch and write through `useClubs()`;
 `CommentThread` only renders. An Oracle poll is an ordinary poll whose three options came from
 Claude, and the winner pre-fills the next session.
+
+**Notification triggers must never block what they announce.** They run inside the same
+transaction, so one that raises undoes the row it fired for. Until v0.79.1 four of them named
+columns that didn't exist, and nobody could create or join a club, ask a question or start a
+poll. Each now catches its own errors and logs a warning. Postgres doesn't check column names in
+a function until it runs: after changing one, run `npx supabase db lint`.
 
 **Multiple Passages.** `state.plans` holds them all; `state.currentPlan` is the newest, kept for
 older callers.

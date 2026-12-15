@@ -33,6 +33,7 @@ import CoverThumb from '../components/CoverThumb';
 import Folio, { readingProgress } from '../components/Folio';
 import { orderByReadingActivity } from '../lib/book/readingOrder';
 import { ReadingLog, LogRow } from '../components/ReadingLog';
+import { useClubSummaries } from '../hooks/useClubSummaries';
 
 const FEED_PAGE_SIZE = 5;
 
@@ -760,13 +761,11 @@ function ClubsWidget({ clubs, summary, go, t }) {
   // summary === null while the get_dashboard_clubs_summary RPC is still loading —
   // fall back to the plain name/member-count row for that brief window rather
   // than blocking the whole widget.
-  const summaryById = new Map((summary || []).map((s) => [s.id, s]));
-
   return (
     <WidgetShell label={t('dashboard.yourClubs')}>
       <div className="db-clubs-list">
         {clubs.map((c) => {
-          const s = summaryById.get(c.id);
+          const s = summary?.get(c.id);
           const hasBook = s?.current_book_title;
           return (
             <div key={c.id} className="db-club-row"
@@ -1289,7 +1288,6 @@ export default function Dashboard({ onOpenBook }) {
   const { t, lang } = useI18n();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [friendCount, setFriendCount] = useState(0);
-  const [clubsSummary, setClubsSummary] = useState(null); // null = not loaded yet
 
   // v0.43.1: static supabase import — the dynamic import('../lib/api/supabase')
   // pattern resolved to a namespace without `supabase` in the prod bundle
@@ -1305,13 +1303,7 @@ export default function Dashboard({ onOpenBook }) {
       });
   }, [user]);
 
-  useEffect(() => {
-    if (!user || !(state.clubs || []).length) { setClubsSummary([]); return; }
-    supabase.rpc('get_dashboard_clubs_summary').then(({ data, error }) => {
-      if (error) { console.error('get_dashboard_clubs_summary failed', error); setClubsSummary([]); return; }
-      setClubsSummary(data || []);
-    });
-  }, [user, state.clubs]);
+  const clubsSummary = useClubSummaries(user, state.clubs);
 
   const layout = useMemo(() => resolveLayout(state.dashboardLayout), [state.dashboardLayout]);
   // v0.63.3: memoised here rather than inside the Spark widget so it is not

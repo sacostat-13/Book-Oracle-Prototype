@@ -16,9 +16,27 @@
 
 // The version label shown as "current" — keep in sync with package.json and
 // the README version line.
-export const CURRENT_VERSION = 'v0.79';
+export const CURRENT_VERSION = 'v0.79.1';
 
 export const RELEASES = [{
+    version: 'v0.79.1',
+    date: '2026-12-15',
+    titleEn: 'Book clubs, working again',
+    titleEs: 'Los clubes de lectura vuelven a funcionar',
+    bodyEn: [
+      'You can create and join book clubs again. Clubs that said "Club not found" to the person who made them now open.',
+      'Discussion questions, replies and polls save again, and members hear about them.',
+      'The Book Clubs page shows what each club is reading, how many members it has and which ones you run.',
+      'On a club page, leaving or deleting the club is in the menu beside its title, and always asks first.',
+    ],
+    bodyEs: [
+      'Ya podés crear clubes de lectura y sumarte a otros. Los clubes que le decían "Club no encontrado" a quien los había creado ahora se abren.',
+      'Las preguntas, las respuestas y las votaciones se vuelven a guardar, y los miembros se enteran.',
+      'La página de clubes muestra qué está leyendo cada uno, cuántos miembros tiene y cuáles administrás.',
+      'En la página de un club, salir o eliminarlo está en el menú junto al título, y siempre pide confirmación.',
+    ],
+  },
+  {
     version: 'v0.79',
     date: '2026-12-08',
     // Navigation speed, the design audit and a lighter first download.
