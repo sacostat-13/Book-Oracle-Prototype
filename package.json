@@ -23,6 +23,11 @@
     "verify": "npm run lint && npm run build && npm run test"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
     "@gsap/react": "^2.1.2",
     "@resvg/resvg-wasm": "^2.6.2",
     "@supabase/supabase-js": "^2.45.0",

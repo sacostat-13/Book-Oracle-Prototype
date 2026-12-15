@@ -64,6 +64,7 @@ export function authErrorKind(err) {
 export default function SignInGate({ onClose, initialMode = 'signin', contextLine = null }) {
   const {
     signInWithGoogle,
+    signInWithApple,
     signInWithEmail,
     signInWithPassword,
     signUpWithPassword,
@@ -226,6 +227,13 @@ export default function SignInGate({ onClose, initialMode = 'signin', contextLin
     signInWithGoogle();
   }
 
+  // v0.80: offered next to Google everywhere, as App Store guideline 4.8 asks
+  // of the iPhone app; on the web it is the private way in (Hide My Email).
+  function continueWithApple() {
+    trackEvent('auth_submit', { method: 'apple', mode });
+    signInWithApple();
+  }
+
   const inboxTitle = sent?.kind === 'maybeExisting'
     ? t('signIn.maybeExistingTitle')
     : t('signIn.checkInboxTitle');
@@ -270,6 +278,9 @@ export default function SignInGate({ onClose, initialMode = 'signin', contextLin
             <div className="sso-stack">
               <button className="btn-secondary btn--block" onClick={continueWithGoogle}>
                 {t('signIn.continueGoogle')}
+              </button>
+              <button className="btn-secondary btn--block" onClick={continueWithApple}>
+                {t('signIn.continueApple')}
               </button>
             </div>
 

@@ -10,6 +10,7 @@ import { lookupByTitle } from '../lib/sources/bookLookup';
 import BookThumb from '../components/BookThumb';
 import Breadcrumb from '../components/Breadcrumb';
 import { localDayKey } from '../lib/util/dates';
+import { publicOrigin } from '../lib/native/platform';
 
 // v0.31 note: inputStyle/labelStyle objects (built from dead --paper/--gilt
 // tokens) removed in favor of the real .field-label / .input classes, matching
@@ -75,7 +76,7 @@ export default function SessionCreate() {
         bookTitle: selectedBook.t,
         bookAuthor: selectedBook.a || '',
         coverUrl: selectedBook.coverUrl || null,
-        url: `${window.location.origin}/clubs/${clubId}`,
+        url: `${publicOrigin()}/clubs/${clubId}`,
       });
     }
     go('session-detail', { sessionId: data.id });

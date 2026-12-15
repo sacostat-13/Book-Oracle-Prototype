@@ -9,6 +9,7 @@ import { useLists } from '../hooks/useLists';
 import { useClubs } from '../hooks/useClubs';
 import { useRouter } from '../contexts/RouterContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useAuthPrompt } from '../contexts/AuthPromptContext';
 import { useI18n } from '../contexts/I18nContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useNotifications, notificationLabel, notificationRoute } from '../hooks/useNotifications';
@@ -20,6 +21,7 @@ import { useT } from '../contexts/I18nContext';
 import { useClickOutside } from '../hooks/useClickOutside';
 import { useScrollLock } from '../hooks/useScrollLock';
 import { preloadRoute } from '../lib/router/pages';
+import { CAN_SELL_PRO } from '../lib/native/platform';
 
 // v0.79: the release notes (every release, both languages) load only when the
 // what's-new modal or the announcement check needs them, not on every boot.
@@ -105,7 +107,10 @@ export default function Nav({ onPreviewBook, guestMode = false }) {
   const { lists } = useLists();
   const { clubs } = useClubs();
   const { route, go } = useRouter();
-  const { user, signInWithGoogle, signOut } = useAuth();
+  const { user, signOut } = useAuth();
+  // v0.80: signing in opens the one sign-in window (Google, Apple, email)
+  // instead of jumping straight to Google, which the iPhone app may not do.
+  const { openAuth } = useAuthPrompt();
   const { lang, toggleLang, t, tNode } = useI18n();
   const { theme, toggleTheme } = useTheme();
   const { notifications, unreadCount, markAllRead, markOneRead } = useNotifications();
@@ -232,7 +237,7 @@ export default function Nav({ onPreviewBook, guestMode = false }) {
     // v0.71: the Pro rethink points at About → Pricing, which already honours
     // an `anchor` param (scrolls after render). Signed-in readers only ever
     // see the announcement, and About is readable by everyone.
-    if (action === 'pricing') go('about', { anchor: 'pricing' });
+    if (action === 'pricing' && CAN_SELL_PRO) go('about', { anchor: 'pricing' });
   }
 
   const booksRef = useRef(null);
@@ -522,7 +527,7 @@ export default function Nav({ onPreviewBook, guestMode = false }) {
                 <div className="nav-group__divider" />
                 {user
                   ? <button className="nav-group__item" onClick={() => { signOut(); setUserOpen(false); }} title={user.email}>{t('nav.signOut')}</button>
-                  : <button className="nav-group__item" onClick={() => { signInWithGoogle(); setUserOpen(false); }}>{t('nav.signIn')}</button>
+                  : <button className="nav-group__item" onClick={() => { openAuth({ mode: 'signin', from: 'nav' }); setUserOpen(false); }}>{t('nav.signIn')}</button>
                 }
               </div>
             )}
@@ -627,7 +632,7 @@ export default function Nav({ onPreviewBook, guestMode = false }) {
             <div className="mobile-menu__divider" />
             {user
               ? <button className="mobile-menu__item" onClick={() => { signOut(); setMenuOpen(false); }} title={user.email}>{t('nav.signOut')}</button>
-              : <button className="mobile-menu__item" onClick={() => { signInWithGoogle(); setMenuOpen(false); }}>{t('nav.signIn')}</button>
+              : <button className="mobile-menu__item" onClick={() => { openAuth({ mode: 'signin', from: 'nav' }); setMenuOpen(false); }}>{t('nav.signIn')}</button>
             }
           </div>
         </div>

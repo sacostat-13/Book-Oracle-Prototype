@@ -16,9 +16,27 @@
 
 // The version label shown as "current" — keep in sync with package.json and
 // the README version line.
-export const CURRENT_VERSION = 'v0.79.1';
+export const CURRENT_VERSION = 'v0.80';
 
 export const RELEASES = [{
+    version: 'v0.80',
+    date: '2026-12-15',
+    // Sign in with Apple, account deletion, and the groundwork for the
+    // Android and iPhone apps (apps/mobile).
+    titleEn: 'Sign in with Apple, and a way to leave',
+    titleEs: 'Ingresá con Apple, y una forma de irte',
+    bodyEn: [
+      'You can sign in with Apple, next to Google and email. Apple can keep your email address private.',
+      'Profile → Account → Delete account deletes your account and everything in it. If you have Pro, it is cancelled at the same time.',
+      'On a phone with a notch, the top bar no longer sits under the status bar when the site is added to your home screen.',
+    ],
+    bodyEs: [
+      'Ya podés ingresar con Apple, además de Google y el correo. Apple puede mantener privado tu correo.',
+      'Perfil → Cuenta → Eliminar cuenta elimina tu cuenta y todo lo que tiene. Si tenés Pro, se cancela al mismo tiempo.',
+      'En un teléfono con muesca, la barra de arriba ya no queda debajo de la barra de estado cuando agregás el sitio a la pantalla de inicio.',
+    ],
+  },
+  {
     version: 'v0.79.1',
     date: '2026-12-15',
     titleEn: 'Book clubs, working again',

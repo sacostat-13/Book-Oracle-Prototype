@@ -6,13 +6,17 @@
 
 import { bookKey } from '../book/bookHelpers';
 import { SITE_ORIGIN } from '../util/siteUrl';
+import { publicOrigin } from '../native/platform';
 
 // window.location.origin stays primary so deploy previews share preview links
 // rather than production ones. v0.61.2 only changes the SSR/no-window fallback,
 // which was the apex — a host that 301s, so every share link built without a
 // window carried a redirect. SITE_ORIGIN keeps it in step with everything else.
+//
+// v0.80: in the store apps window.location.origin is the phone itself
+// (https://localhost), so publicOrigin() swaps in the live site there.
 export const SHARE_ORIGIN =
-  typeof window !== 'undefined' ? window.location.origin : SITE_ORIGIN;
+  typeof window !== 'undefined' ? publicOrigin() : SITE_ORIGIN;
 
 export function bookShareUrl(book) {
   return `${SHARE_ORIGIN}/book/${encodeURIComponent(bookKey(book))}`;

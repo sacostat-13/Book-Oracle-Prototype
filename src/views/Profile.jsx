@@ -24,11 +24,13 @@ import ReaderConstellation from '../components/ReaderConstellation';
 import { groupFamilyAccomplishments, nextRung } from '../lib/achievements/ledger';
 import { FamilyRowsSkeleton } from '../components/Skeleton';
 import InstallAppSection from '../components/InstallAppSection';
+import DeleteAccountSection from '../components/DeleteAccountSection';
 import { useConfirm } from '../components/primitives/ConfirmDialog';
 import StarRating from '../components/primitives/StarRating';
 import ChipToggleGroup from '../components/primitives/ChipToggleGroup';
 import Tabs from '../components/primitives/Tabs';
 import { openPaddleCheckout, onPaddleEvent, closePaddleCheckout } from '../lib/billing/paddle';
+import { functionUrl, publicOrigin, CAN_SELL_PRO, IS_NATIVE_APP } from '../lib/native/platform';
 
 // v0.75: display price of the annual Pro variant, e.g. "$49.99". Unset = monthly only.
 // v0.76: set it together with PADDLE_PRICE_ID_ANNUAL on the function side.
@@ -403,7 +405,7 @@ function UsernameSection({ profile, user, updateUsername, t }) {
     else { setError(result?.error || 'error'); }
   }
 
-  const profileUrl = profile.username ? `${window.location.origin}/u/${profile.username}` : null;
+  const profileUrl = profile.username ? `${publicOrigin()}/u/${profile.username}` : null;
   const availLabel = availability === 'available' ? t('profile.usernameAvailable') : availability === 'taken' ? t('profile.usernameTaken') : availability === 'invalid' ? t('profile.usernameInvalid') : null;
 
   return (
@@ -434,7 +436,7 @@ function UsernameSection({ profile, user, updateUsername, t }) {
           )}
           {input && (
             <div className="pf-username-url">
-              {window.location.origin}/u/{input.toLowerCase()}
+              {publicOrigin()}/u/{input.toLowerCase()}
             </div>
           )}
           <div className="pf-edit-row pf-edit-row--wrap">
@@ -1197,7 +1199,7 @@ export default function Profile() {
       // (chunk/SW interop), killing checkout with "reading 'auth'".
       const { data } = await supabase.auth.getSession();
       const token = data?.session?.access_token;
-      const res = await fetch('/.netlify/functions/create-checkout-session', {
+      const res = await fetch(functionUrl('create-checkout-session'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ plan: plan === 'annual' ? 'annual' : 'monthly' }),
@@ -1237,7 +1239,7 @@ export default function Profile() {
       // (chunk/SW interop), killing checkout with "reading 'auth'".
       const { data } = await supabase.auth.getSession();
       const token = data?.session?.access_token;
-      const res = await fetch('/.netlify/functions/manage-subscription', {
+      const res = await fetch(functionUrl('manage-subscription'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
       });
@@ -1636,6 +1638,7 @@ export default function Profile() {
             {t('profile.resetProfile')}
           </button>
         </div>
+        <DeleteAccountSection showToast={showToast} t={t} />
         </>
         )}
 
@@ -1688,8 +1691,9 @@ export default function Profile() {
         </div>
         </div>
 
-        {/* Install to home screen — Profile only for now. */}
-        <InstallAppSection />
+        {/* Install to home screen — Profile only for now. Not in the store
+            apps (v0.80): they are already installed. */}
+        {!IS_NATIVE_APP && <InstallAppSection />}
 
         </>
         )}
@@ -1767,8 +1771,10 @@ export default function Profile() {
                 asked at different resolutions. */}
             <OracleCallHistory />
 
-            {/* CTA */}
-            {quota?.subscription_status === 'active' ? (
+            {/* CTA — web only. v0.80: the store apps neither sell Pro nor open
+                Paddle's portal (CAN_SELL_PRO); the tier badge above still
+                shows a Pro reader that Pro is on. */}
+            {!CAN_SELL_PRO ? null : quota?.subscription_status === 'active' ? (
               /* v0.58: once we know there is no portal to open, stop offering
                  to open one. A button whose only outcome is an error toast is
                  worse than a sentence explaining why there is no button. */

@@ -30,6 +30,7 @@ import { CARD_BOXES, DEFAULT_BOX } from '../lib/cardBoxes';
 import { useData } from '../contexts/DataContext';
 import { sanitizeTitleKey } from '../lib/achievements/readerRanks';
 import BookMark from './BookMark';
+import { siteAssetUrl } from '../lib/native/platform';
 
 export const SHARE_CARD_WIDTH = 540;
 export const SHARE_CARD_HEIGHT = 675;
@@ -201,8 +202,9 @@ function withFramed(moment, copy) {
     framed: true,
     frameSlug: slug,
     box: CARD_BOXES[slug] || DEFAULT_BOX,
-    frameUrl: `/cards/${slug}/frame.png`,
-    artUrl: isBook ? cover : `/cards/${slug}/art-trim.png`,
+    // v0.80: siteAssetUrl — the store apps don't ship public/cards/ (87 MB).
+    frameUrl: siteAssetUrl(`/cards/${slug}/frame.png`),
+    artUrl: isBook ? cover : siteAssetUrl(`/cards/${slug}/art-trim.png`),
     ...(isBook ? { coverUrl: cover } : {}),
   };
 }

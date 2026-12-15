@@ -8,10 +8,11 @@
 
 import { useT } from '../contexts/I18nContext';
 import { useProLimits } from '../hooks/useProLimits';
+import UpgradeCta from './UpgradeCta';
 
 export default function ProGate({ feature, compact = false }) {
   const t = useT();
-  const { limits, goUpgrade } = useProLimits();
+  const { limits } = useProLimits();
   const limit = limits[feature];
 
   return (
@@ -21,9 +22,7 @@ export default function ProGate({ feature, compact = false }) {
         <div className="pro-gate__title">{t(`pro.gate.${feature}.title`, { limit })}</div>
         {!compact && <p className="pro-gate__body">{t(`pro.gate.${feature}.body`, { limit })}</p>}
       </div>
-      <button type="button" className="btn-primary btn--sm" onClick={goUpgrade}>
-        {t('pro.gate.upgrade')}
-      </button>
+      <UpgradeCta>{t('pro.gate.upgrade')}</UpgradeCta>
     </div>
   );
 }

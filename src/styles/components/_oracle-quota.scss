@@ -375,6 +375,16 @@
   }
 }
 
+// v0.80: what UpgradeCta shows in the store apps instead of a button. A quiet
+// aside, not an action: no border, no hover, nothing that looks tappable.
+.pro-only-note {
+  font-family: var(--ro-font-body);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ro-gold-text);
+  white-space: nowrap;
+}
+
 .pro-gate__glyph {
   color: var(--ro-gold);
   font-size: 18px;

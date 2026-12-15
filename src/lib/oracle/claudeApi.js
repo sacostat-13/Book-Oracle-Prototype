@@ -7,6 +7,7 @@
 // A 402 response means quota exceeded; the error body has structured data.
 
 import { supabase } from '../api/supabase';
+import { functionUrl } from '../native/platform';
 
 // Thrown (as a plain object) when the server returns 402 quota_exceeded.
 // Callers can check: if (err?.code === 'quota_exceeded')
@@ -47,7 +48,7 @@ export async function callClaudeWithStatus(prompt, systemPrompt, options = {}) {
     const headers = { 'Content-Type': 'application/json' };
     if (authHeader) headers['Authorization'] = authHeader;
 
-    const response = await fetch('/.netlify/functions/claude', {
+    const response = await fetch(functionUrl('claude'), {
       method: 'POST',
       headers,
       body: JSON.stringify({ prompt, systemPrompt, ...options }),
@@ -78,7 +79,7 @@ export async function callClaude(prompt, systemPrompt, options = {}) {
     const headers = { 'Content-Type': 'application/json' };
     if (authHeader) headers['Authorization'] = authHeader;
 
-    const response = await fetch('/.netlify/functions/claude', {
+    const response = await fetch(functionUrl('claude'), {
       method: 'POST',
       headers,
       body: JSON.stringify({ prompt, systemPrompt, ...options }),

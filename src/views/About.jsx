@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useRouter } from '../contexts/RouterContext';
 import { useT, useTNode } from '../contexts/I18nContext';
 import Breadcrumb from '../components/Breadcrumb';
+import { CAN_SELL_PRO } from '../lib/native/platform';
 
 // Reusable section heading + body block, styled to match Profile.jsx voice
 function Section({ title, children }) {
@@ -217,7 +218,10 @@ export default function About() {
           <Paragraph>{t('about.feedbackBody')}</Paragraph>
         </Section>
 
-        {/* ── Pricing ────────────────────────────────────────────────────── */}
+        {/* ── Pricing ──────────────────────────────────────────────────────
+            v0.80: web only. The store apps may not show prices or point to
+            the web checkout (CAN_SELL_PRO in src/lib/native/platform.js). */}
+        {CAN_SELL_PRO && (
         <div id="pricing" style={{ scrollMarginTop: '5rem' }}>
           <Section title={t('about.pricingHeading')}>
             <div className="pf-overline pf-overline--gold">
@@ -263,6 +267,7 @@ export default function About() {
             </div>
           </Section>
         </div>
+        )}
 
         {/* ── Legal ──────────────────────────────────────────────────────── */}
         <Section title={t('about.legalHeading')}>

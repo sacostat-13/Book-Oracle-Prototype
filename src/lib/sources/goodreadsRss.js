@@ -7,7 +7,9 @@
 //
 // v0.59
 
-const ENDPOINT = '/.netlify/functions/goodreads-rss';
+import { functionUrl } from '../native/platform';
+
+const ENDPOINT = functionUrl('goodreads-rss');
 
 // Readers paste whatever is in their address bar. All of these must work:
 //   12345678

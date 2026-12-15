@@ -1,6 +1,11 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/api/supabase';
 import { markAuthAttempt, noteAccountArrival } from '../lib/api/funnel';
+import { IS_NATIVE_APP, authRedirectUrl } from '../lib/native/platform';
+
+// v0.80: in the store apps, OAuth runs in the system browser and returns through
+// a deep link (src/lib/native/nativeAuth.js). Loaded only there.
+const loadNativeAuth = () => import('../lib/native/nativeAuth');
 
 const AuthContext = createContext(null);
 
@@ -71,25 +76,43 @@ export function AuthProvider({ children }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signInWithGoogle = () => {
+  // v0.80: the deep-link return from Google, Apple and email links in the apps.
+  useEffect(() => {
+    if (!IS_NATIVE_APP) return undefined;
+    let cleanup = () => {};
+    let cancelled = false;
+    loadNativeAuth().then(({ listenForAuthCallbacks }) => {
+      if (cancelled) return;
+      cleanup = listenForAuthCallbacks({
+        onRecovery: () => setRecoveringPassword(true),
+        onError: (message) => console.warn('[auth] app callback failed:', message),
+      });
+    });
+    return () => { cancelled = true; cleanup(); };
+  }, []);
+
+  // One path for every OAuth provider: a full-page redirect on the web, the
+  // system browser in the apps.
+  const signInWithProvider = async (provider) => {
     markAuthAttempt();
+    if (IS_NATIVE_APP) {
+      const { signInWithProviderNative } = await loadNativeAuth();
+      return signInWithProviderNative(provider);
+    }
     return supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin },
+      provider,
+      options: { redirectTo: authRedirectUrl() },
     });
   };
 
-  // const signInWithApple = () =>
-  //   supabase.auth.signInWithOAuth({
-  //     provider: 'apple',
-  //     options: { redirectTo: window.location.origin },
-  //   });
+  const signInWithGoogle = () => signInWithProvider('google');
 
-  // const signInWithFacebook = () =>
-  //   supabase.auth.signInWithOAuth({
-  //     provider: 'facebook',
-  //     options: { redirectTo: window.location.origin },
-  //   });
+  // v0.80: Apple requires Sign in with Apple wherever an app offers Google, and
+  // it is a private way in on the web too (Hide My Email). Needs the Apple
+  // provider enabled in Supabase — apps/mobile/README.md → "Sign in with Apple".
+  const signInWithApple = () => signInWithProvider('apple');
+
+  // const signInWithFacebook = () => signInWithProvider('facebook');
 
   // Passwordless email sign-in — sends a one-time magic link rather than
   // requiring a password. Resolves { error } so the caller can show a
@@ -103,7 +126,7 @@ export function AuthProvider({ children }) {
     markAuthAttempt();
     return supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: authRedirectUrl() },
     });
   };
 
@@ -125,13 +148,13 @@ export function AuthProvider({ children }) {
     return supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: authRedirectUrl() },
     });
   };
 
   const sendPasswordReset = (email) =>
     supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: window.location.origin,
+      redirectTo: authRedirectUrl(),
     });
 
   // Also the path by which a Google/magic-link account gains a password for the
@@ -151,7 +174,7 @@ export function AuthProvider({ children }) {
         user: session?.user || null,
         loading,
         signInWithGoogle,
-        // signInWithApple,
+        signInWithApple,
         // signInWithFacebook,
         signInWithEmail,
         signInWithPassword,

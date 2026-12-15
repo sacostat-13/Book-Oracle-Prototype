@@ -1,0 +1,26 @@
+{
+  "name": "books-oracle-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The Books Oracle for Android and iPhone: the web app (src/) packaged with Capacitor",
+  "type": "module",
+  "scripts": {
+    "web": "node build-web.mjs",
+    "sync": "npm run web && cap sync",
+    "android": "npm run sync && cap open android",
+    "ios": "npm run sync && cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/share": "^9.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

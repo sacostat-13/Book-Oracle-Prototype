@@ -112,6 +112,7 @@
   left: 0;
   right: 0;
   z-index: 40;
+  padding-top: env(safe-area-inset-top, 0px); // v0.80: below the status bar (see .topnav)
   background: rgba(242, 232, 207, 0.9);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid transparent;

@@ -1,0 +1,186 @@
+# Builds The Books Oracle for iPhone (apps/mobile), signs it and uploads it to App Store Connect,
+# where it lands in TestFlight. No Mac needed: it runs on a GitHub macOS runner.
+# Same pipeline as ServiVecino's vecino-ios.yml.
+#
+# One-time setup (Settings → Secrets and variables → Actions). Full steps: apps/mobile/store/APPSTORE.md
+#   Secrets    ASC_KEY_P8_BASE64     App Store Connect API key (.p8) in base64   ┐ same values as
+#              ASC_KEY_ID            its Key ID                                  │ ServiVecino: one
+#              ASC_ISSUER_ID         Issuer ID                                   │ developer account
+#              DIST_CERT_P12_BASE64  Apple Distribution certificate (.p12)       │
+#              DIST_CERT_PASSWORD    its password                                ┘
+#              ORACLE_PROFILE_BASE64 App Store profile "Books Oracle App Store" (.mobileprovision) — new
+#   Variables  APPLE_TEAM_ID         same as ServiVecino
+#              VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY (+ optional affiliate ids) — shared with Android
+#
+# Signing is manual (certificate and profile kept as secrets): runners are fresh machines on every run
+# and automatic signing leaves orphaned certificates behind. The API key is only used to upload.
+# Manual only (Actions → "Books Oracle app (iOS)" → Run workflow), so TestFlight isn't filled with builds.
+name: Books Oracle app (iOS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version shown in the App Store (empty = apps/mobile/package.json)'
+        required: false
+      runner:
+        description: 'GitHub Mac (if macos-26 has no capacity, use macos-26-intel)'
+        type: choice
+        options:
+          - macos-26
+          - macos-26-intel
+        default: macos-26
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oracle-ios
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ${{ github.event.inputs.runner || 'macos-26' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/mobile/package-lock.json
+
+      - name: Check configuration
+        env:
+          ASC_KEY_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          P12: ${{ secrets.DIST_CERT_P12_BASE64 }}
+          P12_PASS: ${{ secrets.DIST_CERT_PASSWORD }}
+          PROFILE: ${{ secrets.ORACLE_PROFILE_BASE64 }}
+          SB_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SB_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          missing=""
+          [ -z "$P12" ] && missing="$missing DIST_CERT_P12_BASE64"
+          [ -z "$P12_PASS" ] && missing="$missing DIST_CERT_PASSWORD"
+          [ -z "$PROFILE" ] && missing="$missing ORACLE_PROFILE_BASE64"
+          [ -z "$ASC_KEY_B64" ] && missing="$missing ASC_KEY_P8_BASE64"
+          [ -z "$ASC_KEY_ID" ] && missing="$missing ASC_KEY_ID"
+          [ -z "$ASC_ISSUER_ID" ] && missing="$missing ASC_ISSUER_ID"
+          [ -z "$TEAM_ID" ] && missing="$missing APPLE_TEAM_ID(variable)"
+          [ -z "$SB_URL" ] && missing="$missing VITE_SUPABASE_URL(variable)"
+          [ -z "$SB_KEY" ] && missing="$missing VITE_SUPABASE_PUBLISHABLE_KEY(variable)"
+          if [ -n "$missing" ]; then
+            echo "::error::Not configured:$missing (see apps/mobile/store/APPSTORE.md)"
+            exit 1
+          fi
+          xcodebuild -version
+
+      - name: Dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --no-audit --no-fund --prefix apps/mobile
+
+      - name: Interface (vite build → apps/mobile/www)
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_AMAZON_AFFILIATE_TAG: ${{ vars.VITE_AMAZON_AFFILIATE_TAG }}
+          VITE_BOOKSHOP_AFFILIATE_ID: ${{ vars.VITE_BOOKSHOP_AFFILIATE_ID }}
+        run: node apps/mobile/build-web.mjs
+
+      - name: Sync Capacitor
+        working-directory: apps/mobile
+        run: npx cap sync ios
+
+      - name: App Store Connect API key
+        env:
+          ASC_KEY_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          echo "$ASC_KEY_B64" | base64 -D > "$RUNNER_TEMP/asc.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc.p8" >> "$GITHUB_ENV"
+
+      - name: Distribution certificate and profile
+        env:
+          P12: ${{ secrets.DIST_CERT_P12_BASE64 }}
+          P12_PASS: ${{ secrets.DIST_CERT_PASSWORD }}
+          PROFILE: ${{ secrets.ORACLE_PROFILE_BASE64 }}
+        run: |
+          KC="$RUNNER_TEMP/signing.keychain-db"
+          KC_PASS="$(uuidgen)"
+          echo "$P12" | base64 -D > "$RUNNER_TEMP/dist.p12"
+          security create-keychain -p "$KC_PASS" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KC_PASS" "$KC"
+          security import "$RUNNER_TEMP/dist.p12" -P "$P12_PASS" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KC_PASS" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/dist.p12"
+          echo "$PROFILE" | base64 -D > "$RUNNER_TEMP/app.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/app.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")
+          NAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")
+          echo "Profile: $NAME ($UUID)"
+          if [ "$NAME" != "Books Oracle App Store" ]; then
+            echo "::error::The profile is called \"$NAME\"; the project expects \"Books Oracle App Store\". Create it with that name."
+            exit 1
+          fi
+          for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$d" && cp "$RUNNER_TEMP/app.mobileprovision" "$d/$UUID.mobileprovision"
+          done
+          security find-identity -v -p codesigning "$KC"
+
+      - name: Build and sign (archive)
+        working-directory: apps/mobile/ios/App
+        env:
+          TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          VERSION_INPUT: ${{ github.event.inputs.version }}
+        run: |
+          VERSION="${VERSION_INPUT:-$(node -p "require('../../package.json').version")}"
+          # The build number must go up with every upload: this workflow's run number.
+          BUILD=$(( ${{ github.run_number }} + 100 ))
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "BUILD=$BUILD" >> "$GITHUB_ENV"
+          xcodebuild archive \
+            -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD"
+
+      - name: Upload to App Store Connect (TestFlight)
+        working-directory: apps/mobile/ios
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          sed "s/__TEAM_ID__/$TEAM_ID/" ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Remove keys and certificate
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/asc.p8" "$RUNNER_TEMP/dist.p12"
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+
+      - name: Summary
+        run: |
+          {
+            echo "### The Books Oracle iOS ${VERSION} (build ${BUILD})"
+            echo ""
+            echo "- Uploaded to App Store Connect. It shows in **TestFlight** in a few minutes (*Processing* → ready)."
+            echo "- Internal testers get it right away; external testers after Apple's beta review."
+          } >> "$GITHUB_STEP_SUMMARY"

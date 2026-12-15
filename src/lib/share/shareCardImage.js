@@ -8,8 +8,9 @@
 // finished strings + cover into the brand template.
 
 import { momentCopy } from '../../components/ShareCard';
+import { functionUrl } from '../native/platform';
 
-const FN = '/.netlify/functions/share-card';
+const FN = functionUrl('share-card');
 
 // Build the image URL for a moment. `t` is the I18n translate fn.
 export function momentCardUrl(moment, t, lang) {

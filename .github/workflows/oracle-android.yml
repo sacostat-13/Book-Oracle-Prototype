@@ -1,0 +1,140 @@
+# Builds The Books Oracle for Android (apps/mobile) as a signed App Bundle (.aab) for Google Play,
+# plus a signed APK to install on a phone and check before uploading.
+# Same pipeline as ServiVecino's vecino-aab.yml.
+#
+# One-time setup (Settings → Secrets and variables → Actions). Full steps: apps/mobile/store/PLAY.md
+#   Secrets    ORACLE_KEYSTORE_BASE64     upload key (.jks) in base64
+#              ORACLE_KEYSTORE_PASSWORD, ORACLE_KEY_ALIAS, ORACLE_KEY_PASSWORD
+#   Variables  VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY   (same values as Netlify)
+#              VITE_AMAZON_AFFILIATE_TAG, VITE_BOOKSHOP_AFFILIATE_ID (optional, same as Netlify)
+#
+# The interface ships INSIDE the app: a change in src/ reaches phones only with a new .aab in Play.
+# Functions, the database and the share-card art are live, so a Netlify deploy needs no new build.
+# Manual only (Actions → "Books Oracle app (Android)" → Run workflow), so ordinary pushes to main
+# don't spend runner minutes or fill Play with versions.
+name: Books Oracle app (Android)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version shown in Play (empty = apps/mobile/package.json)'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oracle-android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # The Capacitor 9 CLI requires Node 24. The site still deploys on 22 (netlify.toml).
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # Accepts licences and installs platform-tools only; Gradle fetches the platform and
+      # build-tools the project asks for. (The default includes "tools", which no longer exists.)
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+
+      - name: Check configuration
+        env:
+          KEYSTORE_B64: ${{ secrets.ORACLE_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ORACLE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ORACLE_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ORACLE_KEY_PASSWORD }}
+          SB_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SB_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          missing=""
+          [ -z "$KEYSTORE_B64" ] && missing="$missing ORACLE_KEYSTORE_BASE64"
+          [ -z "$KS_PASS" ] && missing="$missing ORACLE_KEYSTORE_PASSWORD"
+          [ -z "$KEY_ALIAS" ] && missing="$missing ORACLE_KEY_ALIAS"
+          [ -z "$KEY_PASS" ] && missing="$missing ORACLE_KEY_PASSWORD"
+          [ -z "$SB_URL" ] && missing="$missing VITE_SUPABASE_URL(variable)"
+          [ -z "$SB_KEY" ] && missing="$missing VITE_SUPABASE_PUBLISHABLE_KEY(variable)"
+          if [ -n "$missing" ]; then
+            echo "::error::Not configured:$missing (see apps/mobile/store/PLAY.md). Play only accepts signed bundles."
+            exit 1
+          fi
+
+      - name: Dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --no-audit --no-fund --prefix apps/mobile
+
+      - name: Interface (vite build → apps/mobile/www)
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_AMAZON_AFFILIATE_TAG: ${{ vars.VITE_AMAZON_AFFILIATE_TAG }}
+          VITE_BOOKSHOP_AFFILIATE_ID: ${{ vars.VITE_BOOKSHOP_AFFILIATE_ID }}
+        run: node apps/mobile/build-web.mjs
+
+      - name: Sync Capacitor
+        working-directory: apps/mobile
+        run: npx cap sync android
+
+      - name: Upload key
+        env:
+          KEYSTORE_B64: ${{ secrets.ORACLE_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "ORACLE_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build .aab and .apk
+        working-directory: apps/mobile/android
+        env:
+          ORACLE_KEYSTORE_PASSWORD: ${{ secrets.ORACLE_KEYSTORE_PASSWORD }}
+          ORACLE_KEY_ALIAS: ${{ secrets.ORACLE_KEY_ALIAS }}
+          ORACLE_KEY_PASSWORD: ${{ secrets.ORACLE_KEY_PASSWORD }}
+          VERSION_INPUT: ${{ github.event.inputs.version }}
+        run: |
+          chmod +x gradlew
+          VERSION="${VERSION_INPUT:-$(node -p "require('../package.json').version")}"
+          # versionCode must go up with every upload to Play: this workflow's run number.
+          CODE=$(( ${{ github.run_number }} + 100 ))
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "CODE=$CODE" >> "$GITHUB_ENV"
+          ./gradlew bundleRelease assembleRelease --no-daemon -PversionCode=$CODE -PversionName="$VERSION"
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/out/books-oracle-$VERSION-$CODE.aab"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/out/books-oracle-$VERSION-$CODE-test.apk"
+
+      - name: Remove the upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: books-oracle-${{ env.VERSION }}-${{ env.CODE }}
+          path: out/*
+          retention-days: 30
+
+      - name: Summary
+        run: |
+          {
+            echo "### The Books Oracle ${VERSION} (versionCode ${CODE})"
+            echo ""
+            echo "- **books-oracle-${VERSION}-${CODE}.aab**: upload in Play Console → Testing or Production → Create new release."
+            echo "- **…-test.apk**: install on your phone to check before uploading."
+          } >> "$GITHUB_STEP_SUMMARY"

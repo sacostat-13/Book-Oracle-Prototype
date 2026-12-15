@@ -23,8 +23,9 @@ import { cleanTitle, cleanAuthor } from '../book/bookHelpers';
 // duplicate catalog rows that came of assuming it was the first one.
 import { pickAuthorName } from '../book/contributions';
 import { pickBestEdition, EDITION_FIELDS } from '../scoring/editionPicker';
+import { functionUrl } from '../native/platform';
 
-const ENDPOINT = '/.netlify/functions/hardcover';
+const ENDPOINT = functionUrl('hardcover');
 
 async function gql(query, variables = {}) {
   try {

@@ -1,5 +1,6 @@
 // Cover-fetching service. Ported from original tryOpenLibrary / tryGoogleBooks / fetchCoverURL.
 import { cleanTitle, cleanAuthor } from '../book/bookHelpers';
+import { functionUrl } from '../native/platform';
 
 const coverCache = new Map();
 
@@ -38,7 +39,7 @@ async function tryGoogleBooks(title, author) {
     // Via the Netlify proxy — keyless Google Books calls now return HTTP 429
     // (Google removed the anonymous quota). See netlify/functions/googlebooks.js.
     const q = `intitle:"${cleanTitle(title)}" inauthor:"${cleanAuthor(author)}"`;
-    const resp = await fetch('/.netlify/functions/googlebooks', {
+    const resp = await fetch(functionUrl('googlebooks'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ q, maxResults: 3 }),

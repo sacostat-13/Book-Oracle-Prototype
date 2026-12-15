@@ -10,8 +10,8 @@
 //
 // corsHeaders(event)
 //   Returns CORS headers restricted to an allowlist of origins instead of '*'.
-//   Same-origin requests (the normal app flow) don't need CORS at all, so the
-//   allowlist only matters for local dev and any future subdomains.
+//   Same-origin requests (the website) don't need CORS at all, so the
+//   allowlist matters for local dev and the store apps (v0.80).
 //
 // Files in _shared/ are bundled into importing functions by esbuild but are
 // not deployed as endpoints themselves.
@@ -50,6 +50,13 @@ const DEFAULT_ORIGINS = [
   'https://www.thebooksoracle.com',
   'http://localhost:8888', // netlify dev
   'http://localhost:5173', // vite dev
+  // v0.80: the store apps serve the packaged interface from the phone itself
+  // (apps/mobile). Android's web view is https://localhost, iOS's is
+  // capacitor://localhost. Without these every function call from the apps
+  // fails its preflight. Installed apps keep calling the live site, so never
+  // remove these while an app version that uses them is in the stores.
+  'https://localhost',
+  'capacitor://localhost',
 ];
 
 // Optional override / extension via env: comma-separated list.

@@ -33,8 +33,9 @@
 // imports this file directly to check the language passes without a network.
 import { cleanTitle, cleanAuthor } from '../book/bookHelpers.js';
 import { normalizeForMatch, bestTitleMatch, titleSegments } from '../matching/tokenMatch.js';
+import { functionUrl } from '../native/platform';
 
-const ENDPOINT = '/.netlify/functions/googlebooks';
+const ENDPOINT = functionUrl('googlebooks');
 
 // Minimum share of the query's distinctive words a candidate must contain to be
 // accepted.

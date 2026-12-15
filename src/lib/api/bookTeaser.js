@@ -4,7 +4,9 @@
 // than picks comes back as { status: 'empty' } or { status: 'busy' } so the
 // component can say so and move on.
 
-const FN = '/.netlify/functions/book-teaser';
+import { functionUrl } from '../native/platform';
+
+const FN = functionUrl('book-teaser');
 
 /**
  * @param {string} key   the book's share key ("titlekey|authorkey")

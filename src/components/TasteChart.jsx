@@ -21,6 +21,7 @@ import { buildShelfSignature, buildExcludeHint, filterAlreadyKnown } from '../li
 import { buildTasteProfile } from '../lib/scoring/tasteProfile';
 import { describeTasteProfile } from '../lib/oracle/tastePrompt';
 import { loadReading, saveReading } from '../lib/oracle/oracleReadings';
+import UpgradeCta from './UpgradeCta';
 
 const MIN_BOOKS = 5;
 const REDRAW_AFTER_DAYS = 30;
@@ -52,7 +53,7 @@ export default function TasteChart() {
   const { lang } = useI18n();
   const { state } = useData();
   const { handleQuotaError, onCallSucceeded, confirmOracleCall } = useOracleQuota();
-  const { isPro, goUpgrade } = useProLimits();
+  const { isPro } = useProLimits();
 
   const [chart, setChart] = useState(null);
   const [status, setStatus] = useState('idle'); // idle | loading | error
@@ -124,7 +125,7 @@ Be specific and name their books; avoid flattery.`;
       {!isPro ? (
         <div className="taste-chart__locked">
           <p className="taste-chart__lead">{t('pro.chartLockedBody')}</p>
-          <button type="button" className="btn-primary btn--sm" onClick={goUpgrade}>{t('pro.gate.upgrade')}</button>
+          <UpgradeCta>{t('pro.gate.upgrade')}</UpgradeCta>
         </div>
       ) : libraryCount < MIN_BOOKS ? (
         <p className="taste-chart__lead">{t('pro.chartTooFew', { count: MIN_BOOKS })}</p>

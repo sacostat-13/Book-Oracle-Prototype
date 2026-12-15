@@ -1,0 +1,13 @@
+{
+  "appId": "com.thebooksoracle.app",
+  "appName": "The Books Oracle",
+  "webDir": "www",
+  "android": {
+    "appendUserAgent": "BooksOracleApp",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "appendUserAgent": "BooksOracleApp",
+    "contentInset": "never"
+  }
+}

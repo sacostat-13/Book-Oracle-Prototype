@@ -5,8 +5,8 @@
 
 import { useT } from '../contexts/I18nContext';
 import { useOracleQuota } from '../contexts/OracleQuotaContext';
-import { useRouter } from '../contexts/RouterContext';
 import BookMark from './BookMark';
+import UpgradeCta from './UpgradeCta';
 
 export function OracleQuotaBadge({ style = {} }) {
   const { quota, loading } = useOracleQuota();
@@ -48,7 +48,6 @@ export function OracleQuotaBadge({ style = {} }) {
 export function OracleQuotaWall() {
   const { quota } = useOracleQuota();
   const t = useT();
-  const { go } = useRouter();
 
   // Curators never actually hit this (the server never 402s them), but guard
   // anyway rather than render a wall built for a limit that doesn't apply.
@@ -93,12 +92,7 @@ export function OracleQuotaWall() {
             {t('oracle.quotaWallUpgradeNote')}
           </p>
           {/* v0.43.1: all Upgrade CTAs route to Profile → subscription section */}
-          <button
-            className="btn-primary btn--sm"
-            onClick={() => go('profile', { scrollTo: 'subscription' })}
-          >
-            {t('dashboard.aiQuotaUpgrade')}
-          </button>
+          <UpgradeCta>{t('dashboard.aiQuotaUpgrade')}</UpgradeCta>
         </>
       )}
     </div>

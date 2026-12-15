@@ -34,6 +34,7 @@ import Folio, { readingProgress } from '../components/Folio';
 import { orderByReadingActivity } from '../lib/book/readingOrder';
 import { ReadingLog, LogRow } from '../components/ReadingLog';
 import { useClubSummaries } from '../hooks/useClubSummaries';
+import UpgradeCta from '../components/UpgradeCta';
 
 const FEED_PAGE_SIZE = 5;
 
@@ -347,9 +348,7 @@ function OracleSparkWidget({ wishlist, go, t, profile, tasteProfile }) {
               {quotaEmpty ? (
                 <>
                   <span className="db-spark__empty-text">{t('oracle.quotaWallTitle')}</span>
-                  <button className="btn-tertiary btn--sm" onClick={() => go('profile', { scrollTo: 'subscription' })}>
-                    {t('dashboard.aiQuotaUpgrade')}
-                  </button>
+                  <UpgradeCta className="btn-tertiary btn--sm">{t('dashboard.aiQuotaUpgrade')}</UpgradeCta>
                 </>
               ) : !hasWishlist ? (
                 <button className="btn-tertiary" onClick={() => go('wishlist')}>
@@ -402,10 +401,13 @@ function OracleSparkWidget({ wishlist, go, t, profile, tasteProfile }) {
             <span className="db-spark__empty-text">
               {state === 'quota' ? t('oracle.quotaWallTitle') : t('dashboard.sparkError')}
             </span>
-            <button className="btn-tertiary btn--sm"
-              onClick={() => state === 'quota' ? go('profile', { scrollTo: 'subscription' }) : setState('idle')}>
-              {state === 'quota' ? t('dashboard.aiQuotaUpgrade') : t('dashboard.sparkRetry')}
-            </button>
+            {state === 'quota' ? (
+              <UpgradeCta className="btn-tertiary btn--sm">{t('dashboard.aiQuotaUpgrade')}</UpgradeCta>
+            ) : (
+              <button className="btn-tertiary btn--sm" onClick={() => setState('idle')}>
+                {t('dashboard.sparkRetry')}
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -1017,9 +1019,7 @@ function AIQuotaBar({ go, t, lang }) {
         <span>{quota.welcome ? t('dashboard.aiQuotaWelcome', { limit }) : t('dashboard.aiQuotaIncludes')}</span>
         {resetDate && <span>{t('dashboard.aiQuotaResetsOn', { date: resetDate })}</span>}
         {!isPro && (
-          <button className="db-link" onClick={() => go('profile', { scrollTo: 'subscription' })}>
-            {t('dashboard.aiQuotaUpgrade')}
-          </button>
+          <UpgradeCta className="db-link">{t('dashboard.aiQuotaUpgrade')}</UpgradeCta>
         )}
       </div>
     </div>
