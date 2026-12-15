@@ -9,6 +9,56 @@ Moved here from README.md on 2026-10-12 (code-health spike, item O1). Entries ar
 
 ---
 
+# v0.79.1 — DataContext split into domains; Paddle webhook (2026-12-15)
+
+**Internal release, not announced in the app:** `releases.js`, `CURRENT_VERSION` and `app-version.json` stay at v0.79.
+No reader-facing change. No migration.
+
+## DataContext split (code-health Sprint 4, L1/L2)
+`DataContext.jsx` goes from 3,613 to 179 lines and only wires domains together. The why, and the rules for changing it,
+are in [ARCHITECTURE: The data provider](docs/reference/ARCHITECTURE.md#the-data-provider).
+- `contexts/data/`: state shape, loading, caches, saving preferences.
+- `contexts/domains/`: `notices`, `catalog`, `shelves`, `accomplishments`, `memories`, `reading`, `imports`, `categories`,
+  `profile`, `plans`, `vault` (callbacks moved verbatim into hooks, called in the original order), plus `lists` and `clubs`
+  (rewritten as factories over pure state transitions).
+- `lib/api/listsApi.js`, `clubsApi.js`: every Supabase request and row mapping for those two. `hooks/useLists.js` and
+  `useClubs.js` are what views import; 18 views and components moved to them. `bookRowToClient` is in `lib/book/bookRow.js`.
+- `useData()` exposes exactly the same names.
+
+**Where it came from.** Written on `sprint4-domains` (2026-10-13/14) and never merged, though later notes called it v0.72.6.
+This is that work on top of v0.79, with what `main` gained since ported into the new modules: `progress_updated_at` and its
+two-step column fallback, `addedToShelfAt`, the reader's calendar day, and the version from `data/version.js`.
+**Left behind on purpose:** Sprint 4's split of Dashboard and Profile. Both pages were redesigned in v0.77 and v0.78, so it
+needs redoing against the new ones.
+
+**How it was checked.** `tests/data-provider.test.jsx` was re-recorded against the *unsplit* v0.79 provider first, and grew
+from 91 cases to 196: the exposed names, both missing-column fallbacks, the calendar day, and every Anthology and club action
+when it succeeds, is refused, and runs signed out. All 196 match after the split. A line comparison of old and new code
+differs only in imports, wiring and dependency lists. 30 pages as a guest and signed in, and 5 write actions, gave the same
+text, pixels and requests as `main` in Chrome with a stubbed backend.
+
+## Paddle webhook
+- Quotes or spaces pasted around `PADDLE_WEBHOOK_SECRET` in Netlify no longer break every signature.
+- A failed signature logs why: whether the secret looks like a Paddle one, its length and last four characters, the
+  signature's age, and the body size. The full secret is never logged.
+- The setup notes in `paddle-webhook.js` and `paddle.js` name the **www** host. The bare domain redirects, and Paddle counts
+  a redirect as a failed delivery.
+
+## Docs and tests
+- `ARCHITECTURE.md`: new data provider section; the data model now covers everything through v0.79 (it stopped around
+  v0.42); server functions and scheduled jobs listed. Corrected: clubs have a public directory, join links are `/join/:token`,
+  and categorization runs nightly instead of from a button.
+- The Sprint 3 entry below was still headed "Unreleased"; it shipped as v0.72.5.
+- `tests/domains.test.js` (23 tests), seven webhook handler tests. Dev only: `jsdom`, `@testing-library/react`, `@testing-library/dom`.
+- `.gitattributes` keeps snapshot files in LF, so they match on Windows.
+
+## Verify
+- `npm run verify`.
+- Signed in: finish a book, log progress, add to and remove from an Anthology, open a club session and comment. Reload: it's all still there.
+- Paddle → Notifications → resend a recent event: it returns 200.
+
+---
+
 # v0.79 — Navigation, design audit and a lighter bundle (2026-12-08)
 
 ## Navigation
@@ -378,7 +428,7 @@ onboarding shows the kept book → finish → back on the book page with it on t
 
 ---
 
-# Unreleased — Sprint 3: structure and the maths in code
+# v0.72.5 — Structure and the maths in code: Sprint 3 (2026-10-13)
 
 Sprint 3 of the 2026-10-12 code-health spike (§3). Internal: no reader-facing behaviour changes, so no
 `releases.js` entry. Every refactored formula is compared against a frozen copy of the v0.72.4 code
