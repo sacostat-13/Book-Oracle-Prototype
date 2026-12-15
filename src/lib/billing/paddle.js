@@ -12,7 +12,7 @@
 // default payment link with ?_ptxn=txn_…. Paddle.js opens that checkout by
 // itself when it initialises, so main.jsx loads this module whenever _ptxn is
 // in the address. Set the default payment link in Paddle → Checkout →
-// Checkout settings to https://thebooksoracle.com/profile.
+// Checkout settings to https://www.thebooksoracle.com/profile.
 
 const PADDLE_JS = 'https://cdn.paddle.com/paddle/v2/paddle.js';
 const CLIENT_TOKEN = import.meta.env.VITE_PADDLE_CLIENT_TOKEN || '';

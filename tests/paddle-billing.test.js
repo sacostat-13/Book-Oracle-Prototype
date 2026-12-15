@@ -6,7 +6,7 @@
 //     never downgrade a reader — the v0.43.1 bug);
 //   - nothing in the shipped code still points at Lemon Squeezy.
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createHmac } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import {
@@ -15,7 +15,15 @@ import {
   paddleStatusToAppStatus,
   paddleApiBase,
 } from '../netlify/functions/_shared/paddle.js';
-import { interpretEvent } from '../netlify/functions/paddle-webhook.js';
+
+// The handler runs for real; only the database helpers are replaced.
+vi.mock('../netlify/functions/_shared/billing.js', () => ({
+  billingConfigured: () => true,
+  getBillingBy: vi.fn(async () => null),
+  upsertBilling: vi.fn(async () => ({})),
+  setSubscriptionStatus: vi.fn(async () => ({})),
+}));
+const { interpretEvent, handler } = await import('../netlify/functions/paddle-webhook.js');
 
 const SECRET = 'pdl_ntfset_test_secret';
 const sign = (body, ts, secret = SECRET) =>
@@ -54,6 +62,41 @@ describe('Paddle webhook signature', () => {
     expect(verifyPaddleSignature(body, `ts=${ts}`, SECRET, { now })).toBe(false);
     expect(verifyPaddleSignature(body, 'h1=abc', SECRET, { now })).toBe(false);
     expect(verifyPaddleSignature(body, sign(body, ts), '', { now })).toBe(false);
+  });
+});
+
+describe('webhook handler: the secret as pasted into Netlify', () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+  // An event type the handler ignores, so only the signature decides the status.
+  const body = JSON.stringify({ event_type: 'address.created', data: { id: 'add_1' } });
+  const post = (secretUsed) => handler({
+    httpMethod: 'POST', body, headers: { 'paddle-signature': sign(body, Math.floor(Date.now() / 1000), secretUsed) },
+  });
+
+  for (const [label, pasted] of [
+    ['clean', SECRET], ['double quotes', `"${SECRET}"`], ['single quotes', `'${SECRET}'`],
+    ['trailing space and newline', `${SECRET} \n`], ['quotes and spaces', ` "${SECRET} " `],
+  ]) {
+    it(`accepts a valid signature: ${label}`, async () => {
+      vi.stubEnv('PADDLE_WEBHOOK_SECRET', pasted);
+      expect((await post(SECRET)).statusCode).toBe(200);
+    });
+  }
+
+  it('refuses a secret that is only quotes, as if it were missing', async () => {
+    vi.stubEnv('PADDLE_WEBHOOK_SECRET', '""');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect((await post(SECRET)).statusCode).toBe(500);
+  });
+
+  it('rejects a wrong secret and logs why, without the secret', async () => {
+    vi.stubEnv('PADDLE_WEBHOOK_SECRET', SECRET);
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect((await post('other')).statusCode).toBe(400);
+    const logged = spy.mock.calls.flat().join(' ');
+    expect(logged).toContain('"secretLooksLikePaddle":true');
+    expect(logged).toContain('"h1Count":1');
+    expect(logged).not.toContain(SECRET);
   });
 });
 
